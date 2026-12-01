@@ -31,9 +31,10 @@ DIST = ROOT / "dist"
 
 FILES = [
     "background.js", "content.js", "content.css", "injected.js",
-    "popup.html", "popup.js", "options.html", "options.js", "LICENSE",
+    "popup.html", "popup.js", "options.html", "options.js", "ui.css",
+    "LICENSE",
 ]
-DIRS = ["icons"]
+DIRS = ["icons", "fonts"]
 
 
 def firefox(m):

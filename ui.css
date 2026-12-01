@@ -1,0 +1,211 @@
+/*
+ * Shared look for the toolbar panel (popup.html) and Settings
+ * (options.html) — same language as https://theater.amochi.dev:
+ * paper/ink, acid-lime accent, square edges, hard offset shadows,
+ * Archivo display + JetBrains Mono labels.
+ *
+ * Fonts are bundled (fonts/, SIL OFL 1.1) so the extension never
+ * makes a network request.
+ */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 300 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  src: url(fonts/archivo-latin.woff2) format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url(fonts/jetbrains-mono-latin.woff2) format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-2: #efefec;
+  --paper-3: #e3e3df;
+  --ink: #0c0c0e;
+  --ink-2: #3a3a40;
+  --ink-3: #75757d;
+  --line: #d9d9d4;
+  --acid: #c8ec2c;
+  --acid-deep: #a9cc12;
+  --on-acid: #0c0c0e;
+  --inv-bg: #0c0c0e;
+  --inv-fg: #ffffff;
+  --inv-mute: #9a9aa3;
+  --danger: #d6331f;
+  --ok: #3f7d00;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0d0d10;
+    --paper-2: #16161a;
+    --paper-3: #202025;
+    --ink: #f0f0ea;
+    --ink-2: #b9b9c0;
+    --ink-3: #85858e;
+    --line: #2a2a31;
+    --inv-bg: #18181d;
+    --inv-fg: #ffffff;
+    --danger: #ff6b57;
+    --ok: #c8ec2c;
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-variation-settings: "wdth" 100;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--acid); color: var(--on-acid); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.mono { font-family: var(--mono); letter-spacing: 0.02em; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--paper-3);
+  padding: 0.05em 0.35em;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-weight: 500;
+  display: inline-block;
+  padding: 0.05em 0.4em;
+  line-height: 1.3;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  vertical-align: 0.08em;
+}
+
+/* Brand mark: acid square with two quarter-circles (as on the landing) */
+.brand-mark {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: var(--acid);
+}
+.brand-mark i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--on-acid);
+}
+.brand-mark i:first-child { left: 4px; top: 4px; border-radius: 10px 0 0 0; }
+.brand-mark i:last-child { right: 4px; bottom: 4px; border-radius: 0 0 10px 0; }
+.brand-name {
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 88;
+  text-transform: uppercase;
+}
+
+/* Buttons — mono, uppercase, 2px ink border, lift + hard shadow on hover */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:active:not(:disabled) { transform: none; box-shadow: none; }
+.btn:disabled {
+  border-color: var(--line);
+  background: var(--paper-2);
+  color: var(--ink-3);
+  cursor: default;
+}
+.btn-acid { background: var(--acid); color: var(--on-acid); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 6px 10px; font-size: 11px; }
+
+/* Switch — square track, acid when on */
+.switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.switch .track {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  transition: background 0.15s;
+  pointer-events: none;
+}
+.switch .knob {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 12px;
+  height: 12px;
+  background: var(--ink-3);
+  transition: transform 0.15s, background 0.15s;
+  pointer-events: none;
+}
+.switch input:checked + .track { background: var(--acid); border-color: var(--on-acid); }
+.switch input:checked ~ .knob { transform: translateX(18px); background: var(--on-acid); }
+.switch input:focus-visible + .track { outline: 3px solid var(--ink); outline-offset: 2px; }
+.switch.big { width: 48px; height: 26px; }
+.switch.big .knob { width: 16px; height: 16px; }
+.switch.big input:checked ~ .knob { transform: translateX(22px); }
+
+/* Native checkbox / range used on the settings page */
+input[type="checkbox"], input[type="range"] { accent-color: var(--acid-deep); }
+
+/* Text fields */
+.field-input, .rule-add input, .rule-add select {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 8px 10px;
+}
+.rule-add input::placeholder { color: var(--ink-3); }
+.rule-add input:focus, .rule-add select:focus { outline: 3px solid var(--acid); outline-offset: 0; }
