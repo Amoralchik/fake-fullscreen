@@ -2,108 +2,95 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fake Fullscreen – Settings</title>
+  <link rel="stylesheet" href="ui.css" />
   <style>
-    /* Small, dependency-free settings UI in the same visual language
-       as the injected button (dark pill, indigo accent). */
-    :root {
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 32px 16px;
-      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #e8e8ef;
-      background: #14141b;
-      display: flex;
-      justify-content: center;
-    }
-    .card {
-      width: 100%;
-      max-width: 560px;
-      background: #1c1c26;
-      border: 1px solid rgb(255 255 255 / 0.08);
-      border-radius: 14px;
-      padding: 24px 26px;
-      box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
-    }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 18px;
+    /* Settings page — landing-page language (see ui.css). */
+    body { font-size: 14px; }
+
+    .top {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      padding: 14px clamp(16px, 3vw, 40px);
+      border-bottom: 1px solid var(--line);
     }
-    h1 .dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #4338ca);
-      box-shadow: 0 0 10px #6366f1aa;
+    .top .brand-name { font-size: 16px; }
+    .top .meta { margin-left: auto; font: 11px var(--mono); text-transform: uppercase; }
+    .top .meta a { color: var(--ink-2); text-underline-offset: 4px; }
+    .top .meta a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 16px 0;
     }
-    .sub { margin: 0 0 20px; color: #9a9aac; font-size: 12.5px; }
+    .kicker {
+      margin: 0 0 12px;
+      font: 12px var(--mono);
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-weight: 900;
+      font-size: clamp(44px, 9vw, 84px);
+      line-height: 0.84;
+      letter-spacing: -0.045em;
+      font-variation-settings: "wdth" 96;
+      text-transform: uppercase;
+    }
+    h1 .acid { color: var(--acid); -webkit-text-stroke: 2px var(--on-acid); paint-order: stroke; }
+    .sub { margin: 18px 0 36px; max-width: 520px; color: var(--ink-2); font-size: 15px; }
+
+    .block { border: 2px solid var(--ink); margin-bottom: 20px; }
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper-2);
+    }
+    .block-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variation-settings: "wdth" 92;
+    }
+    .block-head .mono { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+    .block-body { padding: 0 14px 14px; }
 
     fieldset { border: 0; margin: 0; padding: 0; }
 
     label.row {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 9px 10px;
-      margin: 2px -10px;
-      border-radius: 8px;
+      gap: 14px;
+      padding: 12px 14px;
+      margin: 0 -14px;
       cursor: pointer;
     }
-    label.row:hover { background: rgb(255 255 255 / 0.04); }
-    label.row input[type="checkbox"] {
-      width: 16px; height: 16px; margin-top: 2px; accent-color: #6366f1;
-      flex: none;
-    }
-    .row-text b { display: block; font-weight: 600; }
-    .row-text span { color: #9a9aac; font-size: 12.5px; }
+    label.row + label.row { border-top: 1px solid var(--line); }
+    label.row:hover { background: var(--paper-2); }
+    label.row .switch { margin-top: 1px; }
+    .row-text { flex: 1; }
+    .row-text b { display: block; font-weight: 700; }
+    .row-text span { color: var(--ink-2); font-size: 13px; }
 
-    .field { margin-top: 18px; }
-    .field > .row-text { margin-bottom: 6px; }
-
-    input[type="range"] {
-      width: 100%; accent-color: #6366f1;
-    }
+    .field { padding-top: 14px; }
+    .field + .field { margin-top: 14px; border-top: 1px solid var(--line); }
+    .field > .row-text { margin-bottom: 8px; }
+    #dimOut { font-family: var(--mono); font-size: 12px; }
+    input[type="range"] { width: 100%; }
 
     /* Per-site rules */
-    .rule-add {
-      display: flex;
-      gap: 8px;
-      margin: 8px 0;
-    }
-    .rule-add input {
-      flex: 1;
-      min-width: 0; /* let 4-field rows shrink inside the card */
-      background: #14141b;
-      color: #e8e8ef;
-      border: 1px solid rgb(255 255 255 / 0.12);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font: inherit;
-    }
-    .rule-add input:focus { outline: 2px solid #6366f1; outline-offset: 1px; }
-    .rule-add select {
-      background: #14141b;
-      color: #e8e8ef;
-      border: 1px solid rgb(255 255 255 / 0.12);
-      border-radius: 8px;
-      padding: 0 8px;
-      font: inherit;
-    }
-    .rule-add button {
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 0 14px;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .rule-add button:hover { filter: brightness(1.15); }
+    .rule-add { display: flex; gap: 8px; margin: 10px 0 8px; }
+    .rule-add input { flex: 1; }
+    .rule-add select { padding: 0 8px; }
 
     ul.rule-list {
       list-style: none;
@@ -115,196 +102,197 @@
     }
     ul.rule-list:empty::after {
       content: "No rules yet — every site uses the default above.";
-      color: #6f6f80;
-      font-size: 12.5px;
+      color: var(--ink-3);
+      font: 12px var(--mono);
     }
     li.rule {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgb(255 255 255 / 0.03);
-      border: 1px solid rgb(255 255 255 / 0.06);
-      border-radius: 8px;
       padding: 7px 10px;
+      background: var(--paper-2);
+      border-left: 4px solid var(--acid-deep);
     }
-    li.rule .domain {
-      flex: 1;
-      font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
-      word-break: break-all;
-    }
-    li.rule .state { color: #9a9aac; font-size: 12px; min-width: 26px; text-align: right; }
-    li.rule input[type="checkbox"] { width: 15px; height: 15px; accent-color: #6366f1; }
+    li.rule .domain { flex: 1; font: 500 13px var(--mono); word-break: break-all; }
+    li.rule .state { min-width: 28px; color: var(--ink-2); font: 12px var(--mono); text-align: right; text-transform: uppercase; }
+    li.rule input[type="checkbox"] { width: 15px; height: 15px; }
     li.rule .remove {
+      padding: 0 4px;
       background: transparent;
       border: 0;
-      color: #9a9aac;
+      color: var(--ink-3);
       font-size: 18px;
       line-height: 1;
       cursor: pointer;
-      padding: 0 4px;
     }
-    li.rule .remove:hover { color: #ff7b7b; }
+    li.rule .remove:hover { color: var(--danger); }
     li.rule .target {
-      color: #c9c9ff;
-      font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-width: 45%;
+      padding: 1px 6px;
+      background: var(--inv-bg);
+      color: var(--acid);
+      font: 500 12px/1.4 var(--mono);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 45%;
     }
-    li.rule .kind { color: #9a9aac; font-size: 11.5px; }
-    .field-error { margin: 0 0 6px; min-height: 0; color: #ff8a8a; font-size: 12px; }
+    li.rule .kind { color: var(--ink-3); font: 11px var(--mono); text-transform: uppercase; }
+    .field-error { margin: 0 0 6px; color: var(--danger); font: 12px var(--mono); }
     .field-error:empty { display: none; }
 
+    .shortcut-hint {
+      margin-top: 4px;
+      padding: 16px 18px;
+      background: var(--inv-bg);
+      color: #cfcfd6;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .shortcut-hint b { color: #fff; }
+    .shortcut-hint kbd { color: var(--acid); }
+    .shortcut-hint code { background: rgb(255 255 255 / 0.1); color: #fff; }
+
     .actions {
-      margin-top: 22px;
+      position: sticky;
+      bottom: 0;
       display: flex;
       align-items: center;
       gap: 12px;
+      margin: 28px 0 0;
+      padding: 14px 0 16px;
+      background: var(--paper);
+      border-top: 2px solid var(--ink);
     }
-    button {
-      font: inherit;
-      font-weight: 600;
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-    #save {
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff;
-    }
-    #save:hover { filter: brightness(1.15); }
-    #reset {
-      background: transparent;
-      color: #9a9aac;
-      border-color: rgb(255 255 255 / 0.14);
-    }
-    #reset:hover { color: #fff; }
     #status {
-      color: #4ade80;
+      font: 700 12px var(--mono);
+      text-transform: uppercase;
+      color: var(--ok);
       opacity: 0;
       transition: opacity 0.25s ease;
-      font-size: 13px;
     }
     #status.show { opacity: 1; }
 
-    .shortcut-hint {
-      margin-top: 20px;
-      padding: 12px 14px;
-      background: rgb(99 102 241 / 0.08);
-      border: 1px solid rgb(99 102 241 / 0.25);
-      border-radius: 10px;
-      font-size: 12.5px;
-      color: #b6b9d8;
-    }
-    kbd {
-      font: 11.5px ui-monospace, Menlo, monospace;
-      background: #101017;
-      border: 1px solid rgb(255 255 255 / 0.16);
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      padding: 1px 6px;
+    @media (max-width: 560px) {
+      .rule-add { flex-wrap: wrap; }
+      .rule-add input { flex-basis: 100%; }
+      .rule-add select, .rule-add .btn { flex: 1; }
+      .top .meta { display: none; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1><span class="dot"></span> Fake Fullscreen – Theater Mode</h1>
+  <header class="top">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+    <span class="brand-name">Fake<br>Fullscreen</span>
+    <span class="meta"><a href="https://theater.amochi.dev/" target="_blank" rel="noopener">theater.amochi.dev ↗</a></span>
+  </header>
+
+  <main>
+    <p class="kicker">Settings // syncs with your browser</p>
+    <h1>Tune the <span class="acid">theater.</span></h1>
     <p class="sub">Settings sync with your browser account (Firefox Sync, Chrome/Brave sync) when available.</p>
 
-    <fieldset>
-      <label class="row" title="Turn everything off without uninstalling">
-        <input type="checkbox" id="masterEnabled" />
-        <span class="row-text"><b>Enable extension</b>
-          <span>Master switch — uncheck to pause everywhere.</span></span>
-      </label>
+    <section class="block">
+      <div class="block-head"><h2>Behavior</h2><span class="mono">01</span></div>
+      <div class="block-body">
+        <fieldset>
+          <label class="row" title="Turn everything off without uninstalling">
+            <span class="switch"><input type="checkbox" id="masterEnabled" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Enable extension</b>
+              <span>Master switch — turn off to pause everywhere.</span></span>
+          </label>
 
-      <label class="row">
-        <input type="checkbox" id="buttonEnabled" />
-        <span class="row-text"><b>Show the floating “Theater” button on videos</b>
-          <span>Appears only while the cursor is on a video and fades when it rests. Without it: the shortcut, the toolbar panel, or right-click a video.</span></span>
-      </label>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="preventNativeFullscreen" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Redirect native fullscreen to theater mode</b>
+              <span>When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen.</span></span>
+          </label>
 
-      <label class="row">
-        <input type="checkbox" id="buttonHoverOnly" />
-        <span class="row-text"><b>Only show the button while hovering a video</b>
-          <span>Uncheck to keep buttons visible on every detected video (GIF-style looping clips never get one).</span></span>
-      </label>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="buttonEnabled" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Show the floating “Theater” button on videos</b>
+              <span>Appears only while the cursor is on a video and fades when it rests. Without it: the shortcut, the toolbar panel, or right-click a video.</span></span>
+          </label>
 
-      <label class="row">
-        <input type="checkbox" id="preventNativeFullscreen" />
-        <span class="row-text"><b>Redirect native fullscreen to theater mode</b>
-          <span>When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen.</span></span>
-      </label>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="buttonHoverOnly" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Only show the button while hovering a video</b>
+              <span>Turn off to keep buttons visible on every detected video (GIF-style looping clips never get one).</span></span>
+          </label>
 
-      <label class="row">
-        <input type="checkbox" id="hideNativeControls" />
-        <span class="row-text"><b>Hide native controls in theater mode</b>
-          <span>Clean picture with no play/pause bar. Restored on exit.</span></span>
-      </label>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="hideNativeControls" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Hide native controls in theater mode</b>
+              <span>Clean picture with no play/pause bar. Restored on exit.</span></span>
+          </label>
 
-      <label class="row">
-        <input type="checkbox" id="clickOutsideExits" />
-        <span class="row-text"><b>Click outside the video exits theater mode</b>
-          <span>You can always exit with Esc or the button.</span></span>
-      </label>
-    </fieldset>
-
-    <div class="field">
-      <div class="row-text"><b>Backdrop darkness</b>
-        <span id="dimOut"></span></div>
-      <input type="range" id="dimLevel" min="0.3" max="0.95" step="0.05" />
-    </div>
-
-    <div class="field">
-      <div class="row-text"><b>Default for sites without a rule</b>
-        <span>On = theater works everywhere by default; Off = opt-in per site below.</span></div>
-      <label class="row" style="margin:0 -10px">
-        <input type="checkbox" id="defaultEnabled" />
-        <span class="row-text"><b id="defaultEnabledLabel">Run on all sites by default</b></span>
-      </label>
-    </div>
-
-    <div class="field">
-      <div class="row-text"><b>Per-site rules</b>
-        <span>Turn the extension on or off for specific domains. Subdomains are included.</span></div>
-      <div class="rule-add">
-        <input id="ruleDomain" placeholder="example.com" spellcheck="false" />
-        <select id="ruleState">
-          <option value="on">On</option>
-          <option value="off">Off</option>
-        </select>
-        <button id="addRule" type="button">Add</button>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="clickOutsideExits" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b>Click outside the video exits theater mode</b>
+              <span>You can always exit with Esc or the button.</span></span>
+          </label>
+        </fieldset>
       </div>
-      <ul id="ruleList" class="rule-list"></ul>
-    </div>
+    </section>
 
-    <div class="field">
-      <div class="row-text"><b>Player container per site</b>
-        <span>Which element fills the tab in theater mode. If a player's controls stop
-          responding, the theater is one layer too deep (YouTube: the bare
-          <code>&lt;video&gt;</code> instead of <code>#movie_player</code>). Enter a CSS
-          selector matched from the video outward, or <code>+1</code> / <code>-1</code> to go
-          that many layers out / in from the automatic choice. Easiest: open theater
-          mode, use “Player layer ▲ / ▼” in the toolbar panel, then “Save for site”.</span></div>
-      <div class="rule-add">
-        <input id="hostDomain" placeholder="example.com" spellcheck="false" />
-        <select id="hostKind" title="Content type the rule applies to">
-          <option value="video">Video</option>
-        </select>
-        <input id="hostTarget" placeholder="#player or +1" spellcheck="false" />
-        <button id="addHost" type="button">Add</button>
+    <section class="block">
+      <div class="block-head"><h2>Appearance</h2><span class="mono">02</span></div>
+      <div class="block-body">
+        <div class="field">
+          <div class="row-text"><b>Backdrop darkness</b>
+            <span id="dimOut"></span></div>
+          <input type="range" id="dimLevel" min="0.3" max="0.95" step="0.05" />
+        </div>
       </div>
-      <p id="hostError" class="field-error" role="alert"></p>
-      <ul id="hostList" class="rule-list"></ul>
-    </div>
+    </section>
 
-    <div class="actions">
-      <button id="save" type="button">Save</button>
-      <button id="reset" type="button">Reset defaults</button>
-      <span id="status" role="status">Saved ✓</span>
-    </div>
+    <section class="block">
+      <div class="block-head"><h2>Sites</h2><span class="mono">03</span></div>
+      <div class="block-body">
+        <div class="field">
+          <div class="row-text"><b>Default for sites without a rule</b>
+            <span>On = theater works everywhere by default; Off = opt-in per site below.</span></div>
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="defaultEnabled" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b id="defaultEnabledLabel">Run on all sites by default</b></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="row-text"><b>Per-site rules</b>
+            <span>Turn the extension on or off for specific domains. Subdomains are included.</span></div>
+          <div class="rule-add">
+            <input id="ruleDomain" placeholder="example.com" spellcheck="false" />
+            <select id="ruleState">
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+            <button id="addRule" class="btn btn-ink" type="button">Add</button>
+          </div>
+          <ul id="ruleList" class="rule-list"></ul>
+        </div>
+
+        <div class="field">
+          <div class="row-text"><b>Player container per site</b>
+            <span>Which element fills the tab in theater mode. If a player's controls stop
+              responding, the theater is one layer too deep (YouTube: the bare
+              <code>&lt;video&gt;</code> instead of <code>#movie_player</code>). Enter a CSS
+              selector matched from the video outward, or <code>+1</code> / <code>-1</code> to go
+              that many layers out / in from the automatic choice. Easiest: open theater
+              mode, use “Player layer ▲ / ▼” in the toolbar panel, then “Save for site”.</span></div>
+          <div class="rule-add">
+            <input id="hostDomain" placeholder="example.com" spellcheck="false" />
+            <select id="hostKind" title="Content type the rule applies to">
+              <option value="video">Video</option>
+            </select>
+            <input id="hostTarget" placeholder="#player or +1" spellcheck="false" />
+            <button id="addHost" class="btn btn-ink" type="button">Add</button>
+          </div>
+          <p id="hostError" class="field-error" role="alert"></p>
+          <ul id="hostList" class="rule-list"></ul>
+        </div>
+      </div>
+    </section>
 
     <div class="shortcut-hint">
       Shortcut: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>
@@ -312,6 +300,12 @@
       <b>Firefox/Zen:</b> about:addons → ⚙ gear → “Manage Extension Shortcuts” ·
       <b>Chrome/Brave/Edge:</b> <code>chrome://extensions/shortcuts</code>.
       Exit anytime with <kbd>Esc</kbd>, the icon, or double-click.
+    </div>
+
+    <div class="actions">
+      <button id="save" class="btn btn-acid" type="button">Save</button>
+      <button id="reset" class="btn btn-ghost" type="button">Reset defaults</button>
+      <span id="status" role="status">Saved ✓</span>
     </div>
   </main>
 

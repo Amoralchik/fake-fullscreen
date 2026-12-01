@@ -3,214 +3,135 @@
 <head>
   <meta charset="utf-8" />
   <title>Fake Fullscreen</title>
+  <link rel="stylesheet" href="ui.css" />
   <style>
-    /* Dark Reader-flavored control panel. Compact, dark, switch-driven. */
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      width: 300px;
-      font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #e8e8ef;
-      background: #14141b;
-    }
+    /* Toolbar control panel — landing-page language (see ui.css). */
+    body { width: 312px; font-size: 13px; }
 
     header {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 14px 16px 10px;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--ink);
     }
-    header .dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #4338ca);
-      box-shadow: 0 0 10px #6366f1aa;
-      flex: none;
+    header .brand-name { font-size: 15px; }
+    header .ver {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
     }
-    header h1 { margin: 0; font-size: 15px; font-weight: 650; }
-    header .ver { margin-left: auto; color: #6f6f80; font-size: 11px; }
 
-    section { padding: 6px 16px; }
-    section + section { border-top: 1px solid rgb(255 255 255 / 0.06); }
+    section { padding: 4px 14px; }
+    section + section { border-top: 1px solid var(--line); }
+
+    .sec-num {
+      margin: 10px 0 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
 
     .row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 0;
+      gap: 12px;
+      padding: 9px 0;
     }
-    .row .label { flex: 1; }
-    .row .label b { display: block; font-weight: 600; }
-    .row .label span { color: #9a9aac; font-size: 11.5px; }
+    .row .label { flex: 1; min-width: 0; }
+    .row .label b { display: block; font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; }
+    .row .label span { color: var(--ink-2); font-size: 11.5px; }
 
-    .row.main .label b { font-size: 14px; }
-
-    /* Toggle switch */
-    .switch {
-      position: relative;
-      flex: none;
-      width: 38px;
-      height: 22px;
+    /* Master switch: the acid "spec card" block */
+    .master { background: var(--acid); color: var(--on-acid); padding: 6px 14px; }
+    .master .row .label b {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.035em;
+      font-variation-settings: "wdth" 92;
+      text-transform: uppercase;
     }
-    .switch input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      margin: 0;
-      cursor: pointer;
-    }
-    .switch .track {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 0.14);
-      transition: background 0.18s ease;
-      pointer-events: none;
-    }
-    .switch .knob {
-      position: absolute;
-      top: 3px; left: 3px;
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      background: #cfcfe0;
-      transition: transform 0.18s ease, background 0.18s ease;
-      pointer-events: none;
-    }
-    .switch input:checked + .track { background: linear-gradient(135deg, #6366f1, #4f46e5); }
-    .switch input:checked ~ .knob { transform: translateX(16px); background: #fff; }
-    .switch input:focus-visible + .track { outline: 2px solid #9db4ff; outline-offset: 2px; }
-
-    .switch.big { width: 44px; height: 25px; }
-    .switch.big .knob { width: 19px; height: 19px; }
-    .switch.big input:checked ~ .knob { transform: translateX(19px); }
+    .master .row .label span { color: var(--on-acid); font-family: var(--mono); font-size: 10.5px; }
+    .master .switch .track { border-color: var(--on-acid); background: transparent; }
+    .master .switch .knob { background: var(--on-acid); opacity: 0.45; }
+    .master .switch input:checked + .track { background: var(--on-acid); }
+    .master .switch input:checked ~ .knob { background: var(--acid); opacity: 1; }
+    .master + section { border-top: 2px solid var(--ink); }
 
     /* Per-site card */
     .site .host {
       display: inline-block;
       max-width: 100%;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgb(99 102 241 / 0.12);
-      border: 1px solid rgb(99 102 241 / 0.3);
-      color: #b6b9d8;
-      font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 3px;
+      padding: 2px 7px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper-2);
+      color: var(--ink);
+      font: 500 11.5px var(--mono);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      vertical-align: top;
     }
-    .site.unavailable .host {
-      background: rgb(255 255 255 / 0.06);
-      border-color: rgb(255 255 255 / 0.1);
-      color: #6f6f80;
+    .site.unavailable .host { border-color: var(--line); color: var(--ink-3); }
+    .site #siteHint { display: block; }
+
+    /* Actions */
+    .actions { display: grid; gap: 8px; padding-top: 12px; padding-bottom: 10px; }
+    .actions .btn { width: 100%; }
+    .pick-hint {
+      margin: 2px 0 0;
+      color: var(--ink-3);
+      font-size: 11px;
+      text-align: center;
     }
 
-    /* Element-picker CTA */
-    .pick-btn {
-      width: 100%;
-      margin-top: 7px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid rgb(99 102 241 / 0.55);
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff;
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-    .pick-btn.secondary {
-      background: rgb(255 255 255 / 0.06);
-      border-color: rgb(255 255 255 / 0.16);
-      color: #e8e8ef;
-      font-weight: 600;
-    }
-    .pick-btn:hover:not(:disabled) { filter: brightness(1.15); }
-    .pick-btn:focus-visible { outline: 2px solid #9db4ff; outline-offset: 2px; }
-    .pick-btn:disabled {
-      background: rgb(255 255 255 / 0.06);
-      border-color: rgb(255 255 255 / 0.12);
-      color: #6f6f80;
-      cursor: default;
-    }
     /* "Player layer" card — only while a theater is live */
     .layer[hidden] { display: none; }
+    .layer { background: var(--paper-2); padding-bottom: 12px; }
     .layer .el {
       display: block;
       margin: 2px 0 8px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgb(255 255 255 / 0.05);
-      color: #c9c9ff;
-      font: 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 6px 8px;
+      background: var(--inv-bg);
+      color: var(--acid);
+      font: 500 11.5px/1.4 var(--mono);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .layer .btns { display: flex; gap: 6px; }
-    .layer .btns button {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid rgb(255 255 255 / 0.16);
-      background: rgb(255 255 255 / 0.06);
-      color: #e8e8ef;
-      font: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .layer .btns button:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
-    .layer .btns button:disabled { color: #6f6f80; cursor: default; }
-    .layer .btns button.save { border-color: rgb(99 102 241 / 0.6); background: rgb(99 102 241 / 0.25); }
-    .layer .status { margin: 6px 1px 2px; color: #9a9aac; font-size: 11px; }
-
-    .pick-hint {
-      margin: 7px 1px 3px;
-      color: #6f6f80;
-      font-size: 11px;
-      text-align: center;
-    }
+    .layer .btns .btn { flex: 1; }
+    .layer .status { margin: 8px 1px 0; color: var(--ink-2); font: 11px var(--mono); }
+    .layer .status:empty { display: none; }
 
     footer {
-      padding: 10px 16px 14px;
-      border-top: 1px solid rgb(255 255 255 / 0.06);
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 10px 14px;
+      background: var(--inv-bg);
+      color: var(--inv-mute);
     }
-    footer kbd {
-      font: 10.5px ui-monospace, Menlo, monospace;
-      background: #101017;
-      border: 1px solid rgb(255 255 255 / 0.16);
-      border-bottom-width: 2px;
-      border-radius: 4px;
-      padding: 0 5px;
-      color: #b6b9d8;
-    }
-    footer .hint { color: #6f6f80; font-size: 11px; flex: 1; }
-    footer button {
-      background: transparent;
-      border: 1px solid rgb(255 255 255 / 0.14);
-      color: #9a9aac;
-      font: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    footer button:hover { color: #fff; border-color: rgb(255 255 255 / 0.3); }
+    footer .hint { flex: 1; font: 10.5px var(--mono); }
+    footer kbd { color: var(--inv-fg); }
+    footer .btn { border-color: var(--inv-fg); color: var(--inv-fg); }
+    footer .btn:hover { box-shadow: 2px 2px 0 var(--acid); }
   </style>
 </head>
 <body>
   <header>
-    <span class="dot"></span>
-    <h1>Fake Fullscreen</h1>
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+    <h1 class="brand-name" style="margin:0">Fake<br>Fullscreen</h1>
     <span class="ver" id="ver"></span>
   </header>
 
   <!-- Master switch -->
-  <section>
+  <section class="master">
     <div class="row main">
       <div class="label">
         <b>Theater mode</b>
@@ -249,11 +170,11 @@
   </section>
 
   <!-- Actions: theater the tab's video, or pick any element -->
-  <section>
-    <button id="toggleTheater" class="pick-btn" type="button" disabled>
+  <section class="actions">
+    <button id="toggleTheater" class="btn btn-acid" type="button" disabled>
       Theater mode for this tab's video
     </button>
-    <button id="pickElement" class="pick-btn secondary" type="button" disabled>
+    <button id="pickElement" class="btn" type="button" disabled>
       Select element…
     </button>
     <p class="pick-hint">Or right-click a video → “Fake fullscreen this video”</p>
@@ -261,7 +182,8 @@
 
   <!-- Live theater: which element is elevated, step it, save per site -->
   <section class="layer" id="layerSection" hidden>
-    <div class="row" style="padding-bottom:2px">
+    <p class="sec-num">Live // theater on</p>
+    <div class="row" style="padding-top:4px;padding-bottom:2px">
       <div class="label">
         <b>Player layer</b>
         <span>Controls not working? Step out to the player's container.</span>
@@ -269,12 +191,12 @@
     </div>
     <code class="el" id="layerEl">…</code>
     <div class="btns">
-      <button id="layerUp" type="button" title="Theater the element that wraps this one">▲ Outer</button>
-      <button id="layerDown" type="button" title="Theater the element inside, towards the video">▼ Inner</button>
+      <button id="layerUp" class="btn btn-sm" type="button" title="Theater the element that wraps this one">▲ Outer</button>
+      <button id="layerDown" class="btn btn-sm" type="button" title="Theater the element inside, towards the video">▼ Inner</button>
     </div>
     <div class="btns" style="margin-top:6px">
-      <button id="layerSave" class="save" type="button">Save for site</button>
-      <button id="layerAuto" type="button" title="Forget this site's rule and detect automatically">Automatic</button>
+      <button id="layerSave" class="btn btn-sm btn-ink" type="button">Save for site</button>
+      <button id="layerAuto" class="btn btn-sm btn-ghost" type="button" title="Forget this site's rule and detect automatically">Automatic</button>
     </div>
     <p class="status" id="layerStatus"></p>
   </section>
@@ -294,8 +216,8 @@
   </section>
 
   <footer>
-    <span class="hint">Toggle video: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span>
-    <button id="openOptions" type="button">Settings…</button>
+    <span class="hint">TOGGLE <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span>
+    <button id="openOptions" class="btn btn-sm btn-ghost" type="button">Settings…</button>
   </footer>
 
   <script src="popup.js"></script>

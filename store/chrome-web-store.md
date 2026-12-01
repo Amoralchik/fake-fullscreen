@@ -1,8 +1,9 @@
 # Chrome Web Store listing — copy & answers
 
 Paste-ready text for the Chrome Web Store Developer Dashboard (also works
-for Edge Add-ons). Package to upload: `fake-fullscreen-<ver>-chromium.zip`
-from the GitHub release, or `python3 tools/build.py`.
+for Edge Add-ons). Package to upload:
+`fake-fullscreen-<ver>-chromium.zip` from the GitHub release, or
+`python3 tools/build.py`.
 
 **Status:** approved and live (Nov 2026) —
 <https://chromewebstore.google.com/detail/fake-fullscreen-%E2%80%93-theater/mbnoeaojecgjfpkgmkbnekfgkohiapbi>
@@ -18,6 +19,8 @@ from the GitHub release, or `python3 tools/build.py`.
 > Any video in a borderless theater view filling the whole tab, ideal for split view. Fullscreen buttons open it, not OS fullscreen.
 
 **Category:** Tools
+
+**Official URL / homepage:** `https://theater.amochi.dev/` (also `homepage_url` in the manifest)
 
 **Language:** English
 
@@ -44,6 +47,7 @@ FEATURES
 PRIVACY
 No data collection, no analytics, no network requests. Settings are stored with your browser's own sync storage.
 
+Live demo: https://theater.amochi.dev/
 Open source: https://github.com/Amoralchik/fake-fullscreen
 ```
 
@@ -56,6 +60,10 @@ Open source: https://github.com/Amoralchik/fake-fullscreen
 5. `5-settings.png`: per-site rules and player containers.
 
 **Small promo tile** (440×280, optional): `store/screenshots/promo-440x280.png`
+
+All six images come from the real extension, in the landing page's style:
+`npm i playwright-core --no-save && node tools/store_screenshots.js`
+(needs Brave or Edge installed).
 
 ---
 
