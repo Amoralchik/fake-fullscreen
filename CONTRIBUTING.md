@@ -20,13 +20,17 @@ fake-fullscreen/
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
 ├── background.js      # shortcut / context-menu routing + cross-frame coordination
 ├── options.html/.js   # full settings (per-site rules, appearance)
+├── ui.css             # shared panel/settings look (tokens, buttons, switches)
+├── fonts/             # bundled Archivo + JetBrains Mono (SIL OFL 1.1)
 ├── icons/             # generated 16/32/48/128 PNGs
 ├── store/             # store listing copy and screenshots
 └── tools/
     ├── build.py               # per-browser store packages → dist/
     ├── gen_icons.py           # regenerates the icons (pure stdlib Python)
+    ├── store_screenshots.js   # store screenshots + promo tile from the real extension
     ├── test_picker.js         # jsdom unit tests (picker, theater)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
+    ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
     └── test_e2e_firefox.js    # real Zen/Firefox run via web-ext
 ```
 
@@ -57,10 +61,13 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 
 | Want to change… | Look at |
 | --- | --- |
-| Control panel layout / switches | `popup.html` (styles inline), `popup.js` |
+| Colors, type, buttons, switches (panel + settings) | `ui.css`: tokens on `:root`, dark set under `prefers-color-scheme` |
+| Control panel layout | `popup.html` (layout styles inline), `popup.js` |
+| Settings page layout | `options.html` (layout styles inline), `options.js` |
 | Element-picker behavior / look | `startPicker()` / `resolvePick()` in `content.js`, `.ffs-pick-*` in `content.css` |
 | Fullscreen-intercept heuristic | `isVideoFullscreen()` in `injected.js` (45% area rule + page-level rule) |
-| Button style / position offsets | `.ffs-btn` in `content.css`, `BTN_MARGIN_PX` in `content.js` |
+| In-page button / picker / toast look | `.ffs-btn`, `.ffs-pick-*`, `.ffs-toast` in `content.css` (colors hard-coded; pages can't see `ui.css`) |
+| Button position offsets | `BTN_MARGIN_PX` in `content.js` |
 | Button idle fade / minimum video size | `IDLE_HIDE_MS`, `MIN_W` / `MIN_H`, `isDecorative()` in `content.js` |
 | Theater geometry (e.g. fill vs letterbox) | `video.ffs-video--theater` in `content.css` |
 | Default settings (incl. built-in container rules) | `DEFAULTS` in `content.js` **and** `options.js` (keep in sync) |
@@ -69,12 +76,34 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Shortcut / context-menu routing, badge | `background.js` |
 | Icons | edit shapes in `tools/gen_icons.py`, then `python3 tools/gen_icons.py` |
 
+## Design
+
+The toolbar panel, Settings page, in-page button, picker and toasts share
+the look of the landing page, [theater.amochi.dev](https://theater.amochi.dev/): paper and ink
+with an acid-lime accent (`#c8ec2c`), square edges, 2px ink borders with
+hard offset shadows, **Archivo** for display text and **JetBrains Mono** for
+labels and buttons. The panel and Settings follow the system light/dark
+preference.
+
+The fonts ship inside the extension (`fonts/`, latin subset, SIL Open Font
+License; see `fonts/OFL-*.txt`), so the UI makes no network request.
+In-page UI (drawn inside websites) can't use the extension's fonts without
+extra manifest entries, so it falls back to the system monospace stack.
+
+After a visible UI change, regenerate the store images (needs Brave or Edge):
+
+```sh
+npm i playwright-core --no-save
+node tools/store_screenshots.js
+```
+
 ## Tests
 
 ```sh
 npm i jsdom playwright-core web-ext --no-save
 node tools/test_picker.js          # jsdom unit tests
 node tools/test_e2e_chromium.js    # real Brave/Edge/Chromium (headless) with the extension
+node tools/test_e2e_feed.js        # theater inside an infinite, virtualized feed (X-style)
 node tools/test_e2e_firefox.js     # real Zen/Firefox via web-ext run
 ```
 
@@ -122,6 +151,8 @@ Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 - [ ] Same checks in Chrome/Brave and Firefox/Zen.
 - [ ] Options: add a per-site rule (On/Off) → state updates live on that
       site; darkness slider updates live.
+- [ ] Panel + Settings render in Archivo / JetBrains Mono in both light and
+      dark system themes, with no network requests in DevTools.
 
 ## Packaging
 
@@ -155,4 +186,6 @@ Store listings are separate uploads: the Firefox zip goes to the
 [AMO Developer Hub](https://addons.mozilla.org/developers/) (*Upload New
 Version*), and the Chromium zip to the
 [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
-Listing copy lives in [`store/`](store/).
+Listing copy lives in [`store/`](store/). The landing page,
+[theater.amochi.dev](https://theater.amochi.dev/), shows the version number too; bump it there
+when you ship.

@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://theater.amochi.dev/"><strong>theater.amochi.dev</strong></a> · <a href="https://theater.amochi.dev/#demo">try the live demo</a>
+</p>
+
+<p align="center">
   <a rel="noreferrer noopener" href="https://chromewebstore.google.com/detail/fake-fullscreen-%E2%80%93-theater/mbnoeaojecgjfpkgmkbnekfgkohiapbi"><img alt="Get it on the Chrome Web Store" src="https://img.shields.io/badge/Chrome-141e24.svg?style=for-the-badge&logo=google-chrome&logoColor=white"></a>
   <a rel="noreferrer noopener" href="https://addons.mozilla.org/en-US/firefox/addon/fake-fullscreen-theater-mode/"><img alt="Get it on Firefox Add-ons" src="https://img.shields.io/badge/Firefox-141e24.svg?style=for-the-badge&logo=firefox-browser&logoColor=white"></a>
   <a rel="noreferrer noopener" href="https://chromewebstore.google.com/detail/fake-fullscreen-%E2%80%93-theater/mbnoeaojecgjfpkgmkbnekfgkohiapbi"><img alt="Works in Brave" src="https://img.shields.io/badge/Brave-141e24.svg?style=for-the-badge&logo=brave&logoColor=white"></a>
@@ -17,9 +21,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Amoralchik/fake-fullscreen/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Amoralchik/fake-fullscreen?style=flat-square&color=6366f1"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Amoralchik/fake-fullscreen?style=flat-square&color=6366f1"></a>
-  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-6366f1?style=flat-square">
+  <a href="https://github.com/Amoralchik/fake-fullscreen/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Amoralchik/fake-fullscreen?style=flat-square&color=c8ec2c"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Amoralchik/fake-fullscreen?style=flat-square&color=c8ec2c"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-c8ec2c?style=flat-square">
 </p>
 
 <p align="center">
@@ -62,7 +66,8 @@ controls (seek bar, volume, settings) keep working.
 | Firefox, Zen | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/fake-fullscreen-theater-mode/) |
 | Manual install | `.zip` packages on [GitHub Releases](https://github.com/Amoralchik/fake-fullscreen/releases) |
 
-Store installs update automatically. To load a development copy, see
+Store installs update automatically. Want to see it first? The
+[landing page](https://theater.amochi.dev/#demo) has a live demo. To load a development copy, see
 [CONTRIBUTING.md](CONTRIBUTING.md#loading-a-development-copy).
 
 ## Usage

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Fake Fullscreen – Theater Mode",
-  "version": "1.5.0",
+  "version": "1.6.0",
+  "homepage_url": "https://theater.amochi.dev/",
   "description": "Any video in a borderless theater view filling the whole tab, ideal for split view. Fullscreen buttons open it, not OS fullscreen.",
   "browser_specific_settings": {
     "gecko": {

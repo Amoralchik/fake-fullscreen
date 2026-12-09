@@ -1,6 +1,9 @@
 # Build / packaging output
 dist/
 
+# Test deps (npm i … --no-save)
+node_modules/
+
 # Python
 __pycache__/
 *.pyc

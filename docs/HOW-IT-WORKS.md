@@ -111,6 +111,30 @@ closes an open player menu before it closes the theater.
    moment the cursor leaves the page, window or split-view pane. Muted
    looping clips (GIF-style backgrounds) and small videos never get one.
 
+10. **Feed hold.** Infinite feeds (X/Twitter, Reddit, Facebook, …) are
+    virtualized lists: each post is measured, the posts below are placed
+    from those heights, and posts far off screen are unmounted. Lifting a
+    player out of the flow would collapse its post, re-flow the list, and
+    (with the synthetic resize) make the feed re-measure, sometimes all
+    the way back to the top, so the player got unmounted mid-theater or
+    came back somewhere else. While a theater is live the extension
+    therefore:
+
+    - locks scrolling on `<html>` only. `<body>` is locked only when it
+      is the page's own scroller. X sizes html and body to the
+      viewport, so hiding body's overflow there shrank the document to
+      one screen and clamped the scroll to the top;
+    - freezes the slot the player left (its parent keeps its exact box via
+      an inline `min-width`/`min-height`, restored on exit);
+    - keeps that slot where it was on screen. On every scroll (a capture
+      listener that runs before the feed's own handlers), every frame,
+      and right after each resize pulse, any drift is scrolled back on
+      the innermost scroller. The feed's own scroll compensation is
+      left alone because it keeps the post in place anyway;
+    - on exit, scrolls the player back to exactly where it was on screen,
+      re-checking for about 0.7 s while the feed re-renders, and stops
+      the moment you wheel, touch, click or press a key.
+
 ## Settings storage
 
 Settings live in `storage.sync` (Firefox Sync / Chrome sync) and fall back to

@@ -184,19 +184,35 @@ const SPLIT = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   <div class="pane wide"><div class="bar"><span class="url">lumen.example/watch</span></div><iframe src="/site?auto=1"></iframe></div>
 </body></html>`;
 
+// Fonts bundled with the extension (fonts/), inlined so the promo page
+// renders in the landing-page type (theater.amochi.dev) without a network.
+const fontData = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, 'fonts', f)).toString('base64')}`;
 const PROMO = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-  body { margin: 0; width: 440px; height: 280px; overflow: hidden; font-family: system-ui, "Segoe UI", sans-serif;
-         background: radial-gradient(120% 140% at 85% 0%, #3b2f6e 0%, #16151f 60%); color: #fff; }
-  .frame { position: absolute; right: -30px; top: 70px; width: 250px; height: 150px; border-radius: 12px; overflow: hidden;
-           box-shadow: 0 18px 40px rgb(0 0 0 / .5); border: 1px solid rgb(255 255 255 / .12); }
+  @font-face { font-family: Archivo; font-weight: 300 900; font-stretch: 62% 125%; src: url(${fontData('archivo-latin.woff2')}) format('woff2'); }
+  @font-face { font-family: JBM; font-weight: 400 700; src: url(${fontData('jetbrains-mono-latin.woff2')}) format('woff2'); }
+  body { margin: 0; width: 440px; height: 280px; overflow: hidden; position: relative;
+         font-family: Archivo, system-ui, sans-serif; background: #0c0c0e; color: #fff; }
+  .card { position: absolute; left: 0; top: 0; bottom: 0; width: 236px; background: #c8ec2c; color: #0c0c0e;
+          padding: 24px 22px; box-sizing: border-box; }
+  .mark { width: 34px; height: 34px; background: #0c0c0e; position: relative; }
+  .mark i { position: absolute; width: 12px; height: 12px; background: #c8ec2c; }
+  .mark i:first-child { left: 5px; top: 5px; border-radius: 12px 0 0 0; }
+  .mark i:last-child { right: 5px; bottom: 5px; border-radius: 0 0 12px 0; }
+  h1 { margin: 18px 0 0; font-weight: 900; font-size: 46px; line-height: .82; letter-spacing: -.045em;
+       font-variation-settings: "wdth" 92; text-transform: uppercase; }
+  p { margin: 14px 0 0; font: 700 11px/1.45 JBM, monospace; letter-spacing: .03em; text-transform: uppercase; }
+  .checker { position: absolute; left: 236px; top: 0; width: 14px; height: 140px;
+             background: conic-gradient(#c8ec2c 25%, transparent 0 50%, #c8ec2c 0 75%, transparent 0) 0 0 / 14px 14px; }
+  .frame { position: absolute; left: 268px; right: -40px; top: 58px; height: 164px; border: 2px solid #fff;
+           box-shadow: 6px 6px 0 #c8ec2c; overflow: hidden; }
   .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .txt { position: absolute; left: 28px; top: 34px; width: 210px; }
-  .txt img { width: 44px; height: 44px; display: block; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 25px; line-height: 1.1; letter-spacing: -.02em; }
-  p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.35; color: #cfcbe8; }
+  .tag { position: absolute; left: 268px; top: 236px; font: 700 10px JBM, monospace; letter-spacing: .06em; color: #9a9aa3; }
 </style></head><body>
+  <div class="card"><div class="mark"><i></i><i></i></div><h1>Fake<br>Full&shy;screen</h1>
+    <p>Fill the tab.<br>Not the screen.</p></div>
+  <div class="checker"></div>
   <div class="frame"><img id="poster"></div>
-  <div class="txt"><img src="${iconData}"><h1>Fake Fullscreen</h1><p>Just the video, filling the tab. Perfect for split view.</p></div>
+  <div class="tag">SPLIT VIEW // 1 TAB</div>
 <script>${POSTER_JS} document.getElementById('poster').src = drawPoster(500, 300);</script>
 </body></html>`;
 
@@ -273,7 +289,7 @@ const ROUTES = { '/site': SITE, '/docs': DOCS, '/notes': NOTES, '/split': SPLIT,
     // 3. Toolbar panel over the theater (the real popup, rendered with the
     //    state it shows while a theater is live on the demo site).
     const popup = await ctx.newPage();
-    await popup.setViewportSize({ width: 300, height: 760 });
+    await popup.setViewportSize({ width: 312, height: 760 });
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await sleep(500);
     await popup.evaluate(() => {
@@ -284,15 +300,16 @@ const ROUTES = { '/site': SITE, '/docs': DOCS, '/notes': NOTES, '/split': SPLIT,
       renderLayer({ hostname: 'lumen.example', label: 'div#player', canUp: true, canDown: true, kind: 'video',
         rule: { domain: 'lumen.example', selector: '#player' } });
     });
+    await sleep(300); // let the button transitions settle
     const h = await popup.evaluate(() => document.body.scrollHeight);
-    await popup.setViewportSize({ width: 300, height: h });
+    await popup.setViewportSize({ width: 312, height: h });
     const popupPng = await popup.screenshot();
     await popup.close();
     const comp = await ctx.newPage();
     await comp.setViewportSize({ width: W, height: H });
     await comp.setContent(`<!DOCTYPE html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;position:relative;background:#000">
       <img src="data:image/png;base64,${theaterPng.toString('base64')}" style="position:absolute;inset:0;width:100%;height:100%;filter:brightness(.72)">
-      <img src="data:image/png;base64,${popupPng.toString('base64')}" style="position:absolute;top:14px;right:22px;width:300px;border-radius:10px;box-shadow:0 18px 50px rgb(0 0 0 / .6),0 0 0 1px rgb(255 255 255 / .08)">
+      <img src="data:image/png;base64,${popupPng.toString('base64')}" style="position:absolute;top:14px;right:22px;width:312px;box-shadow:8px 8px 0 #c8ec2c,0 18px 50px rgb(0 0 0 / .6)">
     </body></html>`);
     await sleep(300);
     await shot(comp, '3-panel.png');
