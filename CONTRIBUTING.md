@@ -30,6 +30,7 @@ fake-fullscreen/
     ├── store_screenshots.js   # store screenshots + promo tile from the real extension
     ├── test_picker.js         # jsdom unit tests (picker, theater)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
+    ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
     └── test_e2e_firefox.js    # real Zen/Firefox run via web-ext
 ```
 
@@ -102,6 +103,7 @@ node tools/store_screenshots.js
 npm i jsdom playwright-core web-ext --no-save
 node tools/test_picker.js          # jsdom unit tests
 node tools/test_e2e_chromium.js    # real Brave/Edge/Chromium (headless) with the extension
+node tools/test_e2e_feed.js        # theater inside an infinite, virtualized feed (X-style)
 node tools/test_e2e_firefox.js     # real Zen/Firefox via web-ext run
 ```
 
