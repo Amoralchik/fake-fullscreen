@@ -18,7 +18,11 @@ fake-fullscreen/
 ├── defaults.js        # default settings, shared by every script
 ├── i18n.js            # translations helper (FFS_t, FFS_localize)
 ├── _locales/          # messages.json per language (en is the source)
-├── content.js         # detection + theater logic (runs in every frame)
+├── content.js         # detection + theater core (runs in every frame)
+├── content-toast.js   #   status pill          ┐ split out of content.js;
+├── content-layers.js  #   player-layer rules   │ each registers a factory
+├── content-feed.js    #   feed hold            │ that content.js calls with
+├── content-picker.js  #   element picker       ┘ its context (loadModule)
 ├── content.css        # styles for the button, overlay and theater video
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
 ├── background.js      # shortcut / context-menu routing + cross-frame coordination
@@ -68,7 +72,7 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Colors, type, buttons, switches (panel + settings) | `ui.css`: tokens on `:root`, dark set under `prefers-color-scheme` |
 | Control panel layout | `popup.html` (layout styles inline), `popup.js` |
 | Settings page layout | `options.html` (layout styles inline), `options.js` |
-| Element-picker behavior / look | `startPicker()` / `resolvePick()` in `content.js`, `.ffs-pick-*` in `content.css` |
+| Element-picker behavior / look | `startPicker()` / `resolvePick()` in `content-picker.js`, `.ffs-pick-*` in `content.css` |
 | Fullscreen-intercept heuristic | `isVideoFullscreen()` in `injected.js` (45% area rule + page-level rule) |
 | In-page button / picker / toast look | `.ffs-btn`, `.ffs-pick-*`, `.ffs-toast` in `content.css` (colors hard-coded; pages can't see `ui.css`) |
 | Button position offsets | `BTN_MARGIN_PX` in `content.js` |
@@ -77,7 +81,9 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Ambient glow look | `.ffs-ambient`, `.ffs-overlay--ambient` in `content.css`; `startAmbient()` in `content.js` |
 | Picture fit modes / the <kbd>Z</kbd> key | `FIT_MODES`, `applyFit()`, `cycleFit()` in `content.js`; `[data-ffs-fit]` rules in `content.css` |
 | Default settings (incl. built-in container rules) | `defaults.js` (shared by content script, panel and settings) |
-| Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content.js` |
+| Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content-layers.js` |
+| Feed hold / re-anchoring on exit | `holdFeedSlot()` / `releaseFeedSlot()` in `content-feed.js` |
+| A new content-script file | add it to `content_scripts` in `manifest.json` (before `content.js`), register on `globalThis.__ffsModules`, `loadModule()` it in `content.js`. Export functions, not variables: values are copied once |
 | Keyboard shortcut | `commands` in `manifest.json`, or browser settings UI |
 | Shortcut / context-menu routing, badge | `background.js` |
 | Icons | edit shapes in `tools/gen_icons.py`, then `python3 tools/gen_icons.py` |
@@ -123,6 +129,7 @@ review, so corrections are very welcome.
 ## Tests
 
 ```sh
+npm i eslint@9 globals --no-save && npx eslint .   # undefined / unused names
 npm i jsdom playwright-core web-ext --no-save
 node tools/test_settings.js        # defaults + settings-import sanitizer (no deps)
 node tools/test_picker.js          # jsdom unit tests

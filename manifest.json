@@ -73,6 +73,10 @@
       "js": [
         "defaults.js",
         "i18n.js",
+        "content-toast.js",
+        "content-layers.js",
+        "content-feed.js",
+        "content-picker.js",
         "content.js"
       ],
       "css": [

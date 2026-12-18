@@ -5,7 +5,8 @@
 #             tests of the real content script (tools/test_picker.js)
 #   e2e       the extension loaded into Playwright's Chromium, headless:
 #             custom player + fullscreen redirect, and a virtualized feed
-#   lint      AMO linter on the Firefox package, as the release does
+#   lint      ESLint (no-undef / no-unused-vars) and the AMO linter on the
+#             Firefox package, as the release does
 name: Test
 
 on:
@@ -78,6 +79,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: ESLint (undefined / unused names)
+        run: |
+          npm i eslint@9 globals --no-save --no-audit --no-fund
+          npx eslint .
       - name: Build packages
         run: python tools/build.py
       - name: Lint the Firefox package (AMO rules)
