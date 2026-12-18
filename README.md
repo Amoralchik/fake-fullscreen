@@ -79,6 +79,7 @@ Store installs update automatically. Want to see it first? The
 | **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel |
 | **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater |
 | **Picture-in-picture** | <kbd>P</kbd> in theater (Chromium; Firefox has its own PiP button) |
+| **Auto theater** | Control panel → **Auto theater** on a site: theater opens by itself whenever a video starts there |
 | **Pick an element** | Toolbar icon → **Select element…** → click anything on the page (<kbd>Esc</kbd> cancels) |
 | **Control panel** | Click the toolbar icon: master switch, fullscreen redirect, floating button, per-site toggle |
 | **Change the shortcut** | Chromium: `chrome://extensions/shortcuts` · Firefox/Zen: `about:addons` → ⚙ → **Manage Extension Shortcuts** |
@@ -93,6 +94,7 @@ still works.
 - Master on/off switch
 - Redirect native fullscreen to theater mode (on by default)
 - Per-site on/off rules, with a default of *run everywhere* or *opt-in*
+- Auto theater per site
 - Per-site player layer, as a CSS selector or ±N layers (YouTube ships with one)
 - Floating button on/off, hover-only visibility
 - Hide native controls in theater

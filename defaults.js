@@ -27,6 +27,7 @@
     masterEnabled:     true,   // global kill switch
     defaultEnabled:    true,   // sites with no rule are on/off by default
     siteRules:         [],     // [{ domain: 'example.com', enabled: true }]
+    autoSites:         [],     // ['example.com']: theater opens by itself when a video starts
     // Per-site player CONTAINER rules — which element becomes the theater
     // for a given kind of content. kind: 'video' (the only auto-detected
     // kind today; the field leaves room for others). target is either
@@ -62,6 +63,7 @@
   const VALIDATE = {
     dimLevel: num(0.3, 0.95),
     fitMode: oneOf(FIT_MODES),
+    autoSites: list((d) => (isDomain(d) ? d : null)),
     siteRules: list((r) => (r && isDomain(r.domain) && typeof r.enabled === 'boolean'
       ? { domain: r.domain, enabled: r.enabled } : null)),
     siteHosts: list((r) => {

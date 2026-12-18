@@ -105,6 +105,7 @@
       color: var(--ink-3);
       font: 12px var(--mono);
     }
+    #autoList:empty::after { content: "No sites yet — theater opens only when you ask."; }
     li.rule {
       display: flex;
       align-items: center;
@@ -288,6 +289,16 @@
             <button id="addRule" class="btn btn-ink" type="button">Add</button>
           </div>
           <ul id="ruleList" class="rule-list"></ul>
+        </div>
+
+        <div class="field">
+          <div class="row-text"><b>Auto theater</b>
+            <span>On these sites theater mode opens by itself when a video starts playing. Subdomains are included.</span></div>
+          <div class="rule-add">
+            <input id="autoDomain" placeholder="example.com" spellcheck="false" />
+            <button id="addAuto" class="btn btn-ink" type="button">Add</button>
+          </div>
+          <ul id="autoList" class="rule-list"></ul>
         </div>
 
         <div class="field">

@@ -208,6 +208,39 @@ function renderFit() {
   }
 }
 
+function renderAuto() {
+  const list = $('autoList');
+  list.textContent = '';
+  state.autoSites.forEach((domain, i) => {
+    const li = document.createElement('li');
+    li.className = 'rule';
+    const name = document.createElement('span');
+    name.className = 'domain';
+    name.textContent = domain;
+    const remove = document.createElement('button');
+    remove.className = 'remove';
+    remove.type = 'button';
+    remove.title = 'Remove';
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      state.autoSites.splice(i, 1);
+      renderAuto();
+      persist();
+    });
+    li.append(name, remove);
+    list.appendChild(li);
+  });
+}
+
+function addAuto() {
+  const domain = normalizeDomain($('autoDomain').value).replace(/^www\./, '');
+  if (!domain) { $('autoDomain').focus(); return; }
+  if (!state.autoSites.includes(domain)) state.autoSites.push(domain);
+  $('autoDomain').value = '';
+  renderAuto();
+  persist();
+}
+
 function loadIntoForm() {
   for (const key of CHECKBOXES) $(key).checked = !!state[key];
   $('dimLevel').value = state.dimLevel;
@@ -216,6 +249,7 @@ function loadIntoForm() {
   updateDimLabel();
   updateDefaultLabel();
   renderRules();
+  renderAuto();
   renderHosts();
 }
 
@@ -253,6 +287,11 @@ async function init() {
   $('addRule').addEventListener('click', addRule);
   $('ruleDomain').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addRule(); }
+  });
+
+  $('addAuto').addEventListener('click', addAuto);
+  $('autoDomain').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addAuto(); }
   });
 
   $('addHost').addEventListener('click', addHost);

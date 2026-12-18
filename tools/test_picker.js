@@ -487,6 +487,50 @@ const pageHTML = `<!DOCTYPE html><html><body>
     check('theaterKeys off: keys reach the page', v2.playbackRate === 1 && !v2.dataset.ffsFit);
   }
 
+  // --------------------------------------------------------------------
+  console.log('12. Auto theater on listed sites');
+  {
+    const open = (env) => !!env.document.querySelector('.ffs-video--theater, .ffs-theater-host');
+    const env = makeEnv(pageHTML, 'https://www.example.com/watch');
+    env.storageData.autoSites = ['example.com'];
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const play = () => video.dispatchEvent(new env.window.Event('playing'));
+
+    play();
+    await env.flush();
+    check('playback on a listed site opens the theater', open(env));
+    env.window.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await env.flush();
+    play();
+    await env.flush();
+    check('after exit, the same video does not pull you back in', !open(env));
+    video.src = 'https://example.com/next.mp4';
+    play();
+    await env.flush();
+    check('the next video (new src) opens it again', open(env));
+
+    const env2 = makeEnv(pageHTML, 'https://other.org/');
+    env2.storageData.autoSites = ['example.com'];
+    await env2.load;
+    await env2.flush();
+    env2.document.getElementById('vid').dispatchEvent(new env2.window.Event('playing'));
+    await env2.flush();
+    check('sites not on the list are left alone', !open(env2));
+
+    const env3 = makeEnv(pageHTML, 'https://example.com/');
+    env3.storageData.autoSites = ['example.com'];
+    await env3.load;
+    await env3.flush();
+    const v3 = env3.document.getElementById('vid');
+    v3.muted = true; v3.loop = true;
+    v3.dispatchEvent(new env3.window.Event('playing'));
+    await env3.flush();
+    check('muted looping background clips never auto-open', !open(env3));
+  }
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
   process.exit(failures === 0 ? 0 : 1);
 })().catch((e) => {

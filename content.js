@@ -355,6 +355,9 @@
 
     const ui = { button, lastActive: false, hovered: false, region: null };
 
+    // Auto theater (settings.autoSites) when real playback starts.
+    video.addEventListener('playing', () => maybeAutoEnter(video));
+
     // Toggle on click…
     button.addEventListener('click', (e) => {
       e.preventDefault();
@@ -391,6 +394,32 @@
       posScheduled = false;
       updatePositions();
     });
+  }
+
+  /**
+   * Auto theater: on a site listed in settings.autoSites, the theater
+   * opens by itself when a watchable video starts playing. Top frame
+   * only (an embed can't know which site it sits on), once per video
+   * source: after you exit, the same video doesn't pull you back in,
+   * but the next one (YouTube reuses its <video> with a new src) does.
+   */
+  const autoEntered = new WeakMap(); // video → the src it auto-entered for
+
+  function autoTheaterHere() {
+    const host = currentHostname();
+    return !!host && (settings.autoSites || []).some((d) => domainMatches(d, host));
+  }
+
+  function maybeAutoEnter(video) {
+    if (window.top !== window || theater || picker || iframeTheaterAbove) return;
+    if (!extensionActiveHere() || !autoTheaterHere()) return;
+    if (isDecorative(video) || !video.isConnected) return;
+    const r = video.getBoundingClientRect();
+    if (r.width < MIN_W || r.height < MIN_H) return;
+    const src = video.currentSrc || video.src || '';
+    if (autoEntered.get(video) === src) return;
+    autoEntered.set(video, src);
+    enterTheater(video);
   }
 
   /** GIF-style / background clips: no button, they're not "watched". */

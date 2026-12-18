@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 
 /** Keys this panel touches, with their defaults from defaults.js. */
 const PANEL_DEFAULTS = Object.fromEntries(
-  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'fitMode']
+  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode']
     .map((k) => [k, structuredClone(globalThis.FFS_DEFAULTS[k])]),
 );
 
@@ -74,6 +74,7 @@ function renderSiteCard(info) {
     $('siteHint').textContent = 'No extension access here';
     toggle.checked = false;
     toggle.disabled = true;
+    $('autoRow').hidden = true;
     return;
   }
 
@@ -86,6 +87,12 @@ function renderSiteCard(info) {
   const rule = state.siteRules.find((r) => r.domain === siteHost);
   toggle.checked = rule ? !!rule.enabled : state.defaultEnabled;
   $('siteHint').textContent = rule ? 'Custom rule on this site' : 'Using the default on this site';
+  $('siteAuto').checked = state.autoSites.some((d) => coversHost(d, siteHost));
+}
+
+/** Does a stored domain cover this host (itself or a subdomain)? */
+function coversHost(domain, host) {
+  return host === domain || host.endsWith('.' + domain);
 }
 
 function updateMasterHint() {
@@ -187,6 +194,16 @@ async function init() {
     $('siteHint').textContent =
       desired !== state.defaultEnabled ? 'Custom rule on this site' : 'Using the default on this site';
     await setKey('siteRules', rules);
+  });
+
+  // Auto theater for this site (stored without www., so it covers both).
+  $('siteAuto').addEventListener('change', async (e) => {
+    if (!siteHost) return;
+    // Off removes every entry covering this host (e.g. google.com for
+    // mail.google.com); on adds the host itself, without www.
+    state.autoSites = state.autoSites.filter((d) => !coversHost(d, siteHost));
+    if (e.target.checked) state.autoSites.push(siteHost.replace(/^www\./, ''));
+    await setKey('autoSites', state.autoSites);
   });
 
   // Footer

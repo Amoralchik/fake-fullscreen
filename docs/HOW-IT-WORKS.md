@@ -153,6 +153,13 @@ there it shows a hint instead. The *Theater keys* setting turns them all off.
       re-checking for about 0.7 s while the feed re-renders, and stops
       the moment you wheel, touch, click or press a key.
 
+11. **Auto theater.** On a site in `autoSites` (subdomains included), each
+    tracked video's `playing` event opens the theater, in the top frame
+    only (an embed can't tell which site it is on) and never for muted
+    looping clips or small videos. It fires once per video *source*:
+    after you exit, the same video stays out, but the next one (YouTube
+    reuses its `<video>` with a new `src`) comes back in.
+
 ## Settings storage
 
 Settings live in `storage.sync` (Firefox Sync / Chrome sync) and fall back to
