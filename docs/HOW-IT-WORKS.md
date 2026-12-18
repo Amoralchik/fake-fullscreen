@@ -37,6 +37,14 @@ Changes from the panel or settings page reach an open theater live through
 `storage.onChanged`. Videoless theaters (picked iframes) have no picture to
 fit, so <kbd>Z</kbd> is left to the page there.
 
+**Theater keys.** While a theater with a video is live, unmodified
+<kbd>Z</kbd> (fit), <kbd>[</kbd> <kbd>]</kbd> <kbd>\</kbd> (speed steps
+0.25×–4×, reset) and <kbd>P</kbd> (picture-in-picture) are handled in a
+capture listener, matched by `e.code` so they sit on the same physical keys on
+any layout, and never while focus is in a text field. <kbd>P</kbd> closes the
+theater before `requestPictureInPicture()`; Firefox has no page PiP API, so
+there it shows a hint instead. The *Theater keys* setting turns them all off.
+
 ## The moving parts
 
 1. **Fullscreen interception.** `injected.js` is declared as a

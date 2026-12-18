@@ -45,6 +45,7 @@
     clickOutsideExits: true,   // clicking the dark overlay exits
     dimLevel:          0.78,   // backdrop darkness, 0–1
     fitMode:           'contain', // how the picture fills the theater: one of FIT_MODES
+    theaterKeys:       true,   // Z fit · [ ] \ speed · P picture-in-picture, in theater
   };
 
   /* --------------------------------------------------------------

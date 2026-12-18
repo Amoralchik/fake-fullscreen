@@ -214,6 +214,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.keyboard.press('z');
     await sleep(150);
     check('Z → fill (crop) wins over the theater CSS', (await fit()) === 'cover', await fit());
+    await page.keyboard.press(']');
+    await sleep(100);
+    check('] speeds the video up in a real browser',
+      (await page.evaluate(() => document.getElementById('vid').playbackRate)) === 1.25);
+    await page.keyboard.press('\\');
     check('choice is saved', (await sw.evaluate(async () => (await chrome.storage.sync.get('fitMode')).fitMode)) === 'cover');
     const extIdFit = new URL(sw.url()).host;
     const panel = await ctx.newPage();

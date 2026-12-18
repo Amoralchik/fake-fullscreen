@@ -422,6 +422,71 @@ const pageHTML = `<!DOCTYPE html><html><body>
     check('unknown stored fit falls back to letterbox', !v3.dataset.ffsFit);
   }
 
+  // --------------------------------------------------------------------
+  console.log('11. Theater keys: speed, picture-in-picture, the off switch');
+  {
+    const env = makeEnv(pageHTML);
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const key = (k, code, opts = {}) =>
+      env.window.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: k, code, bubbles: true, ...opts }));
+    const toast = () => (env.document.querySelector('.ffs-toast--shown') || {}).textContent || '';
+
+    key(']', 'BracketRight');
+    await env.flush();
+    check('speed keys do nothing without a theater', video.playbackRate === 1);
+
+    env.deliver({ type: 'ffs:toggle' });
+    await env.flush();
+    key(']', 'BracketRight');
+    check('] → 1.25×', video.playbackRate === 1.25, video.playbackRate);
+    check('speed toast', /Speed 1\.25×/.test(toast()), toast());
+    key('ъ', 'BracketRight'); // Russian layout: same physical key
+    check('matched by physical key on other layouts', video.playbackRate === 1.5, video.playbackRate);
+    key('[', 'BracketLeft'); key('[', 'BracketLeft'); key('[', 'BracketLeft');
+    check('[ steps down through 1× to 0.75×', video.playbackRate === 0.75, video.playbackRate);
+    key('\\', 'Backslash');
+    check('\\ resets to 1×', video.playbackRate === 1);
+    video.playbackRate = 4;
+    key(']', 'BracketRight');
+    check('speed stays at the 4× ceiling', video.playbackRate === 4);
+    video.playbackRate = 1.1; // set by the site, between steps
+    key(']', 'BracketRight');
+    check('an off-grid speed steps to the next one up', video.playbackRate === 1.25, video.playbackRate);
+    key('}', 'BracketRight', { shiftKey: true });
+    check('Shift+key is left to the page', video.playbackRate === 1.25);
+
+    key('p', 'KeyP');
+    await env.flush();
+    check('P without a PiP API explains instead', /picture-in-picture/i.test(toast()), toast());
+    check('…and keeps the theater', !!env.document.querySelector('.ffs-video--theater, .ffs-theater-host'));
+
+    // With a PiP API: P leaves the theater and requests PiP.
+    let pipRequested = false;
+    Object.defineProperty(env.document, 'pictureInPictureEnabled', { value: true, configurable: true });
+    video.requestPictureInPicture = async () => { pipRequested = true; };
+    key('p', 'KeyP');
+    await env.flush();
+    check('P requests picture-in-picture', pipRequested);
+    check('…after closing the theater', !env.document.querySelector('.ffs-video--theater, .ffs-theater-host'));
+
+    // Off switch
+    const env2 = makeEnv(pageHTML);
+    env2.storageData.theaterKeys = false;
+    await env2.load;
+    await env2.flush();
+    const v2 = env2.document.getElementById('vid');
+    env2.document.elementFromPoint = () => v2;
+    env2.deliver({ type: 'ffs:toggle' });
+    await env2.flush();
+    env2.window.dispatchEvent(new env2.window.KeyboardEvent('keydown', { key: ']', code: 'BracketRight', bubbles: true }));
+    env2.window.dispatchEvent(new env2.window.KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', bubbles: true }));
+    await env2.flush();
+    check('theaterKeys off: keys reach the page', v2.playbackRate === 1 && !v2.dataset.ffsFit);
+  }
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
   process.exit(failures === 0 ? 0 : 1);
 })().catch((e) => {

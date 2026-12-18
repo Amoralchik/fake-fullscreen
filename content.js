@@ -1675,17 +1675,68 @@
     }
   }, true);
 
-  // Z cycles the picture fit while a theater with a video is live.
-  // Plain Z only, and never while typing (chat boxes, search fields).
+  /* ----------------------------------------------------------------
+   * Theater keys (setting: theaterKeys), only while a theater with a
+   * video is live, only unmodified, never while typing in a field:
+   *   Z      cycle the picture fit
+   *   [ ]    slower / faster      \  back to 1×
+   *   P      picture-in-picture (leaves the theater)
+   * Matched by physical key (e.code) so non-US layouts work; e.key is
+   * the fallback for synthetic events without a code.
+   * -------------------------------------------------------------- */
+
+  const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+
+  function theaterKeyAction(e) {
+    const k = (e.key || '').toLowerCase();
+    if (e.code === 'KeyZ' || k === 'z') return 'fit';
+    if (e.code === 'BracketLeft' || k === '[') return 'slower';
+    if (e.code === 'BracketRight' || k === ']') return 'faster';
+    if (e.code === 'Backslash' || k === '\\') return 'normal';
+    if (e.code === 'KeyP' || k === 'p') return 'pip';
+    return null;
+  }
+
   window.addEventListener('keydown', (e) => {
-    if (!theater || !theater.video || picker) return;
-    if (e.key !== 'z' && e.key !== 'Z') return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (!theater || !theater.video || picker || !settings.theaterKeys) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const action = theaterKeyAction(e);
+    if (!action) return;
     if (isEditableTarget(e)) return;
     e.preventDefault();
     e.stopPropagation();
-    cycleFit();
+    if (e.repeat && (action === 'fit' || action === 'pip')) return;
+    if (action === 'fit') cycleFit();
+    else if (action === 'pip') enterPictureInPicture(theater.video);
+    else stepSpeed(theater.video, action);
   }, true);
+
+  function stepSpeed(video, action) {
+    const cur = video.playbackRate || 1;
+    let next = 1;
+    if (action === 'faster') next = SPEEDS.find((s) => s > cur + 1e-6) ?? SPEEDS[SPEEDS.length - 1];
+    else if (action === 'slower') next = [...SPEEDS].reverse().find((s) => s < cur - 1e-6) ?? SPEEDS[0];
+    try { video.playbackRate = next; } catch { /* site guards it */ }
+    showToast(`Speed ${video.playbackRate}×`, 1200);
+  }
+
+  /**
+   * Picture-in-picture: the theater is closed first (the video leaves
+   * the page for its own window, the theater would be an empty black
+   * box). Firefox has no PiP API for pages, only its own PiP button.
+   */
+  async function enterPictureInPicture(video) {
+    if (!document.pictureInPictureEnabled || typeof video.requestPictureInPicture !== 'function' ||
+        video.disablePictureInPicture) {
+      showToast(document.pictureInPictureEnabled === undefined
+        ? 'Picture-in-picture: use the browser\'s own PiP button on the video'
+        : 'This video does not allow picture-in-picture', 2600);
+      return;
+    }
+    exitTheater();
+    try { await video.requestPictureInPicture(); }
+    catch { showToast('Picture-in-picture was refused', 2000); }
+  }
 
   function isEditableTarget(e) {
     const t = (e.composedPath && e.composedPath()[0]) || e.target;

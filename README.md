@@ -77,6 +77,8 @@ Store installs update automatically. Want to see it first? The
 | **Enter theater** | The player's fullscreen button or <kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌃⇧F</kbd> on macOS) · right-click a video → **Fake fullscreen this video** · hover a video → the floating **Theater** button |
 | **Exit** | <kbd>Esc</kbd> · double-click the picture · the fullscreen button again · the small exit icon |
 | **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel |
+| **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater |
+| **Picture-in-picture** | <kbd>P</kbd> in theater (Chromium; Firefox has its own PiP button) |
 | **Pick an element** | Toolbar icon → **Select element…** → click anything on the page (<kbd>Esc</kbd> cancels) |
 | **Control panel** | Click the toolbar icon: master switch, fullscreen redirect, floating button, per-site toggle |
 | **Change the shortcut** | Chromium: `chrome://extensions/shortcuts` · Firefox/Zen: `about:addons` → ⚙ → **Manage Extension Shortcuts** |
@@ -97,6 +99,7 @@ still works.
 - Click outside the video to exit
 - Backdrop darkness
 - Picture fit: letterbox, fill (crop) or stretch
+- Theater keys (fit, speed, picture-in-picture) on/off
 - Export and import all settings and site rules as a JSON file
 
 Settings sync through your browser account (Chrome sync / Firefox Sync) when

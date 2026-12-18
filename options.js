@@ -29,6 +29,7 @@ const CHECKBOXES = [
   'buttonHoverOnly',
   'hideNativeControls',
   'clickOutsideExits',
+  'theaterKeys',
 ];
 
 /** The live settings object — mirrors exactly what we persist. */
