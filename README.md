@@ -97,6 +97,7 @@ still works.
 - Click outside the video to exit
 - Backdrop darkness
 - Picture fit: letterbox, fill (crop) or stretch
+- Export and import all settings and site rules as a JSON file
 
 Settings sync through your browser account (Chrome sync / Firefox Sync) when
 it's available.

@@ -139,6 +139,9 @@
     li.rule .kind { color: var(--ink-3); font: 11px var(--mono); text-transform: uppercase; }
     .field-error { margin: 0 0 6px; color: var(--danger); font: 12px var(--mono); }
     .field-error:empty { display: none; }
+    #importError, .import-note { margin-top: 8px; }
+    .import-note { margin-bottom: 0; color: var(--ink-2); font: 12px var(--mono); }
+    .import-note:empty { display: none; }
 
     .shortcut-hint {
       margin-top: 4px;
@@ -310,6 +313,23 @@
       <b>Chrome/Brave/Edge:</b> <code>chrome://extensions/shortcuts</code>.
       Exit anytime with <kbd>Esc</kbd>, the icon, or double-click.
     </div>
+
+    <section class="block">
+      <div class="block-head"><h2>Backup</h2><span class="mono">04</span></div>
+      <div class="block-body">
+        <div class="field">
+          <div class="row-text"><b>Export or import your settings</b>
+            <span>A JSON file with every setting and site rule. Importing replaces what is in it and keeps the rest.</span></div>
+          <div class="seg">
+            <button id="exportSettings" class="btn btn-sm" type="button">Export…</button>
+            <button id="importSettings" class="btn btn-sm" type="button">Import…</button>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+          <p class="field-error" id="importError" role="alert"></p>
+          <p class="import-note" id="importNote" role="status"></p>
+        </div>
+      </div>
+    </section>
 
     <div class="actions">
       <button id="save" class="btn btn-acid" type="button">Save</button>

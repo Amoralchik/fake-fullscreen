@@ -29,6 +29,7 @@ fake-fullscreen/
     ├── build.py               # per-browser store packages → dist/
     ├── gen_icons.py           # regenerates the icons (pure stdlib Python)
     ├── store_screenshots.js   # store screenshots + promo tile from the real extension
+    ├── test_settings.js       # defaults + settings-import sanitizer
     ├── test_picker.js         # jsdom unit tests (picker, theater, picture fit)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
     ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
@@ -103,6 +104,7 @@ node tools/store_screenshots.js
 
 ```sh
 npm i jsdom playwright-core web-ext --no-save
+node tools/test_settings.js        # defaults + settings-import sanitizer (no deps)
 node tools/test_picker.js          # jsdom unit tests
 node tools/test_e2e_chromium.js    # real Brave/Edge/Chromium (headless) with the extension
 node tools/test_e2e_feed.js        # theater inside an infinite, virtualized feed (X-style)

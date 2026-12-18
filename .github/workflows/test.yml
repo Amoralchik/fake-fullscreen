@@ -1,7 +1,8 @@
 # Run the test suite on every push and pull request, so a regression shows
 # up on the PR instead of at release time (release.yml only runs on tags).
 #
-#   unit      jsdom tests of the real content script (tools/test_picker.js)
+#   unit      defaults + import sanitizer (tools/test_settings.js) and jsdom
+#             tests of the real content script (tools/test_picker.js)
 #   e2e       the extension loaded into Playwright's Chromium, headless:
 #             custom player + fullscreen redirect, and a virtualized feed
 #   lint      AMO linter on the Firefox package, as the release does
@@ -31,6 +32,7 @@ jobs:
       - name: Unit tests
         run: |
           npm i jsdom@25 --no-save --no-audit --no-fund
+          node tools/test_settings.js
           node tools/test_picker.js
 
   e2e:

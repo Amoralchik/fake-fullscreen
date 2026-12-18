@@ -288,6 +288,29 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await popup.goto(`chrome-extension://${extId}/options.html`);
     await sleep(400);
     check('options page has no script errors', popupErrors.length === 0, popupErrors);
+
+    console.log('8. Settings backup: export and import');
+    const [download] = await Promise.all([popup.waitForEvent('download'), popup.click('#exportSettings')]);
+    const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+    check('export is a settings backup', exported.app === 'fake-fullscreen' &&
+      exported.settings && exported.settings.fitMode === 'contain', exported);
+    await popup.setInputFiles('#importFile', {
+      name: 'backup.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ settings: { fitMode: 'cover', dimLevel: 0.5, bogus: 1 } })),
+    });
+    await sleep(400);
+    const afterImport = await sw.evaluate(async () => chrome.storage.sync.get(['fitMode', 'dimLevel', 'bogus']));
+    check('import stores the valid settings only',
+      afterImport.fitMode === 'cover' && afterImport.dimLevel === 0.5 && !('bogus' in afterImport), afterImport);
+    check('import note lists what was skipped',
+      /Imported 2 settings; skipped bogus/.test(await popup.textContent('#importNote')));
+    check('settings form shows the imported fit',
+      (await popup.getAttribute('#fitMode [data-fit="cover"]', 'aria-pressed')) === 'true');
+    await popup.setInputFiles('#importFile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('nope') });
+    await sleep(300);
+    check('a broken file shows an error', /not valid JSON/.test(await popup.textContent('#importError')));
+    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain', dimLevel: 0.78 }));
+    check('backup flow had no script errors', popupErrors.length === 0, popupErrors);
     await popup.close();
 
     check('test page had no script errors', errors.length === 0, errors);

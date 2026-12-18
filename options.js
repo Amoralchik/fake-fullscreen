@@ -263,6 +263,14 @@ async function init() {
 
   $('save').addEventListener('click', () => persist());
 
+  $('exportSettings').addEventListener('click', exportSettings);
+  $('importSettings').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ''; // the same file can be picked again
+    if (file) importSettings(file).catch(console.error);
+  });
+
   $('reset').addEventListener('click', async () => {
     const a = await getStorageArea();
     state = structuredClone(DEFAULTS);
@@ -287,6 +295,52 @@ function addRule() {
   renderRules();
   persist();
   $('ruleDomain').focus();
+}
+
+/* ------------------------------------------------------------------
+ * Backup: export / import settings as JSON
+ * ---------------------------------------------------------------- */
+
+function exportSettings() {
+  const data = {
+    app: 'fake-fullscreen',
+    version: ext.runtime.getManifest().version,
+    exportedAt: new Date().toISOString(),
+    settings: state,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fake-fullscreen-settings-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importSettings(file) {
+  $('importError').textContent = '';
+  $('importNote').textContent = '';
+  let parsed;
+  try {
+    if (file.size > 1024 * 1024) throw new Error('too big');
+    parsed = JSON.parse(await file.text());
+  } catch {
+    $('importError').textContent = 'That file is not a settings backup (not valid JSON).';
+    return;
+  }
+  const { settings, skipped } = globalThis.FFS_sanitizeSettings(parsed);
+  const count = Object.keys(settings).length;
+  if (!count) {
+    $('importError').textContent = 'Nothing to import: the file has no recognisable settings.';
+    return;
+  }
+  state = structuredClone({ ...state, ...settings });
+  loadIntoForm();
+  await persist();
+  $('importNote').textContent = `Imported ${count} setting${count === 1 ? '' : 's'}` +
+    (skipped.length ? `; skipped ${skipped.join(', ')}.` : '.');
 }
 
 function flashStatus() {
