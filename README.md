@@ -51,6 +51,8 @@ controls (seek bar, volume, settings) keep working.
   cross-origin embeds the extension can't see into.
 - 🌐 **Per-site rules.** Turn it on or off per site, and save which player
   layer to use when a site needs it.
+- 🌍 **Speaks your language.** English, Deutsch, Español, Français,
+  Português (Brasil) and Українська.
 - 🪶 **Lightweight and private.** No frameworks, no tracking, no network
   requests. Only the `storage` and `contextMenus` permissions.
 

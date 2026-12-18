@@ -16,6 +16,8 @@ fake-fullscreen/
 ├── manifest.json      # MV3 manifest; loads unpacked in Firefox/Zen AND Chromium
 ├── popup.html/.js     # toolbar control panel
 ├── defaults.js        # default settings, shared by every script
+├── i18n.js            # translations helper (FFS_t, FFS_localize)
+├── _locales/          # messages.json per language (en is the source)
 ├── content.js         # detection + theater logic (runs in every frame)
 ├── content.css        # styles for the button, overlay and theater video
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
@@ -100,6 +102,23 @@ After a visible UI change, regenerate the store images (needs Brave or Edge):
 npm i playwright-core --no-save
 node tools/store_screenshots.js
 ```
+
+## Translations
+
+Every user-facing string lives in `_locales/<lang>/messages.json`; English
+(`en`) is the source and the fallback. Pages mark elements with
+`data-i18n="key"` (text) or `data-i18n-title` / `-aria-label` /
+`-placeholder` / `-data-empty` (attributes); scripts call `FFS_t('key', …)`.
+Messages may use a tiny markup: `{{Esc}}` for a key cap, `` `code` ``, and
+`**bold**`. Substitutions are named placeholders (`$ARG1$` → `$1`).
+
+To add a string, add the key to **every** locale (the English text is a fine
+stand-in until someone translates it). To add a language, copy `en/` to the
+new locale code and translate the `message` values. `tools/test_settings.js`
+fails when a locale misses a key, a placeholder doesn't match, a store
+description is over 132 characters, or the code uses a key that doesn't
+exist. The non-English catalogs were written without a native-speaker
+review, so corrections are very welcome.
 
 ## Tests
 

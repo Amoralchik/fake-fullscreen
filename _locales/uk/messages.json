@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Режим кінотеатру",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Будь-яке відео в режимі кінотеатру на всю вкладку — ідеально для розділеного екрана. Без системного повного екрана.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – відкрити панель керування"
+  },
+  "commandToggle": {
+    "message": "Увімкнути/вимкнути фальшивий повноекранний режим (кінотеатр) для головного відео сторінки"
+  },
+  "menuVideo": {
+    "message": "Фальшивий повний екран для цього відео"
+  },
+  "btnLabel": {
+    "message": "Кіно"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — режим кінотеатру"
+  },
+  "btnAria": {
+    "message": "Увімкнути/вимкнути режим кінотеатру для цього відео"
+  },
+  "btnExitTitle": {
+    "message": "Вийти з фальшивого повного екрана (Esc)"
+  },
+  "exitTheater": {
+    "message": "Вийти з режиму кінотеатру"
+  },
+  "toastFitContain": {
+    "message": "Масштаб: з чорними смугами"
+  },
+  "toastFitCover": {
+    "message": "Масштаб: заповнити (обрізати)"
+  },
+  "toastFitFill": {
+    "message": "Масштаб: розтягнути"
+  },
+  "toastSpeed": {
+    "message": "Швидкість $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Картинка в картинці: скористайтеся кнопкою PiP самого браузера на відео"
+  },
+  "toastPipNotAllowed": {
+    "message": "Це відео не дозволяє режим «картинка в картинці»"
+  },
+  "toastPipRefused": {
+    "message": "Режим «картинка в картинці» відхилено"
+  },
+  "toastNoVideo": {
+    "message": "Під курсором немає відео — спробуйте «Вибрати елемент…» на панелі"
+  },
+  "pickHint": {
+    "message": "Клацніть елемент, щоб розгорнути його у фальшивий повний екран · Esc або правий клік — скасувати"
+  },
+  "pickPage": {
+    "message": "Виберіть елемент усередині сторінки, а не саму сторінку"
+  },
+  "pickIframe": {
+    "message": "Вбудований плеєр у режимі кінотеатру — Esc для виходу"
+  },
+  "pickVideoless": {
+    "message": "Усередині немає доступного відео — елемент показано як є (Esc для виходу)"
+  },
+  "pickFailed": {
+    "message": "Не вдалося показати цей елемент у режимі кінотеатру"
+  },
+  "on": {
+    "message": "Увімк."
+  },
+  "off": {
+    "message": "Вимк."
+  },
+  "add": {
+    "message": "Додати"
+  },
+  "remove": {
+    "message": "Видалити"
+  },
+  "kindVideo": {
+    "message": "Відео"
+  },
+  "fitTitle": {
+    "message": "Масштаб зображення"
+  },
+  "fitContain": {
+    "message": "Чорні смуги"
+  },
+  "fitCover": {
+    "message": "Заповнити (обрізати)"
+  },
+  "fitCoverShort": {
+    "message": "Заповнити"
+  },
+  "fitFill": {
+    "message": "Розтягнути"
+  },
+  "fitContainTip": {
+    "message": "Усе зображення, чорні смуги там, де пропорції відрізняються"
+  },
+  "fitCoverTip": {
+    "message": "Заповнити вкладку, обрізавши краї"
+  },
+  "fitFillTip": {
+    "message": "Заповнити вкладку, спотворивши зображення"
+  },
+  "autoTitle": {
+    "message": "Автокінотеатр"
+  },
+  "popMasterTitle": {
+    "message": "Режим кінотеатру"
+  },
+  "popMasterOn": {
+    "message": "Перехоплює та змінює повний екран"
+  },
+  "popMasterOff": {
+    "message": "Призупинено скрізь"
+  },
+  "popMasterTip": {
+    "message": "Увімкнути / вимкнути розширення"
+  },
+  "popRedirectTitle": {
+    "message": "Перенаправляти повний екран"
+  },
+  "popRedirectDesc": {
+    "message": "Кнопка повного екрана / клавіша F плеєра відкриває режим кінотеатру"
+  },
+  "popRedirectTip": {
+    "message": "Перенаправляти запити повного екрана в режим кінотеатру"
+  },
+  "popButtonTitle": {
+    "message": "Плаваюча кнопка «Кіно»"
+  },
+  "popButtonDesc": {
+    "message": "Лише коли курсор над відео; зникає, коли миша не рухається"
+  },
+  "popButtonTip": {
+    "message": "Показувати плаваючу кнопку на відео"
+  },
+  "popFitDesc": {
+    "message": "Натисніть {{Z}} у режимі кінотеатру, щоб перемикати",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Режим кінотеатру для відео цієї вкладки"
+  },
+  "popPick": {
+    "message": "Вибрати елемент…"
+  },
+  "popPickHint": {
+    "message": "Або правий клік на відео → «Фальшивий повний екран для цього відео»"
+  },
+  "popLayerLive": {
+    "message": "Наживо // кінотеатр увімкнено"
+  },
+  "popLayerTitle": {
+    "message": "Шар плеєра"
+  },
+  "popLayerDesc": {
+    "message": "Керування не працює? Перейдіть назовні до контейнера плеєра."
+  },
+  "popLayerUp": {
+    "message": "▲ Назовні"
+  },
+  "popLayerUpTip": {
+    "message": "Показати елемент, що обгортає цей"
+  },
+  "popLayerDown": {
+    "message": "▼ Усередину"
+  },
+  "popLayerDownTip": {
+    "message": "Показати внутрішній елемент, ближче до відео"
+  },
+  "popLayerSave": {
+    "message": "Зберегти для сайту"
+  },
+  "popLayerSaveTip": {
+    "message": "Запам'ятати цей контейнер для $ARG1$",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "цього сайту"
+  },
+  "popLayerAuto": {
+    "message": "Автоматично"
+  },
+  "popLayerAutoTip": {
+    "message": "Забути правило цього сайту й визначати автоматично"
+  },
+  "popLayerRule": {
+    "message": "Правило $ARG1$: $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Визначено автоматично — не збережено"
+  },
+  "layers1": {
+    "message": "шарів: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "шарів: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "На цьому сайті"
+  },
+  "popSiteTip": {
+    "message": "Увімкнути/вимкнути розширення на цьому сайті"
+  },
+  "popSiteUnavailable": {
+    "message": "Недоступно на цій сторінці"
+  },
+  "popSiteNoAccess": {
+    "message": "Розширення не мають тут доступу"
+  },
+  "popSiteCustom": {
+    "message": "Власне правило для цього сайту"
+  },
+  "popSiteDefault": {
+    "message": "Для цього сайту діє типове значення"
+  },
+  "popAutoDesc": {
+    "message": "Відкривати режим кінотеатру, коли тут запускається відео"
+  },
+  "popAutoTip": {
+    "message": "Відкривати режим кінотеатру самостійно на цьому сайті"
+  },
+  "popShortcut": {
+    "message": "ПЕРЕМКНУТИ {{Ctrl}}+{{Shift}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Налаштування…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Налаштування"
+  },
+  "optKicker": {
+    "message": "Налаштування // синхронізуються з браузером"
+  },
+  "optHeading": {
+    "message": "Налаштуйте **кінотеатр.**",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "Налаштування синхронізуються з обліковим записом браузера (Firefox Sync, синхронізація Chrome/Brave), якщо доступно."
+  },
+  "optBehavior": {
+    "message": "Поведінка"
+  },
+  "optAppearance": {
+    "message": "Вигляд"
+  },
+  "optSites": {
+    "message": "Сайти"
+  },
+  "optBackup": {
+    "message": "Резервна копія"
+  },
+  "optMasterTip": {
+    "message": "Вимкнути все, не видаляючи розширення"
+  },
+  "optMasterTitle": {
+    "message": "Увімкнути розширення"
+  },
+  "optMasterDesc": {
+    "message": "Головний перемикач — вимкніть, щоб призупинити скрізь."
+  },
+  "optRedirectTitle": {
+    "message": "Перенаправляти системний повний екран у режим кінотеатру"
+  },
+  "optRedirectDesc": {
+    "message": "Коли плеєр переходить у повний екран (кнопкою чи клавішею), відкривається режим кінотеатру замість системного повного екрана."
+  },
+  "optCanvasTitle": {
+    "message": "Перенаправляти й canvas-плеєри"
+  },
+  "optCanvasDesc": {
+    "message": "Плеєри, що малюють на `<canvas>` замість відео (WebGL-плеєри, хмарні ігри, вебігри), теж відкривають режим кінотеатру своєю кнопкою повного екрана.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Показувати плаваючу кнопку «Кіно» на відео"
+  },
+  "optButtonDesc": {
+    "message": "З'являється лише тоді, коли курсор над відео, і зникає, коли він не рухається. Без неї: комбінація клавіш, панель або правий клік на відео."
+  },
+  "optHoverTitle": {
+    "message": "Показувати кнопку лише при наведенні на відео"
+  },
+  "optHoverDesc": {
+    "message": "Вимкніть, щоб кнопки було видно на кожному знайденому відео (зациклені кліпи на кшталт GIF її не отримують)."
+  },
+  "optHideControlsTitle": {
+    "message": "Приховувати стандартні елементи керування в кінотеатрі"
+  },
+  "optHideControlsDesc": {
+    "message": "Чисте зображення без панелі відтворення. Повертаються після виходу."
+  },
+  "optKeysTitle": {
+    "message": "Клавіші кінотеатру"
+  },
+  "optKeysDesc": {
+    "message": "У режимі кінотеатру: {{Z}} масштаб · {{[}} {{]}} швидкість, {{\\}} назад до 1× · {{P}} картинка в картинці. Вимкніть, якщо сайт сам використовує ці клавіші.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Клік поза відео закриває режим кінотеатру"
+  },
+  "optClickOutDesc": {
+    "message": "Вийти завжди можна клавішею Esc або кнопкою."
+  },
+  "optDimTitle": {
+    "message": "Затемнення фону"
+  },
+  "optDimOut": {
+    "message": "$ARG1$% чорного за відео",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Фонове сяйво"
+  },
+  "optAmbientDesc": {
+    "message": "Заповнює чорні смуги навколо зображення м'яким сяйвом його кольорів. Трохи більше навантажує процесор; захищене (DRM) відео залишається чорним."
+  },
+  "optFitDesc": {
+    "message": "Як відео заповнює кінотеатр. Натисніть {{Z}} у режимі кінотеатру, щоб перемикати.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Типово для сайтів без правила"
+  },
+  "optDefaultDesc": {
+    "message": "Увімк. = кінотеатр працює скрізь; Вимк. = вмикайте для окремих сайтів нижче."
+  },
+  "optDefaultOn": {
+    "message": "Типово працює на всіх сайтах"
+  },
+  "optDefaultOff": {
+    "message": "Типово вимкнено скрізь (вмикайте нижче)"
+  },
+  "optRulesTitle": {
+    "message": "Правила для сайтів"
+  },
+  "optRulesDesc": {
+    "message": "Увімкніть або вимкніть розширення для окремих доменів. Піддомени враховуються."
+  },
+  "optRulesEmpty": {
+    "message": "Правил ще немає — усі сайти використовують типове значення вище."
+  },
+  "optRuleEnabledTip": {
+    "message": "Увімкнено на цьому сайті"
+  },
+  "optRemoveRule": {
+    "message": "Видалити правило"
+  },
+  "optAutoDesc": {
+    "message": "На цих сайтах режим кінотеатру відкривається сам, коли запускається відео. Піддомени враховуються."
+  },
+  "optAutoEmpty": {
+    "message": "Сайтів ще немає — кінотеатр відкривається лише на ваш запит."
+  },
+  "optHostTitle": {
+    "message": "Контейнер плеєра для сайту"
+  },
+  "optHostDesc": {
+    "message": "Який елемент заповнює вкладку в режимі кінотеатру. Якщо керування плеєром перестає реагувати, кінотеатр на шар глибше, ніж треба (YouTube: голий `<video>` замість `#movie_player`). Введіть CSS-селектор, який шукається від відео назовні, або `+1` / `-1`, щоб піти на стільки шарів назовні / всередину від автоматичного вибору. Найпростіше: відкрийте кінотеатр, скористайтеся «Шар плеєра ▲ / ▼» на панелі, потім «Зберегти для сайту».",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Тип вмісту, до якого застосовується правило"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player або +1"
+  },
+  "optHostEmpty": {
+    "message": "Правил контейнера немає — усі сайти визначаються автоматично."
+  },
+  "optRemoveHostRule": {
+    "message": "Видалити правило (визначати автоматично)"
+  },
+  "optErrEmpty": {
+    "message": "Введіть CSS-селектор або зсув шарів, наприклад +1"
+  },
+  "optErrZero": {
+    "message": "0 шарів — це автоматичний вибір; використайте + або − число"
+  },
+  "optErrFar": {
+    "message": "Зсув має бути в межах ±10 шарів"
+  },
+  "optErrSelector": {
+    "message": "«$ARG1$» — недійсний CSS-селектор",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Комбінація: {{Ctrl}}+{{Shift}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} на macOS). Змінити: **Firefox/Zen:** about:addons → ⚙ шестірня → «Керувати комбінаціями клавіш розширень» · **Chrome/Brave/Edge:** `chrome://extensions/shortcuts`. Вийти можна будь-коли клавішею {{Esc}}, значком або подвійним кліком.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Експорт та імпорт налаштувань"
+  },
+  "optBackupDesc": {
+    "message": "JSON-файл з усіма налаштуваннями та правилами сайтів. Імпорт замінює те, що є у файлі, решта лишається."
+  },
+  "optExport": {
+    "message": "Експорт…"
+  },
+  "optImport": {
+    "message": "Імпорт…"
+  },
+  "optImportBadJson": {
+    "message": "Цей файл не є резервною копією налаштувань (недійсний JSON)."
+  },
+  "optImportNothing": {
+    "message": "Нічого імпортувати: у файлі немає відомих налаштувань."
+  },
+  "optImported": {
+    "message": "Імпортовано налаштувань: $ARG1$.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "Імпортовано налаштувань: $ARG1$; пропущено: $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Зберегти"
+  },
+  "optReset": {
+    "message": "Скинути до типових"
+  },
+  "optSaved": {
+    "message": "Збережено ✓"
+  }
+}

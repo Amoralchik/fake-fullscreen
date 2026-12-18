@@ -62,5 +62,38 @@ console.log('2. Sanitizer');
 check('non-object input is rejected', Object.keys(sanitize([1, 2]).settings).length === 0 && Object.keys(sanitize('x').settings).length === 0);
 check('bare settings object (no wrapper) is accepted', sanitize({ fitMode: 'cover' }).settings.fitMode === 'cover');
 
+console.log('3. Translations (_locales)');
+{
+  const root = path.join(__dirname, '..');
+  const load = (loc) => JSON.parse(fs.readFileSync(path.join(root, '_locales', loc, 'messages.json'), 'utf8'));
+  const en = load('en');
+  const phs = (m) => (m.message.match(/\$[A-Z0-9_]+\$/gi) || []).sort().join();
+  for (const loc of fs.readdirSync(path.join(root, '_locales'))) {
+    const msgs = load(loc);
+    const missing = Object.keys(en).filter((k) => !msgs[k]);
+    const extra = Object.keys(msgs).filter((k) => !en[k]);
+    const badPh = Object.keys(en).filter((k) => msgs[k] && phs(msgs[k]) !== phs(en[k]));
+    check(`${loc}: same keys and placeholders as en`, !missing.length && !extra.length && !badPh.length,
+      { missing, extra, badPh });
+    check(`${loc}: store description fits 132 chars`, msgs.extDescription.message.length <= 132);
+  }
+  // Every key the code and pages ask for exists.
+  const used = new Set();
+  for (const f of ['popup.html', 'options.html']) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of html.matchAll(/data-i18n(?:-[a-z-]+)?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
+  }
+  for (const f of ['content.js', 'popup.js', 'options.js', 'background.js']) {
+    const js = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of js.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
+    for (const m of js.matchAll(/getMessage\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
+    for (const m of js.matchAll(/'(toast[A-Za-z]+|pop[A-Z][A-Za-z]+|opt[A-Z][A-Za-z]+|layers[1N])'/g)) used.add(m[1]);
+  }
+  const manifest = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
+  for (const m of manifest.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)) used.add(m[1]);
+  const unknown = [...used].filter((k) => !en[k]);
+  check(`every key used by the code exists (${used.size} used)`, unknown.length === 0, unknown);
+}
+
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

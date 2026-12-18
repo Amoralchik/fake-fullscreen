@@ -20,6 +20,7 @@ const ext = globalThis.browser || globalThis.chrome;
 const DEFAULTS = globalThis.FFS_DEFAULTS;
 
 const $ = (id) => document.getElementById(id);
+const t = globalThis.FFS_t;
 
 const CHECKBOXES = [
   'masterEnabled',
@@ -78,12 +79,11 @@ function normalizeDomain(text) {
  * ---------------------------------------------------------------- */
 
 function updateDimLabel() {
-  $('dimOut').textContent = `${Math.round($('dimLevel').value * 100)}% black behind the video`;
+  $('dimOut').textContent = t('optDimOut', Math.round($('dimLevel').value * 100));
 }
 
 function updateDefaultLabel() {
-  $('defaultEnabledLabel').textContent =
-    state.defaultEnabled ? 'Run on all sites by default' : 'Off everywhere by default (opt-in below)';
+  $('defaultEnabledLabel').textContent = t(state.defaultEnabled ? 'optDefaultOn' : 'optDefaultOff');
 }
 
 /** Render the per-site rules list from state.siteRules. */
@@ -104,21 +104,21 @@ function renderRules() {
     const enabled = document.createElement('input');
     enabled.type = 'checkbox';
     enabled.checked = !!rule.enabled;
-    enabled.title = 'Enabled on this site';
+    enabled.title = t('optRuleEnabledTip');
     enabled.addEventListener('change', () => {
       rule.enabled = enabled.checked;
-      stateLabel.textContent = rule.enabled ? 'On' : 'Off';
+      stateLabel.textContent = t(rule.enabled ? 'on' : 'off');
       persist();
     });
 
     const stateLabel = document.createElement('span');
     stateLabel.className = 'state';
-    stateLabel.textContent = rule.enabled ? 'On' : 'Off';
+    stateLabel.textContent = t(rule.enabled ? 'on' : 'off');
 
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
-    remove.title = 'Remove rule';
+    remove.title = t('optRemoveRule');
     remove.textContent = '×';
     remove.addEventListener('click', () => {
       state.siteRules.splice(i, 1);
@@ -145,19 +145,19 @@ function renderHosts() {
 
     const kind = document.createElement('span');
     kind.className = 'kind';
-    kind.textContent = rule.kind === 'video' ? 'Video' : rule.kind;
+    kind.textContent = rule.kind === 'video' ? t('kindVideo') : rule.kind;
 
     const target = document.createElement('span');
     target.className = 'target';
     target.textContent = rule.selector
       ? rule.selector
-      : `${rule.levels > 0 ? '+' : ''}${rule.levels} layer${Math.abs(rule.levels) === 1 ? '' : 's'}`;
+      : t(Math.abs(rule.levels) === 1 ? 'layers1' : 'layersN', `${rule.levels > 0 ? '+' : ''}${rule.levels}`);
     target.title = target.textContent;
 
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
-    remove.title = 'Remove rule (detect automatically)';
+    remove.title = t('optRemoveHostRule');
     remove.textContent = '×';
     remove.addEventListener('click', () => {
       state.siteHosts.splice(i, 1);
@@ -172,18 +172,18 @@ function renderHosts() {
 
 /** "+1" / "-2" → levels; anything else must be a valid CSS selector. */
 function parseHostTarget(text) {
-  const t = String(text || '').trim();
-  if (!t) return { error: 'Enter a CSS selector or a layer offset like +1' };
-  if (/^[+-]?\d+$/.test(t)) {
-    const levels = parseInt(t, 10);
-    if (!levels) return { error: '0 layers is the automatic choice — use + or − a number' };
-    if (Math.abs(levels) > 10) return { error: 'Keep the offset within ±10 layers' };
+  const s = String(text || '').trim();
+  if (!s) return { error: t('optErrEmpty') };
+  if (/^[+-]?\d+$/.test(s)) {
+    const levels = parseInt(s, 10);
+    if (!levels) return { error: t('optErrZero') };
+    if (Math.abs(levels) > 10) return { error: t('optErrFar') };
     return { levels };
   }
-  try { document.createDocumentFragment().querySelector(t); } catch {
-    return { error: `“${t}” is not a valid CSS selector` };
+  try { document.createDocumentFragment().querySelector(s); } catch {
+    return { error: t('optErrSelector', s) };
   }
-  return { selector: t };
+  return { selector: s };
 }
 
 function addHost() {
@@ -222,7 +222,7 @@ function renderAuto() {
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
-    remove.title = 'Remove';
+    remove.title = t('remove');
     remove.textContent = '×';
     remove.addEventListener('click', () => {
       state.autoSites.splice(i, 1);
@@ -260,6 +260,7 @@ function loadIntoForm() {
  * ---------------------------------------------------------------- */
 
 async function init() {
+  globalThis.FFS_localize();
   const area = await getStorageArea();
   state = structuredClone({ ...DEFAULTS, ...(await area.get(DEFAULTS)) });
 
@@ -369,20 +370,21 @@ async function importSettings(file) {
     if (file.size > 1024 * 1024) throw new Error('too big');
     parsed = JSON.parse(await file.text());
   } catch {
-    $('importError').textContent = 'That file is not a settings backup (not valid JSON).';
+    $('importError').textContent = t('optImportBadJson');
     return;
   }
   const { settings, skipped } = globalThis.FFS_sanitizeSettings(parsed);
   const count = Object.keys(settings).length;
   if (!count) {
-    $('importError').textContent = 'Nothing to import: the file has no recognisable settings.';
+    $('importError').textContent = t('optImportNothing');
     return;
   }
   state = structuredClone({ ...state, ...settings });
   loadIntoForm();
   await persist();
-  $('importNote').textContent = `Imported ${count} setting${count === 1 ? '' : 's'}` +
-    (skipped.length ? `; skipped ${skipped.join(', ')}.` : '.');
+  $('importNote').textContent = skipped.length
+    ? t('optImportedSkipped', count, skipped.join(', '))
+    : t('optImported', count);
 }
 
 function flashStatus() {

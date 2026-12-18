@@ -134,10 +134,10 @@
   <section class="master">
     <div class="row main">
       <div class="label">
-        <b>Theater mode</b>
-        <span id="masterHint">Intercept &amp; restyle fullscreen</span>
+        <b data-i18n="popMasterTitle">Theater mode</b>
+        <span data-i18n="popMasterOn" id="masterHint">Intercept &amp; restyle fullscreen</span>
       </div>
-      <label class="switch big" title="Enable / disable the extension">
+      <label data-i18n-title="popMasterTip" class="switch big" title="Enable / disable the extension">
         <input type="checkbox" id="masterEnabled" />
         <span class="track"></span><span class="knob"></span>
       </label>
@@ -148,10 +148,10 @@
   <section>
     <div class="row">
       <div class="label">
-        <b>Redirect fullscreen</b>
-        <span>Players' fullscreen button / F key opens theater mode instead</span>
+        <b data-i18n="popRedirectTitle">Redirect fullscreen</b>
+        <span data-i18n="popRedirectDesc">Players' fullscreen button / F key opens theater mode instead</span>
       </div>
-      <label class="switch" title="Redirect native fullscreen requests to theater mode">
+      <label data-i18n-title="popRedirectTip" class="switch" title="Redirect native fullscreen requests to theater mode">
         <input type="checkbox" id="preventNativeFullscreen" />
         <span class="track"></span><span class="knob"></span>
       </label>
@@ -159,10 +159,10 @@
 
     <div class="row">
       <div class="label">
-        <b>Floating “Theater” button</b>
-        <span>Only while you hover a video; fades when the mouse rests</span>
+        <b data-i18n="popButtonTitle">Floating “Theater” button</b>
+        <span data-i18n="popButtonDesc">Only while you hover a video; fades when the mouse rests</span>
       </div>
-      <label class="switch" title="Show the floating button on videos">
+      <label data-i18n-title="popButtonTip" class="switch" title="Show the floating button on videos">
         <input type="checkbox" id="buttonEnabled" />
         <span class="track"></span><span class="knob"></span>
       </label>
@@ -173,44 +173,44 @@
   <section>
     <div class="row" style="padding-bottom:4px">
       <div class="label">
-        <b>Picture fit</b>
-        <span>Press <kbd>Z</kbd> in theater mode to cycle</span>
+        <b data-i18n="fitTitle">Picture fit</b>
+        <span data-i18n="popFitDesc">Press <kbd>Z</kbd> in theater mode to cycle</span>
       </div>
     </div>
-    <div class="seg" id="fitMode" role="group" aria-label="Picture fit" style="padding-bottom:10px">
-      <button type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
-      <button type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill</button>
-      <button type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
+    <div data-i18n-aria-label="fitTitle" class="seg" id="fitMode" role="group" aria-label="Picture fit" style="padding-bottom:10px">
+      <button data-i18n="fitContain" data-i18n-title="fitContainTip" type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
+      <button data-i18n="fitCoverShort" data-i18n-title="fitCoverTip" type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill</button>
+      <button data-i18n="fitFill" data-i18n-title="fitFillTip" type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
     </div>
   </section>
   <!-- Actions: theater the tab's video, or pick any element -->
   <section class="actions">
-    <button id="toggleTheater" class="btn btn-acid" type="button" disabled>
+    <button data-i18n="popToggle" id="toggleTheater" class="btn btn-acid" type="button" disabled>
       Theater mode for this tab's video
     </button>
-    <button id="pickElement" class="btn" type="button" disabled>
+    <button data-i18n="popPick" id="pickElement" class="btn" type="button" disabled>
       Select element…
     </button>
-    <p class="pick-hint">Or right-click a video → “Fake fullscreen this video”</p>
+    <p data-i18n="popPickHint" class="pick-hint">Or right-click a video → “Fake fullscreen this video”</p>
   </section>
 
   <!-- Live theater: which element is elevated, step it, save per site -->
   <section class="layer" id="layerSection" hidden>
-    <p class="sec-num">Live // theater on</p>
+    <p data-i18n="popLayerLive" class="sec-num">Live // theater on</p>
     <div class="row" style="padding-top:4px;padding-bottom:2px">
       <div class="label">
-        <b>Player layer</b>
-        <span>Controls not working? Step out to the player's container.</span>
+        <b data-i18n="popLayerTitle">Player layer</b>
+        <span data-i18n="popLayerDesc">Controls not working? Step out to the player's container.</span>
       </div>
     </div>
     <code class="el" id="layerEl">…</code>
     <div class="btns">
-      <button id="layerUp" class="btn btn-sm" type="button" title="Theater the element that wraps this one">▲ Outer</button>
-      <button id="layerDown" class="btn btn-sm" type="button" title="Theater the element inside, towards the video">▼ Inner</button>
+      <button data-i18n="popLayerUp" data-i18n-title="popLayerUpTip" id="layerUp" class="btn btn-sm" type="button" title="Theater the element that wraps this one">▲ Outer</button>
+      <button data-i18n="popLayerDown" data-i18n-title="popLayerDownTip" id="layerDown" class="btn btn-sm" type="button" title="Theater the element inside, towards the video">▼ Inner</button>
     </div>
     <div class="btns" style="margin-top:6px">
-      <button id="layerSave" class="btn btn-sm btn-ink" type="button">Save for site</button>
-      <button id="layerAuto" class="btn btn-sm btn-ghost" type="button" title="Forget this site's rule and detect automatically">Automatic</button>
+      <button data-i18n="popLayerSave" id="layerSave" class="btn btn-sm btn-ink" type="button">Save for site</button>
+      <button data-i18n="popLayerAuto" data-i18n-title="popLayerAutoTip" id="layerAuto" class="btn btn-sm btn-ghost" type="button" title="Forget this site's rule and detect automatically">Automatic</button>
     </div>
     <p class="status" id="layerStatus"></p>
   </section>
@@ -220,19 +220,19 @@
     <div class="row">
       <div class="label">
         <span class="host" id="siteHost">…</span>
-        <span id="siteHint">On this site</span>
+        <span data-i18n="popSiteHint" id="siteHint">On this site</span>
       </div>
-      <label class="switch" title="Toggle the extension for this site">
+      <label data-i18n-title="popSiteTip" class="switch" title="Toggle the extension for this site">
         <input type="checkbox" id="siteEnabled" />
         <span class="track"></span><span class="knob"></span>
       </label>
     </div>
     <div class="row" id="autoRow">
       <div class="label">
-        <b>Auto theater</b>
-        <span>Open theater mode when a video starts here</span>
+        <b data-i18n="autoTitle">Auto theater</b>
+        <span data-i18n="popAutoDesc">Open theater mode when a video starts here</span>
       </div>
-      <label class="switch" title="Open theater mode by itself on this site">
+      <label data-i18n-title="popAutoTip" class="switch" title="Open theater mode by itself on this site">
         <input type="checkbox" id="siteAuto" />
         <span class="track"></span><span class="knob"></span>
       </label>
@@ -240,11 +240,12 @@
   </section>
 
   <footer>
-    <span class="hint">TOGGLE <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span>
-    <button id="openOptions" class="btn btn-sm btn-ghost" type="button">Settings…</button>
+    <span data-i18n="popShortcut" class="hint">TOGGLE <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span>
+    <button data-i18n="popSettings" id="openOptions" class="btn btn-sm btn-ghost" type="button">Settings…</button>
   </footer>
 
   <script src="defaults.js"></script>
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

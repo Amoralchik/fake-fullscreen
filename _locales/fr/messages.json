@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Mode cinéma",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Toute vidéo en mode cinéma sans bordure, qui remplit seulement l'onglet : idéal en écran partagé. Sans plein écran système.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – ouvrir le panneau"
+  },
+  "commandToggle": {
+    "message": "Basculer le faux plein écran (mode cinéma) pour la meilleure vidéo de la page"
+  },
+  "menuVideo": {
+    "message": "Faux plein écran pour cette vidéo"
+  },
+  "btnLabel": {
+    "message": "Cinéma"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — mode cinéma"
+  },
+  "btnAria": {
+    "message": "Basculer le mode cinéma pour cette vidéo"
+  },
+  "btnExitTitle": {
+    "message": "Quitter le faux plein écran (Échap)"
+  },
+  "exitTheater": {
+    "message": "Quitter le mode cinéma"
+  },
+  "toastFitContain": {
+    "message": "Cadrage : bandes noires"
+  },
+  "toastFitCover": {
+    "message": "Cadrage : remplir (rogner)"
+  },
+  "toastFitFill": {
+    "message": "Cadrage : étirer"
+  },
+  "toastSpeed": {
+    "message": "Vitesse $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Image dans l'image : utilisez le bouton PiP du navigateur sur la vidéo"
+  },
+  "toastPipNotAllowed": {
+    "message": "Cette vidéo n'autorise pas l'image dans l'image"
+  },
+  "toastPipRefused": {
+    "message": "L'image dans l'image a été refusée"
+  },
+  "toastNoVideo": {
+    "message": "Aucune vidéo sous le curseur — essayez « Sélectionner un élément… » dans le panneau"
+  },
+  "pickHint": {
+    "message": "Cliquez sur un élément pour le passer en faux plein écran · Échap ou clic droit pour annuler"
+  },
+  "pickPage": {
+    "message": "Choisissez un élément de la page, pas la page elle-même"
+  },
+  "pickIframe": {
+    "message": "Lecteur intégré en mode cinéma — Échap pour quitter"
+  },
+  "pickVideoless": {
+    "message": "Aucune vidéo accessible à l'intérieur — l'élément est affiché tel quel (Échap pour quitter)"
+  },
+  "pickFailed": {
+    "message": "Impossible de passer cet élément en mode cinéma"
+  },
+  "on": {
+    "message": "Activé"
+  },
+  "off": {
+    "message": "Désactivé"
+  },
+  "add": {
+    "message": "Ajouter"
+  },
+  "remove": {
+    "message": "Retirer"
+  },
+  "kindVideo": {
+    "message": "Vidéo"
+  },
+  "fitTitle": {
+    "message": "Cadrage de l'image"
+  },
+  "fitContain": {
+    "message": "Bandes noires"
+  },
+  "fitCover": {
+    "message": "Remplir (rogner)"
+  },
+  "fitCoverShort": {
+    "message": "Remplir"
+  },
+  "fitFill": {
+    "message": "Étirer"
+  },
+  "fitContainTip": {
+    "message": "Image entière, bandes noires si le format diffère"
+  },
+  "fitCoverTip": {
+    "message": "Remplir l'onglet en rognant les bords"
+  },
+  "fitFillTip": {
+    "message": "Remplir l'onglet en déformant l'image"
+  },
+  "autoTitle": {
+    "message": "Cinéma automatique"
+  },
+  "popMasterTitle": {
+    "message": "Mode cinéma"
+  },
+  "popMasterOn": {
+    "message": "Intercepte et transforme le plein écran"
+  },
+  "popMasterOff": {
+    "message": "En pause partout"
+  },
+  "popMasterTip": {
+    "message": "Activer / désactiver l'extension"
+  },
+  "popRedirectTitle": {
+    "message": "Rediriger le plein écran"
+  },
+  "popRedirectDesc": {
+    "message": "Le bouton plein écran / la touche F du lecteur ouvre le mode cinéma"
+  },
+  "popRedirectTip": {
+    "message": "Rediriger les demandes de plein écran vers le mode cinéma"
+  },
+  "popButtonTitle": {
+    "message": "Bouton flottant « Cinéma »"
+  },
+  "popButtonDesc": {
+    "message": "Seulement au survol d'une vidéo ; s'estompe quand la souris s'arrête"
+  },
+  "popButtonTip": {
+    "message": "Afficher le bouton flottant sur les vidéos"
+  },
+  "popFitDesc": {
+    "message": "Appuyez sur {{Z}} en mode cinéma pour changer",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Mode cinéma pour la vidéo de cet onglet"
+  },
+  "popPick": {
+    "message": "Sélectionner un élément…"
+  },
+  "popPickHint": {
+    "message": "Ou clic droit sur une vidéo → « Faux plein écran pour cette vidéo »"
+  },
+  "popLayerLive": {
+    "message": "En direct // mode cinéma actif"
+  },
+  "popLayerTitle": {
+    "message": "Couche du lecteur"
+  },
+  "popLayerDesc": {
+    "message": "Les commandes ne répondent pas ? Remontez au conteneur du lecteur."
+  },
+  "popLayerUp": {
+    "message": "▲ Extérieur"
+  },
+  "popLayerUpTip": {
+    "message": "Utiliser l'élément qui entoure celui-ci"
+  },
+  "popLayerDown": {
+    "message": "▼ Intérieur"
+  },
+  "popLayerDownTip": {
+    "message": "Utiliser l'élément intérieur, vers la vidéo"
+  },
+  "popLayerSave": {
+    "message": "Enregistrer pour le site"
+  },
+  "popLayerSaveTip": {
+    "message": "Mémoriser ce conteneur pour $ARG1$",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "ce site"
+  },
+  "popLayerAuto": {
+    "message": "Automatique"
+  },
+  "popLayerAutoTip": {
+    "message": "Oublier la règle de ce site et détecter automatiquement"
+  },
+  "popLayerRule": {
+    "message": "Règle de $ARG1$ : $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Détecté automatiquement — non enregistré"
+  },
+  "layers1": {
+    "message": "$ARG1$ couche",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "$ARG1$ couches",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "Sur ce site"
+  },
+  "popSiteTip": {
+    "message": "Activer ou désactiver l'extension sur ce site"
+  },
+  "popSiteUnavailable": {
+    "message": "Indisponible sur cette page"
+  },
+  "popSiteNoAccess": {
+    "message": "Les extensions n'ont pas accès ici"
+  },
+  "popSiteCustom": {
+    "message": "Règle personnalisée sur ce site"
+  },
+  "popSiteDefault": {
+    "message": "Réglage par défaut sur ce site"
+  },
+  "popAutoDesc": {
+    "message": "Ouvrir le mode cinéma quand une vidéo démarre ici"
+  },
+  "popAutoTip": {
+    "message": "Ouvrir le mode cinéma tout seul sur ce site"
+  },
+  "popShortcut": {
+    "message": "BASCULER {{Ctrl}}+{{Maj}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Paramètres…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Paramètres"
+  },
+  "optKicker": {
+    "message": "Paramètres // synchronisés avec votre navigateur"
+  },
+  "optHeading": {
+    "message": "Réglez le **cinéma.**",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "Les paramètres se synchronisent avec votre compte du navigateur (Firefox Sync, synchronisation Chrome/Brave) si disponible."
+  },
+  "optBehavior": {
+    "message": "Comportement"
+  },
+  "optAppearance": {
+    "message": "Apparence"
+  },
+  "optSites": {
+    "message": "Sites"
+  },
+  "optBackup": {
+    "message": "Sauvegarde"
+  },
+  "optMasterTip": {
+    "message": "Tout désactiver sans désinstaller"
+  },
+  "optMasterTitle": {
+    "message": "Activer l'extension"
+  },
+  "optMasterDesc": {
+    "message": "Interrupteur général — désactivez pour mettre en pause partout."
+  },
+  "optRedirectTitle": {
+    "message": "Rediriger le plein écran natif vers le mode cinéma"
+  },
+  "optRedirectDesc": {
+    "message": "Quand un lecteur passe en plein écran (bouton ou touche), le mode cinéma s'ouvre au lieu du plein écran système."
+  },
+  "optCanvasTitle": {
+    "message": "Rediriger aussi les lecteurs canvas"
+  },
+  "optCanvasDesc": {
+    "message": "Les lecteurs qui dessinent dans un `<canvas>` au lieu d'une vidéo (lecteurs WebGL, jeu en nuage, jeux web) ouvrent aussi le mode cinéma depuis leur bouton plein écran.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Afficher le bouton flottant « Cinéma » sur les vidéos"
+  },
+  "optButtonDesc": {
+    "message": "N'apparaît que lorsque le curseur est sur une vidéo et s'estompe à l'arrêt. Sans lui : le raccourci, le panneau ou un clic droit sur une vidéo."
+  },
+  "optHoverTitle": {
+    "message": "N'afficher le bouton qu'au survol d'une vidéo"
+  },
+  "optHoverDesc": {
+    "message": "Désactivez pour garder les boutons visibles sur chaque vidéo détectée (les clips en boucle façon GIF n'en ont jamais)."
+  },
+  "optHideControlsTitle": {
+    "message": "Masquer les commandes natives en mode cinéma"
+  },
+  "optHideControlsDesc": {
+    "message": "Image nette sans barre de lecture. Restaurées à la sortie."
+  },
+  "optKeysTitle": {
+    "message": "Touches cinéma"
+  },
+  "optKeysDesc": {
+    "message": "En mode cinéma : {{Z}} cadrage · {{[}} {{]}} vitesse, {{\\}} retour à 1× · {{P}} image dans l'image. Désactivez si un site utilise ces touches.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Un clic hors de la vidéo quitte le mode cinéma"
+  },
+  "optClickOutDesc": {
+    "message": "Vous pouvez toujours quitter avec Échap ou le bouton."
+  },
+  "optDimTitle": {
+    "message": "Assombrissement du fond"
+  },
+  "optDimOut": {
+    "message": "$ARG1$ % de noir derrière la vidéo",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Halo ambiant"
+  },
+  "optAmbientDesc": {
+    "message": "Remplit les bandes noires autour de l'image d'une douce lueur de ses couleurs. Utilise un peu plus de CPU ; la vidéo protégée (DRM) reste noire."
+  },
+  "optFitDesc": {
+    "message": "Comment la vidéo remplit le cinéma. Appuyez sur {{Z}} en mode cinéma pour changer.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Par défaut pour les sites sans règle"
+  },
+  "optDefaultDesc": {
+    "message": "Activé = le mode cinéma fonctionne partout ; Désactivé = à activer site par site ci-dessous."
+  },
+  "optDefaultOn": {
+    "message": "Actif sur tous les sites par défaut"
+  },
+  "optDefaultOff": {
+    "message": "Désactivé partout par défaut (à activer ci-dessous)"
+  },
+  "optRulesTitle": {
+    "message": "Règles par site"
+  },
+  "optRulesDesc": {
+    "message": "Activez ou désactivez l'extension pour des domaines précis. Sous-domaines inclus."
+  },
+  "optRulesEmpty": {
+    "message": "Aucune règle — chaque site utilise le réglage ci-dessus."
+  },
+  "optRuleEnabledTip": {
+    "message": "Actif sur ce site"
+  },
+  "optRemoveRule": {
+    "message": "Retirer la règle"
+  },
+  "optAutoDesc": {
+    "message": "Sur ces sites, le mode cinéma s'ouvre tout seul quand une vidéo démarre. Sous-domaines inclus."
+  },
+  "optAutoEmpty": {
+    "message": "Aucun site — le mode cinéma ne s'ouvre qu'à votre demande."
+  },
+  "optHostTitle": {
+    "message": "Conteneur du lecteur par site"
+  },
+  "optHostDesc": {
+    "message": "Quel élément remplit l'onglet en mode cinéma. Si les commandes d'un lecteur ne répondent plus, le cinéma est une couche trop profond (YouTube : le `<video>` nu au lieu de `#movie_player`). Saisissez un sélecteur CSS recherché depuis la vidéo vers l'extérieur, ou `+1` / `-1` pour monter / descendre d'autant de couches depuis le choix automatique. Le plus simple : ouvrez le mode cinéma, utilisez « Couche du lecteur ▲ / ▼ » dans le panneau, puis « Enregistrer pour le site ».",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Type de contenu concerné par la règle"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player ou +1"
+  },
+  "optHostEmpty": {
+    "message": "Aucune règle de conteneur — chaque site est détecté automatiquement."
+  },
+  "optRemoveHostRule": {
+    "message": "Retirer la règle (détection automatique)"
+  },
+  "optErrEmpty": {
+    "message": "Saisissez un sélecteur CSS ou un décalage de couches comme +1"
+  },
+  "optErrZero": {
+    "message": "0 couche correspond au choix automatique — utilisez + ou − un nombre"
+  },
+  "optErrFar": {
+    "message": "Gardez le décalage entre −10 et +10 couches"
+  },
+  "optErrSelector": {
+    "message": "« $ARG1$ » n'est pas un sélecteur CSS valide",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Raccourci : {{Ctrl}}+{{Maj}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} sous macOS). Modifiable dans **Firefox/Zen :** about:addons → ⚙ roue dentée → « Gérer les raccourcis d'extensions » · **Chrome/Brave/Edge :** `chrome://extensions/shortcuts`. Quittez à tout moment avec {{Échap}}, l'icône ou un double-clic.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Exporter ou importer vos paramètres"
+  },
+  "optBackupDesc": {
+    "message": "Un fichier JSON avec tous les paramètres et règles par site. L'import remplace ce qu'il contient et garde le reste."
+  },
+  "optExport": {
+    "message": "Exporter…"
+  },
+  "optImport": {
+    "message": "Importer…"
+  },
+  "optImportBadJson": {
+    "message": "Ce fichier n'est pas une sauvegarde des paramètres (JSON invalide)."
+  },
+  "optImportNothing": {
+    "message": "Rien à importer : le fichier ne contient aucun paramètre reconnu."
+  },
+  "optImported": {
+    "message": "$ARG1$ paramètres importés.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "$ARG1$ paramètres importés ; ignorés : $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Enregistrer"
+  },
+  "optReset": {
+    "message": "Réinitialiser"
+  },
+  "optSaved": {
+    "message": "Enregistré ✓"
+  }
+}

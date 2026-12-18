@@ -80,7 +80,7 @@
     button.appendChild(makeIcon(isActive ? PATH_COLLAPSE : PATH_EXPAND));
     if (!isActive) {
       const label = document.createElement('span');
-      label.textContent = 'Theater';
+      label.textContent = t('btnLabel');
       button.appendChild(label);
     }
   }
@@ -88,7 +88,9 @@
   /** Default settings and fit modes: defaults.js (loaded first). */
   const DEFAULTS = globalThis.FFS_DEFAULTS;
   const FIT_MODES = globalThis.FFS_FIT_MODES;
-  const FIT_LABELS = { contain: 'Fit: letterbox', cover: 'Fit: fill (crop)', fill: 'Fit: stretch' };
+  /** Translated UI text: i18n.js (loaded first), _locales/<lang>/messages.json. */
+  const t = globalThis.FFS_t;
+  const FIT_TOAST = { contain: 'toastFitContain', cover: 'toastFitCover', fill: 'toastFitFill' };
 
   let settings = { ...DEFAULTS };
 
@@ -242,7 +244,7 @@
     const next = FIT_MODES[(FIT_MODES.indexOf(settings.fitMode) + 1) % FIT_MODES.length];
     settings.fitMode = next;
     applyFit(); // instantly, before the storage round-trip
-    showToast(FIT_LABELS[next], 1400);
+    showToast(t(FIT_TOAST[next]), 1400);
     try {
       const area = await getStorageArea();
       await area.set({ fitMode: next });
@@ -414,8 +416,8 @@
     button.type = 'button';
     button.className = CLS.btn;
     renderButtonContent(button, false);
-    button.title = 'Fake Fullscreen — theater mode';
-    button.setAttribute('aria-label', 'Toggle theater mode for this video');
+    button.title = t('btnTitle');
+    button.setAttribute('aria-label', t('btnAria'));
 
     const ui = { button, lastActive: false, hovered: false, region: null };
 
@@ -553,8 +555,8 @@
       if (ui.lastActive !== isActive) {
         ui.lastActive = isActive;
         renderButtonContent(button, isActive);
-        button.title = isActive ? 'Exit fake fullscreen (Esc)' : 'Fake Fullscreen — theater mode';
-        button.setAttribute('aria-label', isActive ? 'Exit theater mode' : 'Toggle theater mode for this video');
+        button.title = t(isActive ? 'btnExitTitle' : 'btnTitle');
+        button.setAttribute('aria-label', t(isActive ? 'exitTheater' : 'btnAria'));
       }
 
       // Anchor at the video's top-right corner, clamped into the viewport.
@@ -1262,7 +1264,7 @@
     label.className = CLS.pickLabel;
     const hint = document.createElement('div');
     hint.className = CLS.pickHint;
-    hint.textContent = 'Click an element to fake-fullscreen it · Esc or right-click cancels';
+    hint.textContent = t('pickHint');
     const root = document.documentElement || document.body;
     root.appendChild(outline);
     root.appendChild(label);
@@ -1367,7 +1369,7 @@
   function attemptPick(el) {
     const pick = resolvePick(el);
     if (!pick) {
-      showToast('Pick an element inside the page, not the page itself');
+      showToast(t('pickPage'));
       return; // stay in picking mode
     }
     stopPicker();
@@ -1377,12 +1379,10 @@
     if (!pick.video && pick.host instanceof HTMLIFrameElement) setIframeSuppression(true);
     enterTheater(pick.video, pick.host, { explicit: !!pick.host });
     if (theater && !theater.video) {
-      showToast(pick.host instanceof HTMLIFrameElement
-        ? 'Theatering the embedded player — Esc exits'
-        : 'No reachable video inside — theatering the element as-is (Esc exits)');
+      showToast(t(pick.host instanceof HTMLIFrameElement ? 'pickIframe' : 'pickVideoless'));
     } else if (!theater) {
       setIframeSuppression(false); // enterTheater refused — don't strand frames
-      showToast('Could not theater that element');
+      showToast(t('pickFailed'));
     }
   }
 
@@ -1812,7 +1812,7 @@
     if (action === 'faster') next = SPEEDS.find((s) => s > cur + 1e-6) ?? SPEEDS[SPEEDS.length - 1];
     else if (action === 'slower') next = [...SPEEDS].reverse().find((s) => s < cur - 1e-6) ?? SPEEDS[0];
     try { video.playbackRate = next; } catch { /* site guards it */ }
-    showToast(`Speed ${video.playbackRate}×`, 1200);
+    showToast(t('toastSpeed', video.playbackRate), 1200);
   }
 
   /**
@@ -1823,14 +1823,12 @@
   async function enterPictureInPicture(video) {
     if (!document.pictureInPictureEnabled || typeof video.requestPictureInPicture !== 'function' ||
         video.disablePictureInPicture) {
-      showToast(document.pictureInPictureEnabled === undefined
-        ? 'Picture-in-picture: use the browser\'s own PiP button on the video'
-        : 'This video does not allow picture-in-picture', 2600);
+      showToast(t(document.pictureInPictureEnabled === undefined ? 'toastPipBrowser' : 'toastPipNotAllowed'), 2600);
       return;
     }
     exitTheater();
     try { await video.requestPictureInPicture(); }
-    catch { showToast('Picture-in-picture was refused', 2000); }
+    catch { showToast(t('toastPipRefused'), 2000); }
   }
 
   function isEditableTarget(e) {
@@ -2078,7 +2076,7 @@
         const video = videoFromContextTarget();
         if (theater && (!video || theater.video === video)) exitTheater();
         else if (video) enterTheater(video);
-        else showToast('No video under the cursor — try “Select element…” in the toolbar panel');
+        else showToast(t('toastNoVideo'));
         break;
       }
 

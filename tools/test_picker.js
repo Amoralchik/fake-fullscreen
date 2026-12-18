@@ -17,6 +17,18 @@ const contentSrc = manifest.content_scripts
   .map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))
   .join('\n;\n');
 
+// English catalog for the i18n mock (named $ARGn$ placeholders → substitutions).
+const enMessages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '_locales', 'en', 'messages.json'), 'utf8'));
+function getMessage(key, subs = []) {
+  const m = enMessages[key];
+  if (!m) return '';
+  return m.message.replace(/\$([A-Za-z0-9_]+)\$/g, (_, name) => {
+    const ph = m.placeholders && m.placeholders[name.toLowerCase()];
+    const n = ph ? Number(ph.content.slice(1)) : 0;
+    return n ? String(subs[n - 1] ?? '') : '';
+  });
+}
+
 let failures = 0;
 function check(name, cond, extra) {
   if (cond) console.log(`  ok  ${name}`);
@@ -61,6 +73,7 @@ function makeEnv(html, url = 'https://example.com/watch') {
       },
       onChanged: { addListener: () => {} },
     },
+    i18n: { getMessage, getUILanguage: () => 'en' },
     runtime: {
       onMessage: { addListener: (fn) => messageListeners.push(fn) },
       sendMessage: async (msg) => { sentMessages.push(msg); },

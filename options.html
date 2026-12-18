@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fake Fullscreen – Settings</title>
+  <title data-i18n="optTitle">Fake Fullscreen – Settings</title>
   <link rel="stylesheet" href="ui.css" />
   <style>
     /* Settings page — landing-page language (see ui.css). */
@@ -42,7 +42,7 @@
       font-variation-settings: "wdth" 96;
       text-transform: uppercase;
     }
-    h1 .acid { color: var(--acid); -webkit-text-stroke: 2px var(--on-acid); paint-order: stroke; }
+    h1 b { font-weight: inherit; color: var(--acid); -webkit-text-stroke: 2px var(--on-acid); paint-order: stroke; }
     .sub { margin: 18px 0 36px; max-width: 520px; color: var(--ink-2); font-size: 15px; }
 
     .block { border: 2px solid var(--ink); margin-bottom: 20px; }
@@ -101,11 +101,10 @@
       gap: 6px;
     }
     ul.rule-list:empty::after {
-      content: "No rules yet — every site uses the default above.";
+      content: attr(data-empty);
       color: var(--ink-3);
       font: 12px var(--mono);
     }
-    #autoList:empty::after { content: "No sites yet — theater opens only when you ask."; }
     li.rule {
       display: flex;
       align-items: center;
@@ -192,98 +191,98 @@
   </header>
 
   <main>
-    <p class="kicker">Settings // syncs with your browser</p>
-    <h1>Tune the <span class="acid">theater.</span></h1>
-    <p class="sub">Settings sync with your browser account (Firefox Sync, Chrome/Brave sync) when available.</p>
+    <p data-i18n="optKicker" class="kicker">Settings // syncs with your browser</p>
+    <h1 data-i18n="optHeading">Tune the <b>theater.</b></h1>
+    <p data-i18n="optSub" class="sub">Settings sync with your browser account (Firefox Sync, Chrome/Brave sync) when available.</p>
 
     <section class="block">
-      <div class="block-head"><h2>Behavior</h2><span class="mono">01</span></div>
+      <div class="block-head"><h2 data-i18n="optBehavior">Behavior</h2><span class="mono">01</span></div>
       <div class="block-body">
         <fieldset>
-          <label class="row" title="Turn everything off without uninstalling">
+          <label data-i18n-title="optMasterTip" class="row" title="Turn everything off without uninstalling">
             <span class="switch"><input type="checkbox" id="masterEnabled" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Enable extension</b>
-              <span>Master switch — turn off to pause everywhere.</span></span>
+            <span class="row-text"><b data-i18n="optMasterTitle">Enable extension</b>
+              <span data-i18n="optMasterDesc">Master switch — turn off to pause everywhere.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="preventNativeFullscreen" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Redirect native fullscreen to theater mode</b>
-              <span>When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen.</span></span>
+            <span class="row-text"><b data-i18n="optRedirectTitle">Redirect native fullscreen to theater mode</b>
+              <span data-i18n="optRedirectDesc">When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="canvasPlayers" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Redirect canvas players too</b>
-              <span>Players that draw on a &lt;canvas&gt; instead of a video (WebGL players, cloud gaming, web games) open theater mode from their fullscreen button as well.</span></span>
+            <span class="row-text"><b data-i18n="optCanvasTitle">Redirect canvas players too</b>
+              <span data-i18n="optCanvasDesc">Players that draw on a &lt;canvas&gt; instead of a video (WebGL players, cloud gaming, web games) open theater mode from their fullscreen button as well.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="buttonEnabled" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Show the floating “Theater” button on videos</b>
-              <span>Appears only while the cursor is on a video and fades when it rests. Without it: the shortcut, the toolbar panel, or right-click a video.</span></span>
+            <span class="row-text"><b data-i18n="optButtonTitle">Show the floating “Theater” button on videos</b>
+              <span data-i18n="optButtonDesc">Appears only while the cursor is on a video and fades when it rests. Without it: the shortcut, the toolbar panel, or right-click a video.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="buttonHoverOnly" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Only show the button while hovering a video</b>
-              <span>Turn off to keep buttons visible on every detected video (GIF-style looping clips never get one).</span></span>
+            <span class="row-text"><b data-i18n="optHoverTitle">Only show the button while hovering a video</b>
+              <span data-i18n="optHoverDesc">Turn off to keep buttons visible on every detected video (GIF-style looping clips never get one).</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="hideNativeControls" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Hide native controls in theater mode</b>
-              <span>Clean picture with no play/pause bar. Restored on exit.</span></span>
+            <span class="row-text"><b data-i18n="optHideControlsTitle">Hide native controls in theater mode</b>
+              <span data-i18n="optHideControlsDesc">Clean picture with no play/pause bar. Restored on exit.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="theaterKeys" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Theater keys</b>
-              <span>In theater mode: <kbd>Z</kbd> picture fit · <kbd>[</kbd> <kbd>]</kbd> speed, <kbd>\</kbd> back to 1× · <kbd>P</kbd> picture-in-picture. Turn off if a site uses these keys itself.</span></span>
+            <span class="row-text"><b data-i18n="optKeysTitle">Theater keys</b>
+              <span data-i18n="optKeysDesc">In theater mode: <kbd>Z</kbd> picture fit · <kbd>[</kbd> <kbd>]</kbd> speed, <kbd>\</kbd> back to 1× · <kbd>P</kbd> picture-in-picture. Turn off if a site uses these keys itself.</span></span>
           </label>
 
           <label class="row">
             <span class="switch"><input type="checkbox" id="clickOutsideExits" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Click outside the video exits theater mode</b>
-              <span>You can always exit with Esc or the button.</span></span>
+            <span class="row-text"><b data-i18n="optClickOutTitle">Click outside the video exits theater mode</b>
+              <span data-i18n="optClickOutDesc">You can always exit with Esc or the button.</span></span>
           </label>
         </fieldset>
       </div>
     </section>
 
     <section class="block">
-      <div class="block-head"><h2>Appearance</h2><span class="mono">02</span></div>
+      <div class="block-head"><h2 data-i18n="optAppearance">Appearance</h2><span class="mono">02</span></div>
       <div class="block-body">
         <div class="field">
-          <div class="row-text"><b>Backdrop darkness</b>
+          <div class="row-text"><b data-i18n="optDimTitle">Backdrop darkness</b>
             <span id="dimOut"></span></div>
           <input type="range" id="dimLevel" min="0.3" max="0.95" step="0.05" />
         </div>
         <div class="field">
           <label class="row">
             <span class="switch"><input type="checkbox" id="ambient" /><span class="track"></span><span class="knob"></span></span>
-            <span class="row-text"><b>Ambient glow</b>
-              <span>Fill the black bars around the picture with a soft glow of its colors. Uses a little more CPU; protected (DRM) video stays black.</span></span>
+            <span class="row-text"><b data-i18n="optAmbientTitle">Ambient glow</b>
+              <span data-i18n="optAmbientDesc">Fill the black bars around the picture with a soft glow of its colors. Uses a little more CPU; protected (DRM) video stays black.</span></span>
           </label>
         </div>
         <div class="field">
-          <div class="row-text"><b>Picture fit</b>
-            <span>How the video fills the theater. Press <kbd>Z</kbd> in theater mode to cycle.</span></div>
-          <div class="seg" id="fitMode" role="group" aria-label="Picture fit">
-            <button type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
-            <button type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill (crop)</button>
-            <button type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
+          <div class="row-text"><b data-i18n="fitTitle">Picture fit</b>
+            <span data-i18n="optFitDesc">How the video fills the theater. Press <kbd>Z</kbd> in theater mode to cycle.</span></div>
+          <div data-i18n-aria-label="fitTitle" class="seg" id="fitMode" role="group" aria-label="Picture fit">
+            <button data-i18n="fitContain" data-i18n-title="fitContainTip" type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
+            <button data-i18n="fitCover" data-i18n-title="fitCoverTip" type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill (crop)</button>
+            <button data-i18n="fitFill" data-i18n-title="fitFillTip" type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
           </div>
         </div>
       </div>
     </section>
 
     <section class="block">
-      <div class="block-head"><h2>Sites</h2><span class="mono">03</span></div>
+      <div class="block-head"><h2 data-i18n="optSites">Sites</h2><span class="mono">03</span></div>
       <div class="block-body">
         <div class="field">
-          <div class="row-text"><b>Default for sites without a rule</b>
-            <span>On = theater works everywhere by default; Off = opt-in per site below.</span></div>
+          <div class="row-text"><b data-i18n="optDefaultTitle">Default for sites without a rule</b>
+            <span data-i18n="optDefaultDesc">On = theater works everywhere by default; Off = opt-in per site below.</span></div>
           <label class="row">
             <span class="switch"><input type="checkbox" id="defaultEnabled" /><span class="track"></span><span class="knob"></span></span>
             <span class="row-text"><b id="defaultEnabledLabel">Run on all sites by default</b></span>
@@ -291,32 +290,32 @@
         </div>
 
         <div class="field">
-          <div class="row-text"><b>Per-site rules</b>
-            <span>Turn the extension on or off for specific domains. Subdomains are included.</span></div>
+          <div class="row-text"><b data-i18n="optRulesTitle">Per-site rules</b>
+            <span data-i18n="optRulesDesc">Turn the extension on or off for specific domains. Subdomains are included.</span></div>
           <div class="rule-add">
             <input id="ruleDomain" placeholder="example.com" spellcheck="false" />
             <select id="ruleState">
-              <option value="on">On</option>
-              <option value="off">Off</option>
+              <option data-i18n="on" value="on">On</option>
+              <option data-i18n="off" value="off">Off</option>
             </select>
-            <button id="addRule" class="btn btn-ink" type="button">Add</button>
+            <button data-i18n="add" id="addRule" class="btn btn-ink" type="button">Add</button>
           </div>
-          <ul id="ruleList" class="rule-list"></ul>
+          <ul data-i18n-data-empty="optRulesEmpty" data-empty="No rules yet — every site uses the default above." id="ruleList" class="rule-list"></ul>
         </div>
 
         <div class="field">
-          <div class="row-text"><b>Auto theater</b>
-            <span>On these sites theater mode opens by itself when a video starts playing. Subdomains are included.</span></div>
+          <div class="row-text"><b data-i18n="autoTitle">Auto theater</b>
+            <span data-i18n="optAutoDesc">On these sites theater mode opens by itself when a video starts playing. Subdomains are included.</span></div>
           <div class="rule-add">
             <input id="autoDomain" placeholder="example.com" spellcheck="false" />
-            <button id="addAuto" class="btn btn-ink" type="button">Add</button>
+            <button data-i18n="add" id="addAuto" class="btn btn-ink" type="button">Add</button>
           </div>
-          <ul id="autoList" class="rule-list"></ul>
+          <ul data-i18n-data-empty="optAutoEmpty" data-empty="No sites yet — theater opens only when you ask." id="autoList" class="rule-list"></ul>
         </div>
 
         <div class="field">
-          <div class="row-text"><b>Player container per site</b>
-            <span>Which element fills the tab in theater mode. If a player's controls stop
+          <div class="row-text"><b data-i18n="optHostTitle">Player container per site</b>
+            <span data-i18n="optHostDesc">Which element fills the tab in theater mode. If a player's controls stop
               responding, the theater is one layer too deep (YouTube: the bare
               <code>&lt;video&gt;</code> instead of <code>#movie_player</code>). Enter a CSS
               selector matched from the video outward, or <code>+1</code> / <code>-1</code> to go
@@ -324,19 +323,19 @@
               mode, use “Player layer ▲ / ▼” in the toolbar panel, then “Save for site”.</span></div>
           <div class="rule-add">
             <input id="hostDomain" placeholder="example.com" spellcheck="false" />
-            <select id="hostKind" title="Content type the rule applies to">
-              <option value="video">Video</option>
+            <select data-i18n-title="optHostKindTip" id="hostKind" title="Content type the rule applies to">
+              <option data-i18n="kindVideo" value="video">Video</option>
             </select>
-            <input id="hostTarget" placeholder="#player or +1" spellcheck="false" />
-            <button id="addHost" class="btn btn-ink" type="button">Add</button>
+            <input data-i18n-placeholder="optHostTargetPlaceholder" id="hostTarget" placeholder="#player or +1" spellcheck="false" />
+            <button data-i18n="add" id="addHost" class="btn btn-ink" type="button">Add</button>
           </div>
           <p id="hostError" class="field-error" role="alert"></p>
-          <ul id="hostList" class="rule-list"></ul>
+          <ul data-i18n-data-empty="optHostEmpty" data-empty="No container rules — every site is detected automatically." id="hostList" class="rule-list"></ul>
         </div>
       </div>
     </section>
 
-    <div class="shortcut-hint">
+    <div data-i18n="optShortcutHint" class="shortcut-hint">
       Shortcut: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>
       (<kbd>⌃</kbd>+<kbd>⇧</kbd>+<kbd>F</kbd> on macOS). Change it in
       <b>Firefox/Zen:</b> about:addons → ⚙ gear → “Manage Extension Shortcuts” ·
@@ -345,14 +344,14 @@
     </div>
 
     <section class="block">
-      <div class="block-head"><h2>Backup</h2><span class="mono">04</span></div>
+      <div class="block-head"><h2 data-i18n="optBackup">Backup</h2><span class="mono">04</span></div>
       <div class="block-body">
         <div class="field">
-          <div class="row-text"><b>Export or import your settings</b>
-            <span>A JSON file with every setting and site rule. Importing replaces what is in it and keeps the rest.</span></div>
+          <div class="row-text"><b data-i18n="optBackupTitle">Export or import your settings</b>
+            <span data-i18n="optBackupDesc">A JSON file with every setting and site rule. Importing replaces what is in it and keeps the rest.</span></div>
           <div class="seg">
-            <button id="exportSettings" class="btn btn-sm" type="button">Export…</button>
-            <button id="importSettings" class="btn btn-sm" type="button">Import…</button>
+            <button data-i18n="optExport" id="exportSettings" class="btn btn-sm" type="button">Export…</button>
+            <button data-i18n="optImport" id="importSettings" class="btn btn-sm" type="button">Import…</button>
           </div>
           <input type="file" id="importFile" accept=".json,application/json" hidden />
           <p class="field-error" id="importError" role="alert"></p>
@@ -362,13 +361,14 @@
     </section>
 
     <div class="actions">
-      <button id="save" class="btn btn-acid" type="button">Save</button>
-      <button id="reset" class="btn btn-ghost" type="button">Reset defaults</button>
-      <span id="status" role="status">Saved ✓</span>
+      <button data-i18n="optSave" id="save" class="btn btn-acid" type="button">Save</button>
+      <button data-i18n="optReset" id="reset" class="btn btn-ghost" type="button">Reset defaults</button>
+      <span data-i18n="optSaved" id="status" role="status">Saved ✓</span>
     </div>
   </main>
 
   <script src="defaults.js"></script>
+  <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

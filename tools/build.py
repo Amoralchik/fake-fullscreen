@@ -34,7 +34,7 @@ FILES = sorted(
     p.name for p in ROOT.iterdir()
     if p.is_file() and p.suffix in {".js", ".css", ".html"}
 ) + ["LICENSE"]
-DIRS = ["icons", "fonts"]
+DIRS = ["icons", "fonts", "_locales"]
 
 
 def firefox(m):
