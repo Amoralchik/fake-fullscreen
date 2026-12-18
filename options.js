@@ -30,6 +30,7 @@ const CHECKBOXES = [
   'hideNativeControls',
   'clickOutsideExits',
   'theaterKeys',
+  'ambient',
 ];
 
 /** The live settings object — mirrors exactly what we persist. */

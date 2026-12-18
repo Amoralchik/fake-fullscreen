@@ -100,6 +100,7 @@ still works.
 - Hide native controls in theater
 - Click outside the video to exit
 - Backdrop darkness
+- Ambient glow: the picture's colors fill the black bars (off by default)
 - Picture fit: letterbox, fill (crop) or stretch
 - Theater keys (fit, speed, picture-in-picture) on/off
 - Export and import all settings and site rules as a JSON file

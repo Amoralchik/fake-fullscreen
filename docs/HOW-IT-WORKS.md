@@ -45,6 +45,13 @@ any layout, and never while focus is in a text field. <kbd>P</kbd> closes the
 theater before `requestPictureInPicture()`; Firefox has no page PiP API, so
 there it shows a hint instead. The *Theater keys* setting turns them all off.
 
+**Ambient glow.** With the *Ambient glow* setting, the current frame is drawn
+every ~120 ms (only when it changed) into a 48×27 canvas inside the backdrop,
+which CSS blurs, dims and vignettes. The theater host and video drop their
+black background so the glow shows in the letterbox bars, and the backdrop
+turns fully black underneath. Cross-origin video only taints the canvas,
+which is never read back; DRM video draws black, so the bars stay plain.
+
 ## The moving parts
 
 1. **Fullscreen interception.** `injected.js` is declared as a

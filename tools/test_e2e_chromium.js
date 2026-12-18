@@ -237,6 +237,54 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain' }));
     await sleep(200);
 
+    console.log('5c. Ambient glow paints the frame behind the letterbox');
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: true }));
+    await sleep(200);
+    // Give the source-less test video a solid red picture to sample.
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 90;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f00'; g.fillRect(0, 0, 160, 90);
+      window.__redTimer = setInterval(() => { g.fillRect(0, 0, 160, 90); }, 50);
+      const v = document.getElementById('vid');
+      v.muted = true;
+      v.srcObject = c.captureStream(20);
+      await v.play();
+    });
+    await page.click('#fs');
+    await sleep(700);
+    const amb = await page.evaluate(() => {
+      const cv = document.querySelector('.ffs-overlay .ffs-ambient');
+      const px = cv ? [...cv.getContext('2d').getImageData(24, 13, 1, 1).data] : null;
+      return {
+        live: !!cv && cv.classList.contains('ffs-ambient--live'),
+        px,
+        hostBg: getComputedStyle(document.getElementById('player')).backgroundColor,
+      };
+    });
+    check('ambient canvas is live in the backdrop', amb.live, amb);
+    check('it holds the video\'s colors', amb.px && amb.px[0] > 200 && amb.px[1] < 60, amb.px);
+    check('the player drops its black so the glow shows', amb.hostBg === 'rgba(0, 0, 0, 0)', amb.hostBg);
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: false }));
+    await sleep(300);
+    check('turning it off removes the glow live',
+      await page.evaluate(() => !document.querySelector('.ffs-ambient')));
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: true }));
+    await sleep(300);
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    check('exit removes the glow and restores the player',
+      await page.evaluate(() => !document.querySelector('.ffs-ambient') &&
+        !document.getElementById('player').hasAttribute('data-ffs-ambient')));
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: false }));
+    await page.evaluate(() => {
+      clearInterval(window.__redTimer);
+      const v = document.getElementById('vid');
+      v.pause(); v.srcObject = null;
+    });
+    await sleep(200);
+
     console.log('6. Per-site player container rules + layer stepping');
     const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const send = (msg) => sw.evaluate(([id, m]) => chrome.tabs.sendMessage(id, m), [tabId, msg]);

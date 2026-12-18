@@ -72,6 +72,7 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Button position offsets | `BTN_MARGIN_PX` in `content.js` |
 | Button idle fade / minimum video size | `IDLE_HIDE_MS`, `MIN_W` / `MIN_H`, `isDecorative()` in `content.js` |
 | Theater geometry | `video.ffs-video--theater` in `content.css` |
+| Ambient glow look | `.ffs-ambient`, `.ffs-overlay--ambient` in `content.css`; `startAmbient()` in `content.js` |
 | Picture fit modes / the <kbd>Z</kbd> key | `FIT_MODES`, `applyFit()`, `cycleFit()` in `content.js`; `[data-ffs-fit]` rules in `content.css` |
 | Default settings (incl. built-in container rules) | `defaults.js` (shared by content script, panel and settings) |
 | Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content.js` |

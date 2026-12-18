@@ -146,6 +146,40 @@
   pointer-events: auto;
 }
 
+/* Ambient backdrop (setting): a tiny canvas of the current frame,
+   blurred to a glow, fills the letterbox bars. The backdrop turns
+   fully black under it, and the theater host / video drop their own
+   black so the glow shows through where there is no picture. */
+.ffs-overlay--ambient {
+  background: #000 !important;
+  overflow: hidden !important;
+}
+.ffs-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.2);
+  filter: blur(64px) saturate(1.35) brightness(0.55);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.ffs-ambient--live { opacity: 1; }
+/* Vignette: the glow fades to black away from the picture. */
+.ffs-overlay--ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgb(0 0 0 / 0.9) 100%);
+  pointer-events: none;
+}
+.ffs-theater-host[data-ffs-ambient],
+video.ffs-video--theater[data-ffs-ambient],
+video.ffs-video--fill[data-ffs-ambient] {
+  background: transparent !important;
+}
+
 /* ---------------------------------------------------------------
  * The theater video itself.
  * One class does all the work — applied to the original <video>

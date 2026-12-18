@@ -189,6 +189,54 @@
     else video.dataset.ffsFit = settings.fitMode;
   }
 
+  /**
+   * Ambient backdrop (settings.ambient): every ~120 ms the current frame
+   * is drawn into a 48×27 canvas in the backdrop, which CSS blurs into a
+   * glow behind the letterbox bars. Drawing a cross-origin video only
+   * taints the canvas (never read back, so harmless); DRM video draws
+   * black, which leaves the bars plain black, as without the setting.
+   */
+  let ambient = null; // { canvas, timer, host, video }
+
+  function startAmbient() {
+    stopAmbient();
+    const video = theater && theater.video;
+    if (!settings.ambient || !video || !overlay) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 48;
+    canvas.height = 27;
+    canvas.className = 'ffs-ambient';
+    let ctx = null;
+    try { ctx = canvas.getContext('2d', { alpha: false }); } catch { /* no 2D canvas */ }
+    if (!ctx) return;
+    overlay.appendChild(canvas);
+    overlay.classList.add('ffs-overlay--ambient');
+    const host = theater.host;
+    host.dataset.ffsAmbient = '1';
+    video.dataset.ffsAmbient = '1';
+    let lastTime = -1;
+    const draw = () => {
+      if (video.readyState < 2 || video.currentTime === lastTime) return; // nothing new
+      try {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        lastTime = video.currentTime;
+        canvas.classList.add('ffs-ambient--live');
+      } catch { /* not drawable (yet) */ }
+    };
+    draw();
+    ambient = { canvas, timer: setInterval(draw, 120), host, video };
+  }
+
+  function stopAmbient() {
+    if (!ambient) return;
+    clearInterval(ambient.timer);
+    ambient.canvas.remove();
+    if (overlay) overlay.classList.remove('ffs-overlay--ambient');
+    delete ambient.host.dataset.ffsAmbient;
+    delete ambient.video.dataset.ffsAmbient;
+    ambient = null;
+  }
+
   /** Z in theater: letterbox → fill (crop) → stretch, saved as the default. */
   async function cycleFit() {
     const next = FIT_MODES[(FIT_MODES.indexOf(settings.fitMode) + 1) % FIT_MODES.length];
@@ -267,6 +315,7 @@
     loadSettings().then(() => {
       syncPreventFlag();
       if (!extensionActiveHere() && theater) exitTheater();
+      if (theater && !!ambient !== !!(settings.ambient && theater.video)) startAmbient();
       schedulePositionUpdate();
     }).catch(noopCatch);
   });
@@ -736,6 +785,7 @@
     } catch { /* some players disallow programmatic focus */ }
 
     if (overlay) overlay.classList.add(CLS.overlayShown);
+    startAmbient();
     lockScroll();
     pokeResize();
     requestAnimationFrame(pokeResize);
@@ -769,6 +819,7 @@
       }
     }
 
+    stopAmbient();
     host.classList.remove(CLS.hostActive);
     if (video) {
       video.classList.remove(CLS.videoActive, CLS.videoFill);
