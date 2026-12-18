@@ -29,11 +29,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
-FILES = [
-    "background.js", "content.js", "content.css", "injected.js",
-    "popup.html", "popup.js", "options.html", "options.js", "ui.css",
-    "LICENSE",
-]
+# Every top-level script, stylesheet and page ships (tools/ and docs/ don't).
+FILES = sorted(
+    p.name for p in ROOT.iterdir()
+    if p.is_file() and p.suffix in {".js", ".css", ".html"}
+) + ["LICENSE"]
 DIRS = ["icons", "fonts"]
 
 

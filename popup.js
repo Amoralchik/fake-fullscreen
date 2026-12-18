@@ -17,15 +17,11 @@ const ext = globalThis.browser || globalThis.chrome;
 
 const $ = (id) => document.getElementById(id);
 
-/** Keys this panel touches. Full defaults live in content.js. */
-const PANEL_DEFAULTS = {
-  masterEnabled: true,
-  preventNativeFullscreen: true,
-  buttonEnabled: true,
-  defaultEnabled: true,
-  siteRules: [],
-  fitMode: 'contain',
-};
+/** Keys this panel touches, with their defaults from defaults.js. */
+const PANEL_DEFAULTS = Object.fromEntries(
+  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'fitMode']
+    .map((k) => [k, structuredClone(globalThis.FFS_DEFAULTS[k])]),
+);
 
 let state = { ...PANEL_DEFAULTS };
 let siteHost = ''; // hostname of the active tab, '' when unavailable

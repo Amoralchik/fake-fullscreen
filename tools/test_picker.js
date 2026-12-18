@@ -9,10 +9,13 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 
-const contentSrc = fs.readFileSync(
-  path.join(__dirname, '..', 'content.js'),
-  'utf8'
-);
+// Every isolated-world content script, in manifest order (defaults.js, content.js, …).
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
+const contentSrc = manifest.content_scripts
+  .filter((cs) => cs.world !== 'MAIN')
+  .flatMap((cs) => cs.js)
+  .map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))
+  .join('\n;\n');
 
 let failures = 0;
 function check(name, cond, extra) {

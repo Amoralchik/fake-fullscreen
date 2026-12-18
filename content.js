@@ -14,7 +14,7 @@
  *      shortcut / toolbar button toggle exactly ONE video per tab,
  *      even when page + iframes all contain players.
  *
- * Everything tunable lives in DEFAULTS / CLS below and content.css.
+ * Everything tunable lives in defaults.js, CLS below and content.css.
  */
 
 (() => {
@@ -85,41 +85,9 @@
     }
   }
 
-  /**
-   * Default settings. Mirrored by options.js — keep both in sync.
-   * Stored in ext.storage.sync (falls back to local).
-   *
-   * Per-site control is a flat rules list + a default:
-   *   - masterEnabled  global kill switch
-   *   - defaultEnabled run on sites that have no explicit rule
-   *   - siteRules      [{ domain, enabled }] — most specific wins (first match)
-   */
-  const DEFAULTS = {
-    masterEnabled:     true,   // global kill switch
-    defaultEnabled:    true,   // sites with no rule are on/off by default
-    siteRules:         [],     // [{ domain: 'example.com', enabled: true }]
-    // Per-site player CONTAINER rules — which element becomes the theater
-    // for a given kind of content. kind: 'video' (the only auto-detected
-    // kind today; the field leaves room for others). target is either
-    //   selector: CSS selector, matched as video.closest(selector), or
-    //   levels:   ±N steps from the auto-detected container (+ = outward)
-    // Ships with YouTube's player root: its controls live in #movie_player,
-    // and theatering the bare <video> leaves them unreachable.
-    siteHosts: [
-      { domain: 'youtube.com', kind: 'video', selector: '#movie_player' },
-      { domain: 'youtube-nocookie.com', kind: 'video', selector: '#movie_player' },
-    ],
-    preventNativeFullscreen: true, // redirect requestFullscreen → theater mode
-    buttonEnabled:     true,   // show floating buttons on videos
-    buttonHoverOnly:   true,   // only show them near the cursor
-    hideNativeControls: false, // strip video.controls while in theater
-    clickOutsideExits: true,   // clicking the dark overlay exits
-    dimLevel:          0.78,   // backdrop darkness, 0–1
-    fitMode:           'contain', // how the picture fills the theater: contain | cover | fill
-  };
-
-  /** Picture fit modes, in the order the Z key cycles them. */
-  const FIT_MODES = ['contain', 'cover', 'fill'];
+  /** Default settings and fit modes: defaults.js (loaded first). */
+  const DEFAULTS = globalThis.FFS_DEFAULTS;
+  const FIT_MODES = globalThis.FFS_FIT_MODES;
   const FIT_LABELS = { contain: 'Fit: letterbox', cover: 'Fit: fill (crop)', fill: 'Fit: stretch' };
 
   let settings = { ...DEFAULTS };

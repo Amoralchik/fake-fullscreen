@@ -1,8 +1,7 @@
 /**
  * Fake Fullscreen / Theater Mode — options page logic
  * ================================================================
- * Plain DOM + ext.storage. DEFAULTS mirrors the copy in
- * content.js — keep both in sync.
+ * Plain DOM + ext.storage. DEFAULTS come from defaults.js.
  *
  * Settings model
  *   masterEnabled  global kill switch
@@ -17,23 +16,8 @@
  *  (Chrome, Brave, Edge, …) exposes `chrome` — both promise-based in MV3. */
 const ext = globalThis.browser || globalThis.chrome;
 
-const DEFAULTS = {
-  masterEnabled:     true,
-  defaultEnabled:    true,
-  siteRules:         [],
-  preventNativeFullscreen: true,
-  buttonEnabled:     true,
-  buttonHoverOnly:   true,
-  hideNativeControls: false,
-  clickOutsideExits: true,
-  dimLevel:          0.78,
-  fitMode:           'contain', // contain | cover | fill — see content.js FIT_MODES
-  // Per-site player container rules — see content.js DEFAULTS.siteHosts.
-  siteHosts: [
-    { domain: 'youtube.com', kind: 'video', selector: '#movie_player' },
-    { domain: 'youtube-nocookie.com', kind: 'video', selector: '#movie_player' },
-  ],
-};
+/** Shared with the content script: defaults.js, loaded before this file. */
+const DEFAULTS = globalThis.FFS_DEFAULTS;
 
 const $ = (id) => document.getElementById(id);
 

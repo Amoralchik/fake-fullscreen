@@ -15,6 +15,7 @@ a browser.
 fake-fullscreen/
 ├── manifest.json      # MV3 manifest; loads unpacked in Firefox/Zen AND Chromium
 ├── popup.html/.js     # toolbar control panel
+├── defaults.js        # default settings, shared by every script
 ├── content.js         # detection + theater logic (runs in every frame)
 ├── content.css        # styles for the button, overlay and theater video
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
@@ -71,7 +72,7 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Button idle fade / minimum video size | `IDLE_HIDE_MS`, `MIN_W` / `MIN_H`, `isDecorative()` in `content.js` |
 | Theater geometry | `video.ffs-video--theater` in `content.css` |
 | Picture fit modes / the <kbd>Z</kbd> key | `FIT_MODES`, `applyFit()`, `cycleFit()` in `content.js`; `[data-ffs-fit]` rules in `content.css` |
-| Default settings (incl. built-in container rules) | `DEFAULTS` in `content.js` **and** `options.js` (keep in sync) |
+| Default settings (incl. built-in container rules) | `defaults.js` (shared by content script, panel and settings) |
 | Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content.js` |
 | Keyboard shortcut | `commands` in `manifest.json`, or browser settings UI |
 | Shortcut / context-menu routing, badge | `background.js` |
