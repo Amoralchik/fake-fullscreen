@@ -70,7 +70,11 @@ which is never read back; DRM video draws black, so the bars stay plain.
    click or key landed in a player, or the main video is playing or has
    been played. Then the best video's player container is theatered.
    Full-page fullscreen of a slideshow with a stray unplayed video is left
-   alone. While a theater is live (`data-ffs-theater="1"`), the next
+   alone. Canvas players (WebGL video, cloud gaming, web games) count too
+   when `data-ffs-canvas="1"` (the *Redirect canvas players too* setting):
+   a `<canvas>`, or a container it covers ≥45%, is theatered as-is in
+   videoless mode, and a bare canvas is letterboxed with `object-fit`.
+   While a theater is live (`data-ffs-theater="1"`), the next
    fullscreen press exits. A `fullscreenchange` listener catches anything
    the patch misses and reroutes it.
 

@@ -26,6 +26,9 @@
  *        has a main video the user is clearly watching: the gesture
  *        that triggered the request landed inside that video's player,
  *        or the video is playing / has been played.
+ *     c) canvas players (data-ffs-canvas="1"): the target is a <canvas>,
+ *        or a container mostly covered by one, by the same 45% rule —
+ *        players that draw video with WebGL, cloud gaming, web games.
  *   Case (b) is the YouTube fix: YouTube fullscreens the DOCUMENT, so
  *   the old rule (a) let the real fullscreen through. Real fullscreen
  *   then flipped YouTube into its own fullscreen layout, the safety net
@@ -134,6 +137,15 @@
       main.currentTime > 0;
   }
 
+  /** Case (c): a canvas player (opt-out setting, flagged by content.js). */
+  function isCanvasFullscreen(el) {
+    if (!flag('ffsCanvas') || isPageLevel(el)) return false;
+    const canvas = el instanceof HTMLCanvasElement
+      ? el
+      : (typeof el.querySelector === 'function' ? el.querySelector('canvas') : null);
+    return !!canvas && looksLikePlayer(el, canvas);
+  }
+
   const requestTheater = (el) => {
     el.dispatchEvent(new CustomEvent('ffs:request-theater', {
       bubbles: true,
@@ -149,7 +161,7 @@
       if (flag('ffsPrevent')) {
         // Theater already open → this press means "exit"; the content
         // script owns that decision.
-        if (flag('ffsTheater') || isVideoFullscreen(this)) {
+        if (flag('ffsTheater') || isVideoFullscreen(this) || isCanvasFullscreen(this)) {
           requestTheater(this);
           return Promise.resolve(); // pretend fullscreen succeeded
         }

@@ -25,6 +25,7 @@ const CHECKBOXES = [
   'masterEnabled',
   'defaultEnabled',
   'preventNativeFullscreen',
+  'canvasPlayers',
   'buttonEnabled',
   'buttonHoverOnly',
   'hideNativeControls',

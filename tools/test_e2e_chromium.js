@@ -285,6 +285,47 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     });
     await sleep(200);
 
+    console.log('5d. Canvas player: its fullscreen button opens theater mode');
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'cplayer';
+      box.style.cssText = 'position:relative;width:480px;height:270px;margin:20px';
+      const cv = document.createElement('canvas');
+      cv.width = 480; cv.height = 270;
+      cv.style.cssText = 'width:100%;height:100%;display:block;background:#036';
+      const fs = document.createElement('button');
+      fs.id = 'cfs';
+      fs.textContent = 'fs';
+      fs.style.cssText = 'position:absolute;right:4px;bottom:4px';
+      fs.onclick = () => box.requestFullscreen().then(() => { window.cfsOk = true; });
+      box.append(cv, fs);
+      document.body.prepend(box);
+      window.scrollTo(0, 0);
+    });
+    await sleep(200);
+    await page.click('#cfs');
+    await sleep(400);
+    const cst = await page.evaluate(() => ({
+      host: document.querySelector('.ffs-theater-host')?.id,
+      fs: !!document.fullscreenElement,
+      ok: !!window.cfsOk,
+    }));
+    check('canvas player container is theatered', cst.host === 'cplayer', cst);
+    check('no real fullscreen for it', !cst.fs && cst.ok, cst);
+    await page.click('#cfs');
+    await sleep(300);
+    check('its fullscreen button exits again', await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
+    await sw.evaluate(() => chrome.storage.sync.set({ canvasPlayers: false }));
+    await sleep(300);
+    await page.click('#cfs');
+    await sleep(400);
+    check('with canvas players off, it is left alone',
+      await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
+    await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+    await sw.evaluate(() => chrome.storage.sync.set({ canvasPlayers: true }));
+    await page.evaluate(() => document.getElementById('cplayer').remove());
+    await sleep(300);
+
     console.log('6. Per-site player container rules + layer stepping');
     const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const send = (msg) => sw.evaluate(([id, m]) => chrome.tabs.sendMessage(id, m), [tabId, msg]);

@@ -242,6 +242,12 @@ video.ffs-video--theater {
   outline: none !important;
 }
 
+/* A bare canvas host keeps its drawing's shape (canvas is a replaced
+   element, so object-fit letterboxes it like a video). */
+canvas.ffs-theater-host {
+  object-fit: contain !important;
+}
+
 /* The <video> inside a theater host: fill the host, letterboxed.
    left/top must be owned too: sites like YouTube position the video
    with INLINE pixel offsets computed for the pre-theater box, and any

@@ -92,7 +92,7 @@ still works.
 ### Settings
 
 - Master on/off switch
-- Redirect native fullscreen to theater mode (on by default)
+- Redirect native fullscreen to theater mode (on by default), canvas players included
 - Per-site on/off rules, with a default of *run everywhere* or *opt-in*
 - Auto theater per site
 - Per-site player layer, as a CSS selector or ±N layers (YouTube ships with one)
@@ -127,7 +127,10 @@ click the embed: the whole frame goes to theater mode.
 
 - Videos inside **closed** shadow roots are invisible to extensions.
   Most players use open roots.
-- Players that draw to `<canvas>`/WebGL instead of `<video>` aren't supported.
+- Players that draw to `<canvas>`/WebGL instead of `<video>` are theatered
+  from their own fullscreen button, but get no floating button, shortcut or
+  right-click entry (use **Select element…**), and the video-only extras
+  (fit, speed, ambient glow) don't apply.
 - A site that keeps its own copy of `requestFullscreen` can bypass the
   redirect. A safety net still reroutes it, after a brief real-fullscreen flash.
 - <kbd>F11</kbd> (browser window fullscreen) is left alone on purpose.

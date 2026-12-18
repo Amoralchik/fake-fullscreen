@@ -40,6 +40,7 @@
       { domain: 'youtube-nocookie.com', kind: 'video', selector: '#movie_player' },
     ],
     preventNativeFullscreen: true, // redirect requestFullscreen → theater mode
+    canvasPlayers:     true,   // …also for <canvas> players (WebGL video, cloud gaming, games)
     buttonEnabled:     true,   // show floating buttons on videos
     buttonHoverOnly:   true,   // only show them near the cursor
     hideNativeControls: false, // strip video.controls while in theater

@@ -299,15 +299,30 @@
     if (target instanceof Element && !isPageLevel(target)) {
       const video = typeof target.querySelector === 'function' ? target.querySelector('video') : null;
       if (video && looksLikePlayer(target, video)) return { video, host: target };
+      // Canvas players (WebGL video, cloud gaming, games): the target is
+      // theatered as-is, without a video ("videoless" mode).
+      if (!video && settings.canvasPlayers) {
+        const canvas = target instanceof HTMLCanvasElement
+          ? target
+          : (typeof target.querySelector === 'function' ? target.querySelector('canvas') : null);
+        if (canvas && looksLikePlayer(target, canvas)) return { video: null, host: target };
+      }
     }
     return { video: bestCandidate(), host: null };
+  }
+
+  /** Enter the theater a fullscreen target resolved to (video or canvas). */
+  function enterFromTarget(pick) {
+    if (pick.video) enterTheater(pick.video, pick.host);
+    else if (pick.host) enterTheater(null, pick.host, { explicit: true });
   }
 
   /** Reflect the current effective setting onto <html data-ffs-prevent>. */
   function syncPreventFlag() {
     try {
-      document.documentElement.dataset.ffsPrevent =
-        settings.preventNativeFullscreen && extensionActiveHere() ? '1' : '0';
+      const on = settings.preventNativeFullscreen && extensionActiveHere();
+      document.documentElement.dataset.ffsPrevent = on ? '1' : '0';
+      document.documentElement.dataset.ffsCanvas = on && settings.canvasPlayers ? '1' : '0';
     } catch { /* documentElement not ready yet — retried on next change */ }
   }
 
@@ -1911,8 +1926,7 @@
     // CONTAINER for custom players (its own controls stay usable), or
     // the <video> itself for native ones. Page-level targets (YouTube
     // fullscreens <html>) resolve to the best video + its player host.
-    const { video, host } = theaterFromTarget(e.target);
-    if (video) enterTheater(video, host);
+    enterFromTarget(theaterFromTarget(e.target));
   }, true);
 
   /**
@@ -1929,7 +1943,8 @@
     const video = el instanceof HTMLVideoElement
       ? el
       : (typeof el.querySelector === 'function' ? el.querySelector('video') : null);
-    if (!video && !theater) return; // full-page fullscreen of something else — not ours
+    const canvasPick = !video && !theater && theaterFromTarget(el);
+    if (!video && !theater && !(canvasPick && canvasPick.host)) return; // full-page fullscreen of something else — not ours
 
     try { document.exitFullscreen().catch(noopCatch); } catch { /* ignore */ }
     if (theater) { exitTheater(); return; }
@@ -1941,6 +1956,8 @@
       const pick = theaterFromTarget(el);
       if (pick.video && pick.video.isConnected) {
         enterTheater(pick.video, pick.host && pick.host.isConnected ? pick.host : null);
+      } else if (!pick.video && pick.host && pick.host.isConnected) {
+        enterTheater(null, pick.host, { explicit: true });
       }
     }, 120);
   }, true);
