@@ -28,7 +28,7 @@ fake-fullscreen/
     ├── build.py               # per-browser store packages → dist/
     ├── gen_icons.py           # regenerates the icons (pure stdlib Python)
     ├── store_screenshots.js   # store screenshots + promo tile from the real extension
-    ├── test_picker.js         # jsdom unit tests (picker, theater)
+    ├── test_picker.js         # jsdom unit tests (picker, theater, picture fit)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
     ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
     └── test_e2e_firefox.js    # real Zen/Firefox run via web-ext
@@ -69,7 +69,8 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | In-page button / picker / toast look | `.ffs-btn`, `.ffs-pick-*`, `.ffs-toast` in `content.css` (colors hard-coded; pages can't see `ui.css`) |
 | Button position offsets | `BTN_MARGIN_PX` in `content.js` |
 | Button idle fade / minimum video size | `IDLE_HIDE_MS`, `MIN_W` / `MIN_H`, `isDecorative()` in `content.js` |
-| Theater geometry (e.g. fill vs letterbox) | `video.ffs-video--theater` in `content.css` |
+| Theater geometry | `video.ffs-video--theater` in `content.css` |
+| Picture fit modes / the <kbd>Z</kbd> key | `FIT_MODES`, `applyFit()`, `cycleFit()` in `content.js`; `[data-ffs-fit]` rules in `content.css` |
 | Default settings (incl. built-in container rules) | `DEFAULTS` in `content.js` **and** `options.js` (keep in sync) |
 | Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content.js` |
 | Keyboard shortcut | `commands` in `manifest.json`, or browser settings UI |
@@ -111,6 +112,11 @@ Google Chrome stable ignores `--load-extension`, so the Chromium test uses
 Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 `dist/firefox`) tests a built package instead of the repo root.
 
+CI (`.github/workflows/test.yml`) runs the unit tests, both Chromium e2e
+tests (on Playwright's own Chromium, against `dist/chromium`) and the AMO
+linter on every push to `main` and every pull request. The Firefox e2e test
+stays local.
+
 ### Manual checklist
 
 - [ ] Control panel: toolbar icon → master switch pauses/resumes everywhere;
@@ -118,6 +124,8 @@ Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 - [ ] YouTube: press <kbd>F</kbd> / click fullscreen → theater opens with the
       seek bar & controls still usable; press <kbd>F</kbd> again → exits
       (never real OS fullscreen).
+- [ ] In theater, <kbd>Z</kbd> cycles letterbox → fill (crop) → stretch with
+      a toast; the panel's **Picture fit** buttons follow and apply live.
 - [ ] Redirect off in panel → native fullscreen works normally again.
 - [ ] Full-page fullscreen (e.g. a presentation site) is NOT hijacked even
       with a stray video on the page.

@@ -206,6 +206,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sleep(200);
     check('Esc exits', await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
 
+    console.log('5b. Picture fit: Z key and the panel buttons');
+    const fit = () => page.evaluate(() => getComputedStyle(document.getElementById('vid')).objectFit);
+    await page.click('#fs');
+    await sleep(300);
+    check('letterbox by default', (await fit()) === 'contain', await fit());
+    await page.keyboard.press('z');
+    await sleep(150);
+    check('Z → fill (crop) wins over the theater CSS', (await fit()) === 'cover', await fit());
+    check('choice is saved', (await sw.evaluate(async () => (await chrome.storage.sync.get('fitMode')).fitMode)) === 'cover');
+    const extIdFit = new URL(sw.url()).host;
+    const panel = await ctx.newPage();
+    await panel.goto(`chrome-extension://${extIdFit}/popup.html`);
+    await sleep(300);
+    check('panel shows the saved fit',
+      (await panel.getAttribute('[data-fit="cover"]', 'aria-pressed')) === 'true');
+    await panel.click('[data-fit="fill"]');
+    await panel.close();
+    await page.bringToFront();
+    await sleep(300);
+    check('panel choice applies live to the open theater', (await fit()) === 'fill', await fit());
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    check('exit restores the page\'s own fit', (await fit()) !== 'fill', await fit());
+    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain' }));
+    await sleep(200);
+
     console.log('6. Per-site player container rules + layer stepping');
     const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const send = (msg) => sw.evaluate(([id, m]) => chrome.tabs.sendMessage(id, m), [tabId, msg]);

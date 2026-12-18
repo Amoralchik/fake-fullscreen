@@ -27,6 +27,7 @@ const DEFAULTS = {
   hideNativeControls: false,
   clickOutsideExits: true,
   dimLevel:          0.78,
+  fitMode:           'contain', // contain | cover | fill — see content.js FIT_MODES
   // Per-site player container rules — see content.js DEFAULTS.siteHosts.
   siteHosts: [
     { domain: 'youtube.com', kind: 'video', selector: '#movie_player' },
@@ -216,9 +217,16 @@ function addHost() {
   $('hostDomain').focus();
 }
 
+function renderFit() {
+  for (const b of $('fitMode').querySelectorAll('[data-fit]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+  }
+}
+
 function loadIntoForm() {
   for (const key of CHECKBOXES) $(key).checked = !!state[key];
   $('dimLevel').value = state.dimLevel;
+  renderFit();
   $('ruleDomain').value = '';
   updateDimLabel();
   updateDefaultLabel();
@@ -248,6 +256,14 @@ async function init() {
     state.dimLevel = Number($('dimLevel').value);
     persist();
   });
+
+  for (const b of $('fitMode').querySelectorAll('[data-fit]')) {
+    b.addEventListener('click', () => {
+      state.fitMode = b.dataset.fit;
+      renderFit();
+      persist();
+    });
+  }
 
   $('addRule').addEventListener('click', addRule);
   $('ruleDomain').addEventListener('keydown', (e) => {

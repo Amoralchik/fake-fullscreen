@@ -345,6 +345,80 @@ const pageHTML = `<!DOCTYPE html><html><body>
       env2.document.querySelector('video').classList.contains('ffs-video--theater'));
   }
 
+  // --------------------------------------------------------------------
+  console.log('10. Picture fit: Z cycles letterbox → fill → stretch, saved, cleared on exit');
+  {
+    const env = makeEnv(pageHTML);
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const key = (k, opts = {}, target = env.window) =>
+      target.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: k, bubbles: true, ...opts }));
+
+    key('z');
+    await env.flush();
+    check('Z does nothing without a theater', !video.dataset.ffsFit && env.storageData.fitMode === undefined);
+
+    env.deliver({ type: 'ffs:toggle' });
+    await env.flush();
+    check('theater open', !!env.document.querySelector('.ffs-theater-host, .ffs-video--theater'));
+    check('letterbox by default (no fit attribute)', !video.dataset.ffsFit);
+
+    key('z');
+    await env.flush();
+    check('Z → fill (crop)', video.dataset.ffsFit === 'cover', video.dataset.ffsFit);
+    check('choice saved to storage', env.storageData.fitMode === 'cover');
+    const toast = env.document.querySelector('.ffs-toast--shown');
+    check('toast names the mode', !!toast && /fill \(crop\)/.test(toast.textContent));
+
+    key('Z');
+    await env.flush();
+    check('Z → stretch', video.dataset.ffsFit === 'fill');
+
+    key('z', { ctrlKey: true });
+    await env.flush();
+    check('Ctrl+Z is left to the page', video.dataset.ffsFit === 'fill');
+
+    const input = env.document.createElement('input');
+    env.document.body.appendChild(input);
+    key('z', {}, input);
+    await env.flush();
+    check('typing z in a text field does not cycle', video.dataset.ffsFit === 'fill');
+
+    key('z');
+    await env.flush();
+    check('Z → back to letterbox', !video.dataset.ffsFit && env.storageData.fitMode === 'contain');
+
+    key('z');
+    await env.flush();
+    key('Escape');
+    await env.flush();
+    check('exit removes the fit attribute', !video.dataset.ffsFit);
+
+    // A saved non-default fit applies on entry.
+    const env2 = makeEnv(pageHTML);
+    env2.storageData.fitMode = 'cover';
+    await env2.load;
+    await env2.flush();
+    const v2 = env2.document.getElementById('vid');
+    env2.document.elementFromPoint = () => v2;
+    env2.deliver({ type: 'ffs:toggle' });
+    await env2.flush();
+    check('saved fit applies on entry', v2.dataset.ffsFit === 'cover', v2.dataset.ffsFit);
+
+    // A junk stored value falls back to letterbox.
+    const env3 = makeEnv(pageHTML);
+    env3.storageData.fitMode = 'zoom-200';
+    await env3.load;
+    await env3.flush();
+    const v3 = env3.document.getElementById('vid');
+    env3.document.elementFromPoint = () => v3;
+    env3.deliver({ type: 'ffs:toggle' });
+    await env3.flush();
+    check('unknown stored fit falls back to letterbox', !v3.dataset.ffsFit);
+  }
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
   process.exit(failures === 0 ? 0 : 1);
 })().catch((e) => {

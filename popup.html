@@ -169,6 +169,20 @@
     </div>
   </section>
 
+  <!-- Picture fit (applies live to an open theater) -->
+  <section>
+    <div class="row" style="padding-bottom:4px">
+      <div class="label">
+        <b>Picture fit</b>
+        <span>Press <kbd>Z</kbd> in theater mode to cycle</span>
+      </div>
+    </div>
+    <div class="seg" id="fitMode" role="group" aria-label="Picture fit" style="padding-bottom:10px">
+      <button type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
+      <button type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill</button>
+      <button type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
+    </div>
+  </section>
   <!-- Actions: theater the tab's video, or pick any element -->
   <section class="actions">
     <button id="toggleTheater" class="btn btn-acid" type="button" disabled>

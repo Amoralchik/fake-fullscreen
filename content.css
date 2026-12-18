@@ -228,6 +228,17 @@ video.ffs-video--fill {
   background: #000 !important;
 }
 
+/* Picture fit (Z key / settings). The attribute selector out-ranks the
+   plain class rules above, so these win over their !important too. */
+video.ffs-video--theater[data-ffs-fit="cover"],
+video.ffs-video--fill[data-ffs-fit="cover"] {
+  object-fit: cover !important;
+}
+video.ffs-video--theater[data-ffs-fit="fill"],
+video.ffs-video--fill[data-ffs-fit="fill"] {
+  object-fit: fill !important;
+}
+
 /* ---------------------------------------------------------------
  * Scroll lock helper (also set inline by content.js; this is a
  * belt-and-braces override against site !important rules).

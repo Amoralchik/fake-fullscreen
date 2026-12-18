@@ -8,7 +8,7 @@ see the [README](../README.md).
 The theatered element becomes
 `position: fixed; inset: 0 0 auto auto; width:100vw; height:100vh;
 z-index:2147483647` (a bare video is letterboxed with `object-fit: contain`,
-never stretched). The page behind dims to black, scrolling is locked (with
+never stretched unless you ask). The page behind dims to black, scrolling is locked (with
 scrollbar-width compensation so nothing jumps), and your original inline
 styles are restored on exit.
 
@@ -26,6 +26,16 @@ them stripped even if the site re-adds the attribute. The player is focused
 on entry so its keyboard shortcuts work. Double-clicking the player's own
 controls never exits; only a double-click on the picture does. <kbd>Esc</kbd>
 closes an open player menu before it closes the theater.
+
+**Picture fit.** The `fitMode` setting (`contain` | `cover` | `fill`) is
+written to the theatered video as `data-ffs-fit`, and `content.css` maps it to
+`object-fit`; the attribute selector out-ranks the base theater rule, so it
+wins over that rule's `!important`. Letterbox is the default and needs no
+attribute. <kbd>Z</kbd> (plain, not while typing in a field) cycles the
+modes, shows a toast and saves the choice, so it sticks for the next video.
+Changes from the panel or settings page reach an open theater live through
+`storage.onChanged`. Videoless theaters (picked iframes) have no picture to
+fit, so <kbd>Z</kbd> is left to the page there.
 
 ## The moving parts
 

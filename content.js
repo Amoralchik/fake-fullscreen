@@ -115,7 +115,12 @@
     hideNativeControls: false, // strip video.controls while in theater
     clickOutsideExits: true,   // clicking the dark overlay exits
     dimLevel:          0.78,   // backdrop darkness, 0–1
+    fitMode:           'contain', // how the picture fills the theater: contain | cover | fill
   };
+
+  /** Picture fit modes, in the order the Z key cycles them. */
+  const FIT_MODES = ['contain', 'cover', 'fill'];
+  const FIT_LABELS = { contain: 'Fit: letterbox', cover: 'Fit: fill (crop)', fill: 'Fit: stretch' };
 
   let settings = { ...DEFAULTS };
 
@@ -196,11 +201,36 @@
     } catch {
       /* keep defaults */
     }
+    if (!FIT_MODES.includes(settings.fitMode)) settings.fitMode = DEFAULTS.fitMode;
     applyDimLevel();
+    applyFit();
   }
 
   function applyDimLevel() {
     if (overlay) overlay.style.setProperty('--ffs-dim', String(settings.dimLevel));
+  }
+
+  /**
+   * Picture fit for the theatered video (content.css reads data-ffs-fit).
+   * Letterbox is the CSS default, so it needs no attribute.
+   */
+  function applyFit() {
+    const video = theater && theater.video;
+    if (!video) return;
+    if (settings.fitMode === 'contain') delete video.dataset.ffsFit;
+    else video.dataset.ffsFit = settings.fitMode;
+  }
+
+  /** Z in theater: letterbox → fill (crop) → stretch, saved as the default. */
+  async function cycleFit() {
+    const next = FIT_MODES[(FIT_MODES.indexOf(settings.fitMode) + 1) % FIT_MODES.length];
+    settings.fitMode = next;
+    applyFit(); // instantly, before the storage round-trip
+    showToast(FIT_LABELS[next], 1400);
+    try {
+      const area = await getStorageArea();
+      await area.set({ fitMode: next });
+    } catch { /* the session still has it */ }
   }
 
   /* ----------------------------------------------------------------
@@ -685,6 +715,7 @@
         stretchEmptyWrappers(video, host, theater.stretched);
       }
     }
+    applyFit();
 
     // Tell the page-world patch a theater session is live in this frame —
     // a second fullscreen press must find us and EXIT (bug #1).
@@ -742,7 +773,10 @@
     }
 
     host.classList.remove(CLS.hostActive);
-    if (video) video.classList.remove(CLS.videoActive, CLS.videoFill);
+    if (video) {
+      video.classList.remove(CLS.videoActive, CLS.videoFill);
+      delete video.dataset.ffsFit;
+    }
 
     try { delete document.documentElement.dataset.ffsTheater; } catch { /* ignore */ }
 
@@ -1672,6 +1706,31 @@
       try { ext.runtime.sendMessage({ type: 'ffs:esc-request' }).catch(noopCatch); } catch { /* noop */ }
     }
   }, true);
+
+  // Z cycles the picture fit while a theater with a video is live.
+  // Plain Z only, and never while typing (chat boxes, search fields).
+  window.addEventListener('keydown', (e) => {
+    if (!theater || !theater.video || picker) return;
+    if (e.key !== 'z' && e.key !== 'Z') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (isEditableTarget(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    cycleFit();
+  }, true);
+
+  function isEditableTarget(e) {
+    const t = (e.composedPath && e.composedPath()[0]) || e.target;
+    if (!t || t.nodeType !== 1) return false;
+    if (t.isContentEditable) return true;
+    const tag = t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const type = (t.type || 'text').toLowerCase();
+      return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'image', 'color', 'file'].includes(type);
+    }
+    return false;
+  }
 
   /**
    * Is a site menu / dialog inside the theater focused (YouTube's

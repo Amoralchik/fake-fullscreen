@@ -24,6 +24,7 @@ const PANEL_DEFAULTS = {
   buttonEnabled: true,
   defaultEnabled: true,
   siteRules: [],
+  fitMode: 'contain',
 };
 
 let state = { ...PANEL_DEFAULTS };
@@ -125,6 +126,20 @@ async function init() {
     el.addEventListener('change', () => {
       state[key] = el.checked;
       setKey(key, el.checked);
+    });
+  }
+
+  // Picture fit — content scripts re-apply it live via storage.onChanged.
+  const fitBtns = $('fitMode').querySelectorAll('[data-fit]');
+  const renderFit = () => {
+    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+  };
+  renderFit();
+  for (const b of fitBtns) {
+    b.addEventListener('click', () => {
+      state.fitMode = b.dataset.fit;
+      renderFit();
+      setKey('fitMode', state.fitMode);
     });
   }
 
