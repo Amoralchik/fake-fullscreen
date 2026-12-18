@@ -15,7 +15,14 @@ a browser.
 fake-fullscreen/
 ├── manifest.json      # MV3 manifest; loads unpacked in Firefox/Zen AND Chromium
 ├── popup.html/.js     # toolbar control panel
-├── content.js         # detection + theater logic (runs in every frame)
+├── defaults.js        # default settings, shared by every script
+├── i18n.js            # translations helper (FFS_t, FFS_localize)
+├── _locales/          # messages.json per language (en is the source)
+├── content.js         # detection + theater core (runs in every frame)
+├── content-toast.js   #   status pill          ┐ split out of content.js;
+├── content-layers.js  #   player-layer rules   │ each registers a factory
+├── content-feed.js    #   feed hold            │ that content.js calls with
+├── content-picker.js  #   element picker       ┘ its context (loadModule)
 ├── content.css        # styles for the button, overlay and theater video
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
 ├── background.js      # shortcut / context-menu routing + cross-frame coordination
@@ -28,7 +35,8 @@ fake-fullscreen/
     ├── build.py               # per-browser store packages → dist/
     ├── gen_icons.py           # regenerates the icons (pure stdlib Python)
     ├── store_screenshots.js   # store screenshots + promo tile from the real extension
-    ├── test_picker.js         # jsdom unit tests (picker, theater)
+    ├── test_settings.js       # defaults + settings-import sanitizer
+    ├── test_picker.js         # jsdom unit tests (picker, theater, picture fit)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
     ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
     └── test_e2e_firefox.js    # real Zen/Firefox run via web-ext
@@ -64,14 +72,18 @@ Private Windows: `about:addons` → *Extensions* → Fake Fullscreen →
 | Colors, type, buttons, switches (panel + settings) | `ui.css`: tokens on `:root`, dark set under `prefers-color-scheme` |
 | Control panel layout | `popup.html` (layout styles inline), `popup.js` |
 | Settings page layout | `options.html` (layout styles inline), `options.js` |
-| Element-picker behavior / look | `startPicker()` / `resolvePick()` in `content.js`, `.ffs-pick-*` in `content.css` |
+| Element-picker behavior / look | `startPicker()` / `resolvePick()` in `content-picker.js`, `.ffs-pick-*` in `content.css` |
 | Fullscreen-intercept heuristic | `isVideoFullscreen()` in `injected.js` (45% area rule + page-level rule) |
 | In-page button / picker / toast look | `.ffs-btn`, `.ffs-pick-*`, `.ffs-toast` in `content.css` (colors hard-coded; pages can't see `ui.css`) |
 | Button position offsets | `BTN_MARGIN_PX` in `content.js` |
 | Button idle fade / minimum video size | `IDLE_HIDE_MS`, `MIN_W` / `MIN_H`, `isDecorative()` in `content.js` |
-| Theater geometry (e.g. fill vs letterbox) | `video.ffs-video--theater` in `content.css` |
-| Default settings (incl. built-in container rules) | `DEFAULTS` in `content.js` **and** `options.js` (keep in sync) |
-| Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content.js` |
+| Theater geometry | `video.ffs-video--theater` in `content.css` |
+| Ambient glow look | `.ffs-ambient`, `.ffs-overlay--ambient` in `content.css`; `startAmbient()` in `content.js` |
+| Picture fit modes / the <kbd>Z</kbd> key | `FIT_MODES`, `applyFit()`, `cycleFit()` in `content.js`; `[data-ffs-fit]` rules in `content.css` |
+| Default settings (incl. built-in container rules) | `defaults.js` (shared by content script, panel and settings) |
+| Container rules / layer stepping | `hostRuleFor()` / `hostFromRule()` / `stepLayer()` / `selectorFor()` in `content-layers.js` |
+| Feed hold / re-anchoring on exit | `holdFeedSlot()` / `releaseFeedSlot()` in `content-feed.js` |
+| A new content-script file | add it to `content_scripts` in `manifest.json` (before `content.js`), register on `globalThis.__ffsModules`, `loadModule()` it in `content.js`. Export functions, not variables: values are copied once |
 | Keyboard shortcut | `commands` in `manifest.json`, or browser settings UI |
 | Shortcut / context-menu routing, badge | `background.js` |
 | Icons | edit shapes in `tools/gen_icons.py`, then `python3 tools/gen_icons.py` |
@@ -97,10 +109,29 @@ npm i playwright-core --no-save
 node tools/store_screenshots.js
 ```
 
+## Translations
+
+Every user-facing string lives in `_locales/<lang>/messages.json`; English
+(`en`) is the source and the fallback. Pages mark elements with
+`data-i18n="key"` (text) or `data-i18n-title` / `-aria-label` /
+`-placeholder` / `-data-empty` (attributes); scripts call `FFS_t('key', …)`.
+Messages may use a tiny markup: `{{Esc}}` for a key cap, `` `code` ``, and
+`**bold**`. Substitutions are named placeholders (`$ARG1$` → `$1`).
+
+To add a string, add the key to **every** locale (the English text is a fine
+stand-in until someone translates it). To add a language, copy `en/` to the
+new locale code and translate the `message` values. `tools/test_settings.js`
+fails when a locale misses a key, a placeholder doesn't match, a store
+description is over 132 characters, or the code uses a key that doesn't
+exist. The non-English catalogs were written without a native-speaker
+review, so corrections are very welcome.
+
 ## Tests
 
 ```sh
+npm i eslint@9 globals --no-save && npx eslint .   # undefined / unused names
 npm i jsdom playwright-core web-ext --no-save
+node tools/test_settings.js        # defaults + settings-import sanitizer (no deps)
 node tools/test_picker.js          # jsdom unit tests
 node tools/test_e2e_chromium.js    # real Brave/Edge/Chromium (headless) with the extension
 node tools/test_e2e_feed.js        # theater inside an infinite, virtualized feed (X-style)
@@ -111,6 +142,11 @@ Google Chrome stable ignores `--load-extension`, so the Chromium test uses
 Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 `dist/firefox`) tests a built package instead of the repo root.
 
+CI (`.github/workflows/test.yml`) runs the unit tests, both Chromium e2e
+tests (on Playwright's own Chromium, against `dist/chromium`) and the AMO
+linter on every push to `main` and every pull request. The Firefox e2e test
+stays local.
+
 ### Manual checklist
 
 - [ ] Control panel: toolbar icon → master switch pauses/resumes everywhere;
@@ -118,6 +154,8 @@ Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 - [ ] YouTube: press <kbd>F</kbd> / click fullscreen → theater opens with the
       seek bar & controls still usable; press <kbd>F</kbd> again → exits
       (never real OS fullscreen).
+- [ ] In theater, <kbd>Z</kbd> cycles letterbox → fill (crop) → stretch with
+      a toast; the panel's **Picture fit** buttons follow and apply live.
 - [ ] Redirect off in panel → native fullscreen works normally again.
 - [ ] Full-page fullscreen (e.g. a presentation site) is NOT hijacked even
       with a stray video on the page.

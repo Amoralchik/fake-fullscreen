@@ -16,15 +16,18 @@
 const ext = globalThis.browser || globalThis.chrome;
 
 const $ = (id) => document.getElementById(id);
+const t = globalThis.FFS_t;
 
-/** Keys this panel touches. Full defaults live in content.js. */
-const PANEL_DEFAULTS = {
-  masterEnabled: true,
-  preventNativeFullscreen: true,
-  buttonEnabled: true,
-  defaultEnabled: true,
-  siteRules: [],
-};
+/** "+1 layer" / "-2 layers", translated. */
+function layersText(levels) {
+  return t(Math.abs(levels) === 1 ? 'layers1' : 'layersN', `${levels > 0 ? '+' : ''}${levels}`);
+}
+
+/** Keys this panel touches, with their defaults from defaults.js. */
+const PANEL_DEFAULTS = Object.fromEntries(
+  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode']
+    .map((k) => [k, structuredClone(globalThis.FFS_DEFAULTS[k])]),
+);
 
 let state = { ...PANEL_DEFAULTS };
 let siteHost = ''; // hostname of the active tab, '' when unavailable
@@ -73,10 +76,11 @@ function renderSiteCard(info) {
 
   if (!info || !info.hostname) {
     section.classList.add('unavailable');
-    hostEl.textContent = 'Not available on this page';
-    $('siteHint').textContent = 'No extension access here';
+    hostEl.textContent = t('popSiteUnavailable');
+    $('siteHint').textContent = t('popSiteNoAccess');
     toggle.checked = false;
     toggle.disabled = true;
+    $('autoRow').hidden = true;
     return;
   }
 
@@ -88,13 +92,17 @@ function renderSiteCard(info) {
   // Effective state = explicit rule if present, else the global default.
   const rule = state.siteRules.find((r) => r.domain === siteHost);
   toggle.checked = rule ? !!rule.enabled : state.defaultEnabled;
-  $('siteHint').textContent = rule ? 'Custom rule on this site' : 'Using the default on this site';
+  $('siteHint').textContent = t(rule ? 'popSiteCustom' : 'popSiteDefault');
+  $('siteAuto').checked = state.autoSites.some((d) => coversHost(d, siteHost));
+}
+
+/** Does a stored domain cover this host (itself or a subdomain)? */
+function coversHost(domain, host) {
+  return host === domain || host.endsWith('.' + domain);
 }
 
 function updateMasterHint() {
-  $('masterHint').textContent = $('masterEnabled').checked
-    ? 'Intercept & restyle fullscreen'
-    : 'Paused everywhere';
+  $('masterHint').textContent = t($('masterEnabled').checked ? 'popMasterOn' : 'popMasterOff');
 }
 
 /* ------------------------------------------------------------------
@@ -102,6 +110,8 @@ function updateMasterHint() {
  * ---------------------------------------------------------------- */
 
 async function init() {
+  globalThis.FFS_localize();
+
   // Version from the manifest — never goes stale in the markup.
   $('ver').textContent = `v${ext.runtime.getManifest().version}`;
 
@@ -128,6 +138,20 @@ async function init() {
     });
   }
 
+  // Picture fit — content scripts re-apply it live via storage.onChanged.
+  const fitBtns = $('fitMode').querySelectorAll('[data-fit]');
+  const renderFit = () => {
+    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+  };
+  renderFit();
+  for (const b of fitBtns) {
+    b.addEventListener('click', () => {
+      state.fitMode = b.dataset.fit;
+      renderFit();
+      setKey('fitMode', state.fitMode);
+    });
+  }
+
   // Site card
   const info = await detectActiveSite();
   renderSiteCard(info);
@@ -140,7 +164,7 @@ async function init() {
   // (background picks the best video across all frames, or exits).
   const toggleBtn = $('toggleTheater');
   toggleBtn.disabled = !usable;
-  if (info && info.theaterActive) toggleBtn.textContent = 'Exit theater mode';
+  if (info && info.theaterActive) toggleBtn.textContent = t('exitTheater');
   toggleBtn.addEventListener('click', async () => {
     try { await ext.runtime.sendMessage({ type: 'ffs:toggle-active-tab' }); } catch { /* ignore */ }
     window.close();
@@ -173,9 +197,18 @@ async function init() {
       rules.push({ domain: siteHost, enabled: desired });
     }
     state.siteRules = rules;
-    $('siteHint').textContent =
-      desired !== state.defaultEnabled ? 'Custom rule on this site' : 'Using the default on this site';
+    $('siteHint').textContent = t(desired !== state.defaultEnabled ? 'popSiteCustom' : 'popSiteDefault');
     await setKey('siteRules', rules);
+  });
+
+  // Auto theater for this site (stored without www., so it covers both).
+  $('siteAuto').addEventListener('change', async (e) => {
+    if (!siteHost) return;
+    // Off removes every entry covering this host (e.g. google.com for
+    // mail.google.com); on adds the host itself, without www.
+    state.autoSites = state.autoSites.filter((d) => !coversHost(d, siteHost));
+    if (e.target.checked) state.autoSites.push(siteHost.replace(/^www\./, ''));
+    await setKey('autoSites', state.autoSites);
   });
 
   // Footer
@@ -208,11 +241,11 @@ function renderLayer(info) {
   $('layerEl').title = info.label;
   $('layerUp').disabled = !info.canUp;
   $('layerDown').disabled = !info.canDown;
-  $('layerSave').title = `Remember this container for ${info.hostname.replace(/^www\./, '') || 'this site'}`;
+  $('layerSave').title = t('popLayerSaveTip', info.hostname.replace(/^www\./, '') || t('popThisSite'));
   const r = info.rule;
   $('layerStatus').textContent = r
-    ? `Using the ${r.domain} rule: ${r.selector || `${r.levels > 0 ? '+' : ''}${r.levels} layer(s)`}`
-    : 'Detected automatically — not saved';
+    ? t('popLayerRule', r.domain, r.selector || layersText(r.levels))
+    : t('popLayerDetected');
   $('layerAuto').disabled = !r;
 }
 

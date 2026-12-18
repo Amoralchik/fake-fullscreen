@@ -51,6 +51,8 @@ controls (seek bar, volume, settings) keep working.
   cross-origin embeds the extension can't see into.
 - 🌐 **Per-site rules.** Turn it on or off per site, and save which player
   layer to use when a site needs it.
+- 🌍 **Speaks your language.** English, Deutsch, Español, Français,
+  Português (Brasil) and Українська.
 - 🪶 **Lightweight and private.** No frameworks, no tracking, no network
   requests. Only the `storage` and `contextMenus` permissions.
 
@@ -76,6 +78,10 @@ Store installs update automatically. Want to see it first? The
 | --- | --- |
 | **Enter theater** | The player's fullscreen button or <kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌃⇧F</kbd> on macOS) · right-click a video → **Fake fullscreen this video** · hover a video → the floating **Theater** button |
 | **Exit** | <kbd>Esc</kbd> · double-click the picture · the fullscreen button again · the small exit icon |
+| **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel |
+| **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater |
+| **Picture-in-picture** | <kbd>P</kbd> in theater (Chromium; Firefox has its own PiP button) |
+| **Auto theater** | Control panel → **Auto theater** on a site: theater opens by itself whenever a video starts there |
 | **Pick an element** | Toolbar icon → **Select element…** → click anything on the page (<kbd>Esc</kbd> cancels) |
 | **Control panel** | Click the toolbar icon: master switch, fullscreen redirect, floating button, per-site toggle |
 | **Change the shortcut** | Chromium: `chrome://extensions/shortcuts` · Firefox/Zen: `about:addons` → ⚙ → **Manage Extension Shortcuts** |
@@ -88,13 +94,18 @@ still works.
 ### Settings
 
 - Master on/off switch
-- Redirect native fullscreen to theater mode (on by default)
+- Redirect native fullscreen to theater mode (on by default), canvas players included
 - Per-site on/off rules, with a default of *run everywhere* or *opt-in*
+- Auto theater per site
 - Per-site player layer, as a CSS selector or ±N layers (YouTube ships with one)
 - Floating button on/off, hover-only visibility
 - Hide native controls in theater
 - Click outside the video to exit
 - Backdrop darkness
+- Ambient glow: the picture's colors fill the black bars (off by default)
+- Picture fit: letterbox, fill (crop) or stretch
+- Theater keys (fit, speed, picture-in-picture) on/off
+- Export and import all settings and site rules as a JSON file
 
 Settings sync through your browser account (Chrome sync / Firefox Sync) when
 it's available.
@@ -118,7 +129,10 @@ click the embed: the whole frame goes to theater mode.
 
 - Videos inside **closed** shadow roots are invisible to extensions.
   Most players use open roots.
-- Players that draw to `<canvas>`/WebGL instead of `<video>` aren't supported.
+- Players that draw to `<canvas>`/WebGL instead of `<video>` are theatered
+  from their own fullscreen button, but get no floating button, shortcut or
+  right-click entry (use **Select element…**), and the video-only extras
+  (fit, speed, ambient glow) don't apply.
 - A site that keeps its own copy of `requestFullscreen` can bypass the
   redirect. A safety net still reroutes it, after a brief real-fullscreen flash.
 - <kbd>F11</kbd> (browser window fullscreen) is left alone on purpose.

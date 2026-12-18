@@ -153,6 +153,11 @@ kbd {
 .btn-ghost { background: transparent; }
 .btn-sm { padding: 6px 10px; font-size: 11px; }
 
+/* Segmented choice — a row of buttons, the chosen one inked */
+.seg { display: flex; gap: 6px; }
+.seg .btn { flex: 1; }
+.seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
 /* Switch — square track, acid when on */
 .switch {
   position: relative;

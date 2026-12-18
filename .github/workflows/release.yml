@@ -51,6 +51,7 @@ jobs:
       - name: Unit tests
         run: |
           npm i jsdom@25 --no-save --no-audit --no-fund
+          node tools/test_settings.js
           node tools/test_picker.js
 
       - name: Build packages

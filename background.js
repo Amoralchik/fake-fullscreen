@@ -183,7 +183,7 @@ function createMenus() {
     Promise.resolve(ext.contextMenus.removeAll()).then(() => {
       ext.contextMenus.create({
         id: MENU_VIDEO,
-        title: 'Fake fullscreen this video',
+        title: ext.i18n.getMessage('menuVideo') || 'Fake fullscreen this video',
         contexts: ['video'],
       });
     }).catch(() => {});

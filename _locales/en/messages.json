@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Theater Mode",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Any video in a borderless theater view filling the whole tab, ideal for split view. Fullscreen buttons open it, not OS fullscreen.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – open control panel"
+  },
+  "commandToggle": {
+    "message": "Toggle fake fullscreen (theater mode) for the best video on the page"
+  },
+  "menuVideo": {
+    "message": "Fake fullscreen this video"
+  },
+  "btnLabel": {
+    "message": "Theater"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — theater mode"
+  },
+  "btnAria": {
+    "message": "Toggle theater mode for this video"
+  },
+  "btnExitTitle": {
+    "message": "Exit fake fullscreen (Esc)"
+  },
+  "exitTheater": {
+    "message": "Exit theater mode"
+  },
+  "toastFitContain": {
+    "message": "Fit: letterbox"
+  },
+  "toastFitCover": {
+    "message": "Fit: fill (crop)"
+  },
+  "toastFitFill": {
+    "message": "Fit: stretch"
+  },
+  "toastSpeed": {
+    "message": "Speed $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Picture-in-picture: use the browser's own PiP button on the video"
+  },
+  "toastPipNotAllowed": {
+    "message": "This video does not allow picture-in-picture"
+  },
+  "toastPipRefused": {
+    "message": "Picture-in-picture was refused"
+  },
+  "toastNoVideo": {
+    "message": "No video under the cursor — try “Select element…” in the toolbar panel"
+  },
+  "pickHint": {
+    "message": "Click an element to fake-fullscreen it · Esc or right-click cancels"
+  },
+  "pickPage": {
+    "message": "Pick an element inside the page, not the page itself"
+  },
+  "pickIframe": {
+    "message": "Theatering the embedded player — Esc exits"
+  },
+  "pickVideoless": {
+    "message": "No reachable video inside — theatering the element as-is (Esc exits)"
+  },
+  "pickFailed": {
+    "message": "Could not theater that element"
+  },
+  "on": {
+    "message": "On"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "kindVideo": {
+    "message": "Video"
+  },
+  "fitTitle": {
+    "message": "Picture fit"
+  },
+  "fitContain": {
+    "message": "Letterbox"
+  },
+  "fitCover": {
+    "message": "Fill (crop)"
+  },
+  "fitCoverShort": {
+    "message": "Fill"
+  },
+  "fitFill": {
+    "message": "Stretch"
+  },
+  "fitContainTip": {
+    "message": "Whole picture, black bars where the shape differs"
+  },
+  "fitCoverTip": {
+    "message": "Fill the tab, cropping the edges"
+  },
+  "fitFillTip": {
+    "message": "Fill the tab, distorting the picture"
+  },
+  "autoTitle": {
+    "message": "Auto theater"
+  },
+  "popMasterTitle": {
+    "message": "Theater mode"
+  },
+  "popMasterOn": {
+    "message": "Intercept & restyle fullscreen"
+  },
+  "popMasterOff": {
+    "message": "Paused everywhere"
+  },
+  "popMasterTip": {
+    "message": "Enable / disable the extension"
+  },
+  "popRedirectTitle": {
+    "message": "Redirect fullscreen"
+  },
+  "popRedirectDesc": {
+    "message": "Players' fullscreen button / F key opens theater mode instead"
+  },
+  "popRedirectTip": {
+    "message": "Redirect native fullscreen requests to theater mode"
+  },
+  "popButtonTitle": {
+    "message": "Floating “Theater” button"
+  },
+  "popButtonDesc": {
+    "message": "Only while you hover a video; fades when the mouse rests"
+  },
+  "popButtonTip": {
+    "message": "Show the floating button on videos"
+  },
+  "popFitDesc": {
+    "message": "Press {{Z}} in theater mode to cycle",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Theater mode for this tab's video"
+  },
+  "popPick": {
+    "message": "Select element…"
+  },
+  "popPickHint": {
+    "message": "Or right-click a video → “Fake fullscreen this video”"
+  },
+  "popLayerLive": {
+    "message": "Live // theater on"
+  },
+  "popLayerTitle": {
+    "message": "Player layer"
+  },
+  "popLayerDesc": {
+    "message": "Controls not working? Step out to the player's container."
+  },
+  "popLayerUp": {
+    "message": "▲ Outer"
+  },
+  "popLayerUpTip": {
+    "message": "Theater the element that wraps this one"
+  },
+  "popLayerDown": {
+    "message": "▼ Inner"
+  },
+  "popLayerDownTip": {
+    "message": "Theater the element inside, towards the video"
+  },
+  "popLayerSave": {
+    "message": "Save for site"
+  },
+  "popLayerSaveTip": {
+    "message": "Remember this container for $ARG1$",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "this site"
+  },
+  "popLayerAuto": {
+    "message": "Automatic"
+  },
+  "popLayerAutoTip": {
+    "message": "Forget this site's rule and detect automatically"
+  },
+  "popLayerRule": {
+    "message": "Using the $ARG1$ rule: $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Detected automatically — not saved"
+  },
+  "layers1": {
+    "message": "$ARG1$ layer",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "$ARG1$ layers",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "On this site"
+  },
+  "popSiteTip": {
+    "message": "Toggle the extension for this site"
+  },
+  "popSiteUnavailable": {
+    "message": "Not available on this page"
+  },
+  "popSiteNoAccess": {
+    "message": "No extension access here"
+  },
+  "popSiteCustom": {
+    "message": "Custom rule on this site"
+  },
+  "popSiteDefault": {
+    "message": "Using the default on this site"
+  },
+  "popAutoDesc": {
+    "message": "Open theater mode when a video starts here"
+  },
+  "popAutoTip": {
+    "message": "Open theater mode by itself on this site"
+  },
+  "popShortcut": {
+    "message": "TOGGLE {{Ctrl}}+{{Shift}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Settings…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Settings"
+  },
+  "optKicker": {
+    "message": "Settings // syncs with your browser"
+  },
+  "optHeading": {
+    "message": "Tune the **theater.**",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "Settings sync with your browser account (Firefox Sync, Chrome/Brave sync) when available."
+  },
+  "optBehavior": {
+    "message": "Behavior"
+  },
+  "optAppearance": {
+    "message": "Appearance"
+  },
+  "optSites": {
+    "message": "Sites"
+  },
+  "optBackup": {
+    "message": "Backup"
+  },
+  "optMasterTip": {
+    "message": "Turn everything off without uninstalling"
+  },
+  "optMasterTitle": {
+    "message": "Enable extension"
+  },
+  "optMasterDesc": {
+    "message": "Master switch — turn off to pause everywhere."
+  },
+  "optRedirectTitle": {
+    "message": "Redirect native fullscreen to theater mode"
+  },
+  "optRedirectDesc": {
+    "message": "When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen."
+  },
+  "optCanvasTitle": {
+    "message": "Redirect canvas players too"
+  },
+  "optCanvasDesc": {
+    "message": "Players that draw on a `<canvas>` instead of a video (WebGL players, cloud gaming, web games) open theater mode from their fullscreen button as well.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Show the floating “Theater” button on videos"
+  },
+  "optButtonDesc": {
+    "message": "Appears only while the cursor is on a video and fades when it rests. Without it: the shortcut, the toolbar panel, or right-click a video."
+  },
+  "optHoverTitle": {
+    "message": "Only show the button while hovering a video"
+  },
+  "optHoverDesc": {
+    "message": "Turn off to keep buttons visible on every detected video (GIF-style looping clips never get one)."
+  },
+  "optHideControlsTitle": {
+    "message": "Hide native controls in theater mode"
+  },
+  "optHideControlsDesc": {
+    "message": "Clean picture with no play/pause bar. Restored on exit."
+  },
+  "optKeysTitle": {
+    "message": "Theater keys"
+  },
+  "optKeysDesc": {
+    "message": "In theater mode: {{Z}} picture fit · {{[}} {{]}} speed, {{\\}} back to 1× · {{P}} picture-in-picture. Turn off if a site uses these keys itself.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Click outside the video exits theater mode"
+  },
+  "optClickOutDesc": {
+    "message": "You can always exit with Esc or the button."
+  },
+  "optDimTitle": {
+    "message": "Backdrop darkness"
+  },
+  "optDimOut": {
+    "message": "$ARG1$% black behind the video",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Ambient glow"
+  },
+  "optAmbientDesc": {
+    "message": "Fill the black bars around the picture with a soft glow of its colors. Uses a little more CPU; protected (DRM) video stays black."
+  },
+  "optFitDesc": {
+    "message": "How the video fills the theater. Press {{Z}} in theater mode to cycle.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Default for sites without a rule"
+  },
+  "optDefaultDesc": {
+    "message": "On = theater works everywhere by default; Off = opt-in per site below."
+  },
+  "optDefaultOn": {
+    "message": "Run on all sites by default"
+  },
+  "optDefaultOff": {
+    "message": "Off everywhere by default (opt-in below)"
+  },
+  "optRulesTitle": {
+    "message": "Per-site rules"
+  },
+  "optRulesDesc": {
+    "message": "Turn the extension on or off for specific domains. Subdomains are included."
+  },
+  "optRulesEmpty": {
+    "message": "No rules yet — every site uses the default above."
+  },
+  "optRuleEnabledTip": {
+    "message": "Enabled on this site"
+  },
+  "optRemoveRule": {
+    "message": "Remove rule"
+  },
+  "optAutoDesc": {
+    "message": "On these sites theater mode opens by itself when a video starts playing. Subdomains are included."
+  },
+  "optAutoEmpty": {
+    "message": "No sites yet — theater opens only when you ask."
+  },
+  "optHostTitle": {
+    "message": "Player container per site"
+  },
+  "optHostDesc": {
+    "message": "Which element fills the tab in theater mode. If a player's controls stop responding, the theater is one layer too deep (YouTube: the bare `<video>` instead of `#movie_player`). Enter a CSS selector matched from the video outward, or `+1` / `-1` to go that many layers out / in from the automatic choice. Easiest: open theater mode, use “Player layer ▲ / ▼” in the toolbar panel, then “Save for site”.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Content type the rule applies to"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player or +1"
+  },
+  "optHostEmpty": {
+    "message": "No container rules — every site is detected automatically."
+  },
+  "optRemoveHostRule": {
+    "message": "Remove rule (detect automatically)"
+  },
+  "optErrEmpty": {
+    "message": "Enter a CSS selector or a layer offset like +1"
+  },
+  "optErrZero": {
+    "message": "0 layers is the automatic choice — use + or − a number"
+  },
+  "optErrFar": {
+    "message": "Keep the offset within ±10 layers"
+  },
+  "optErrSelector": {
+    "message": "“$ARG1$” is not a valid CSS selector",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Shortcut: {{Ctrl}}+{{Shift}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} on macOS). Change it in **Firefox/Zen:** about:addons → ⚙ gear → “Manage Extension Shortcuts” · **Chrome/Brave/Edge:** `chrome://extensions/shortcuts`. Exit anytime with {{Esc}}, the icon, or double-click.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Export or import your settings"
+  },
+  "optBackupDesc": {
+    "message": "A JSON file with every setting and site rule. Importing replaces what is in it and keeps the rest."
+  },
+  "optExport": {
+    "message": "Export…"
+  },
+  "optImport": {
+    "message": "Import…"
+  },
+  "optImportBadJson": {
+    "message": "That file is not a settings backup (not valid JSON)."
+  },
+  "optImportNothing": {
+    "message": "Nothing to import: the file has no recognisable settings."
+  },
+  "optImported": {
+    "message": "Imported $ARG1$ settings.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "Imported $ARG1$ settings; skipped $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Save"
+  },
+  "optReset": {
+    "message": "Reset defaults"
+  },
+  "optSaved": {
+    "message": "Saved ✓"
+  }
+}

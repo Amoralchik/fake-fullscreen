@@ -206,6 +206,126 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sleep(200);
     check('Esc exits', await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
 
+    console.log('5b. Picture fit: Z key and the panel buttons');
+    const fit = () => page.evaluate(() => getComputedStyle(document.getElementById('vid')).objectFit);
+    await page.click('#fs');
+    await sleep(300);
+    check('letterbox by default', (await fit()) === 'contain', await fit());
+    await page.keyboard.press('z');
+    await sleep(150);
+    check('Z → fill (crop) wins over the theater CSS', (await fit()) === 'cover', await fit());
+    await page.keyboard.press(']');
+    await sleep(100);
+    check('] speeds the video up in a real browser',
+      (await page.evaluate(() => document.getElementById('vid').playbackRate)) === 1.25);
+    await page.keyboard.press('\\');
+    check('choice is saved', (await sw.evaluate(async () => (await chrome.storage.sync.get('fitMode')).fitMode)) === 'cover');
+    const extIdFit = new URL(sw.url()).host;
+    const panel = await ctx.newPage();
+    await panel.goto(`chrome-extension://${extIdFit}/popup.html`);
+    await sleep(300);
+    check('panel shows the saved fit',
+      (await panel.getAttribute('[data-fit="cover"]', 'aria-pressed')) === 'true');
+    await panel.click('[data-fit="fill"]');
+    await panel.close();
+    await page.bringToFront();
+    await sleep(300);
+    check('panel choice applies live to the open theater', (await fit()) === 'fill', await fit());
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    check('exit restores the page\'s own fit', (await fit()) !== 'fill', await fit());
+    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain' }));
+    await sleep(200);
+
+    console.log('5c. Ambient glow paints the frame behind the letterbox');
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: true }));
+    await sleep(200);
+    // Give the source-less test video a solid red picture to sample.
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 90;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f00'; g.fillRect(0, 0, 160, 90);
+      window.__redTimer = setInterval(() => { g.fillRect(0, 0, 160, 90); }, 50);
+      const v = document.getElementById('vid');
+      v.muted = true;
+      v.srcObject = c.captureStream(20);
+      await v.play();
+    });
+    await page.click('#fs');
+    await sleep(700);
+    const amb = await page.evaluate(() => {
+      const cv = document.querySelector('.ffs-overlay .ffs-ambient');
+      const px = cv ? [...cv.getContext('2d').getImageData(24, 13, 1, 1).data] : null;
+      return {
+        live: !!cv && cv.classList.contains('ffs-ambient--live'),
+        px,
+        hostBg: getComputedStyle(document.getElementById('player')).backgroundColor,
+      };
+    });
+    check('ambient canvas is live in the backdrop', amb.live, amb);
+    check('it holds the video\'s colors', amb.px && amb.px[0] > 200 && amb.px[1] < 60, amb.px);
+    check('the player drops its black so the glow shows', amb.hostBg === 'rgba(0, 0, 0, 0)', amb.hostBg);
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: false }));
+    await sleep(300);
+    check('turning it off removes the glow live',
+      await page.evaluate(() => !document.querySelector('.ffs-ambient')));
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: true }));
+    await sleep(300);
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    check('exit removes the glow and restores the player',
+      await page.evaluate(() => !document.querySelector('.ffs-ambient') &&
+        !document.getElementById('player').hasAttribute('data-ffs-ambient')));
+    await sw.evaluate(() => chrome.storage.sync.set({ ambient: false }));
+    await page.evaluate(() => {
+      clearInterval(window.__redTimer);
+      const v = document.getElementById('vid');
+      v.pause(); v.srcObject = null;
+    });
+    await sleep(200);
+
+    console.log('5d. Canvas player: its fullscreen button opens theater mode');
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'cplayer';
+      box.style.cssText = 'position:relative;width:480px;height:270px;margin:20px';
+      const cv = document.createElement('canvas');
+      cv.width = 480; cv.height = 270;
+      cv.style.cssText = 'width:100%;height:100%;display:block;background:#036';
+      const fs = document.createElement('button');
+      fs.id = 'cfs';
+      fs.textContent = 'fs';
+      fs.style.cssText = 'position:absolute;right:4px;bottom:4px';
+      fs.onclick = () => box.requestFullscreen().then(() => { window.cfsOk = true; });
+      box.append(cv, fs);
+      document.body.prepend(box);
+      window.scrollTo(0, 0);
+    });
+    await sleep(200);
+    await page.click('#cfs');
+    await sleep(400);
+    const cst = await page.evaluate(() => ({
+      host: document.querySelector('.ffs-theater-host')?.id,
+      fs: !!document.fullscreenElement,
+      ok: !!window.cfsOk,
+    }));
+    check('canvas player container is theatered', cst.host === 'cplayer', cst);
+    check('no real fullscreen for it', !cst.fs && cst.ok, cst);
+    await page.click('#cfs');
+    await sleep(300);
+    check('its fullscreen button exits again', await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
+    await sw.evaluate(() => chrome.storage.sync.set({ canvasPlayers: false }));
+    await sleep(300);
+    await page.click('#cfs');
+    await sleep(400);
+    check('with canvas players off, it is left alone',
+      await page.evaluate(() => !document.querySelector('.ffs-theater-host')));
+    await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+    await sw.evaluate(() => chrome.storage.sync.set({ canvasPlayers: true }));
+    await page.evaluate(() => document.getElementById('cplayer').remove());
+    await sleep(300);
+
     console.log('6. Per-site player container rules + layer stepping');
     const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const send = (msg) => sw.evaluate(([id, m]) => chrome.tabs.sendMessage(id, m), [tabId, msg]);
@@ -262,6 +382,29 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await popup.goto(`chrome-extension://${extId}/options.html`);
     await sleep(400);
     check('options page has no script errors', popupErrors.length === 0, popupErrors);
+
+    console.log('8. Settings backup: export and import');
+    const [download] = await Promise.all([popup.waitForEvent('download'), popup.click('#exportSettings')]);
+    const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+    check('export is a settings backup', exported.app === 'fake-fullscreen' &&
+      exported.settings && exported.settings.fitMode === 'contain', exported);
+    await popup.setInputFiles('#importFile', {
+      name: 'backup.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ settings: { fitMode: 'cover', dimLevel: 0.5, bogus: 1 } })),
+    });
+    await sleep(400);
+    const afterImport = await sw.evaluate(async () => chrome.storage.sync.get(['fitMode', 'dimLevel', 'bogus']));
+    check('import stores the valid settings only',
+      afterImport.fitMode === 'cover' && afterImport.dimLevel === 0.5 && !('bogus' in afterImport), afterImport);
+    check('import note lists what was skipped',
+      /Imported 2 settings; skipped bogus/.test(await popup.textContent('#importNote')));
+    check('settings form shows the imported fit',
+      (await popup.getAttribute('#fitMode [data-fit="cover"]', 'aria-pressed')) === 'true');
+    await popup.setInputFiles('#importFile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('nope') });
+    await sleep(300);
+    check('a broken file shows an error', /not valid JSON/.test(await popup.textContent('#importError')));
+    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain', dimLevel: 0.78 }));
+    check('backup flow had no script errors', popupErrors.length === 0, popupErrors);
     await popup.close();
 
     check('test page had no script errors', errors.length === 0, errors);

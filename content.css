@@ -146,6 +146,40 @@
   pointer-events: auto;
 }
 
+/* Ambient backdrop (setting): a tiny canvas of the current frame,
+   blurred to a glow, fills the letterbox bars. The backdrop turns
+   fully black under it, and the theater host / video drop their own
+   black so the glow shows through where there is no picture. */
+.ffs-overlay--ambient {
+  background: #000 !important;
+  overflow: hidden !important;
+}
+.ffs-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.2);
+  filter: blur(64px) saturate(1.35) brightness(0.55);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.ffs-ambient--live { opacity: 1; }
+/* Vignette: the glow fades to black away from the picture. */
+.ffs-overlay--ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgb(0 0 0 / 0.9) 100%);
+  pointer-events: none;
+}
+.ffs-theater-host[data-ffs-ambient],
+video.ffs-video--theater[data-ffs-ambient],
+video.ffs-video--fill[data-ffs-ambient] {
+  background: transparent !important;
+}
+
 /* ---------------------------------------------------------------
  * The theater video itself.
  * One class does all the work — applied to the original <video>
@@ -208,6 +242,12 @@ video.ffs-video--theater {
   outline: none !important;
 }
 
+/* A bare canvas host keeps its drawing's shape (canvas is a replaced
+   element, so object-fit letterboxes it like a video). */
+canvas.ffs-theater-host {
+  object-fit: contain !important;
+}
+
 /* The <video> inside a theater host: fill the host, letterboxed.
    left/top must be owned too: sites like YouTube position the video
    with INLINE pixel offsets computed for the pre-theater box, and any
@@ -226,6 +266,17 @@ video.ffs-video--fill {
   border: 0 !important;
   object-fit: contain !important;
   background: #000 !important;
+}
+
+/* Picture fit (Z key / settings). The attribute selector out-ranks the
+   plain class rules above, so these win over their !important too. */
+video.ffs-video--theater[data-ffs-fit="cover"],
+video.ffs-video--fill[data-ffs-fit="cover"] {
+  object-fit: cover !important;
+}
+video.ffs-video--theater[data-ffs-fit="fill"],
+video.ffs-video--fill[data-ffs-fit="fill"] {
+  object-fit: fill !important;
 }
 
 /* ---------------------------------------------------------------

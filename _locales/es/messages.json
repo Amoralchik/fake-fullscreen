@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Modo cine",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Cualquier vídeo en modo cine sin bordes que llena solo la pestaña, ideal para pantalla dividida. Sin pantalla completa del sistema.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – abrir el panel de control"
+  },
+  "commandToggle": {
+    "message": "Activar o desactivar la pantalla completa falsa (modo cine) para el mejor vídeo de la página"
+  },
+  "menuVideo": {
+    "message": "Pantalla completa falsa para este vídeo"
+  },
+  "btnLabel": {
+    "message": "Cine"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — modo cine"
+  },
+  "btnAria": {
+    "message": "Activar o desactivar el modo cine para este vídeo"
+  },
+  "btnExitTitle": {
+    "message": "Salir de la pantalla completa falsa (Esc)"
+  },
+  "exitTheater": {
+    "message": "Salir del modo cine"
+  },
+  "toastFitContain": {
+    "message": "Ajuste: bandas negras"
+  },
+  "toastFitCover": {
+    "message": "Ajuste: rellenar (recortar)"
+  },
+  "toastFitFill": {
+    "message": "Ajuste: estirar"
+  },
+  "toastSpeed": {
+    "message": "Velocidad $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Imagen en imagen: usa el botón PiP del propio navegador sobre el vídeo"
+  },
+  "toastPipNotAllowed": {
+    "message": "Este vídeo no permite imagen en imagen"
+  },
+  "toastPipRefused": {
+    "message": "Se rechazó la imagen en imagen"
+  },
+  "toastNoVideo": {
+    "message": "No hay ningún vídeo bajo el cursor — prueba «Seleccionar elemento…» en el panel"
+  },
+  "pickHint": {
+    "message": "Haz clic en un elemento para ponerlo en pantalla completa falsa · Esc o clic derecho cancela"
+  },
+  "pickPage": {
+    "message": "Elige un elemento dentro de la página, no la página entera"
+  },
+  "pickIframe": {
+    "message": "Reproductor incrustado en modo cine — Esc para salir"
+  },
+  "pickVideoless": {
+    "message": "No hay un vídeo accesible dentro — se muestra el elemento tal cual (Esc para salir)"
+  },
+  "pickFailed": {
+    "message": "No se pudo poner ese elemento en modo cine"
+  },
+  "on": {
+    "message": "Sí"
+  },
+  "off": {
+    "message": "No"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "kindVideo": {
+    "message": "Vídeo"
+  },
+  "fitTitle": {
+    "message": "Ajuste de imagen"
+  },
+  "fitContain": {
+    "message": "Bandas negras"
+  },
+  "fitCover": {
+    "message": "Rellenar (recortar)"
+  },
+  "fitCoverShort": {
+    "message": "Rellenar"
+  },
+  "fitFill": {
+    "message": "Estirar"
+  },
+  "fitContainTip": {
+    "message": "Imagen completa, con bandas negras donde cambia el formato"
+  },
+  "fitCoverTip": {
+    "message": "Llenar la pestaña recortando los bordes"
+  },
+  "fitFillTip": {
+    "message": "Llenar la pestaña deformando la imagen"
+  },
+  "autoTitle": {
+    "message": "Cine automático"
+  },
+  "popMasterTitle": {
+    "message": "Modo cine"
+  },
+  "popMasterOn": {
+    "message": "Intercepta y transforma la pantalla completa"
+  },
+  "popMasterOff": {
+    "message": "En pausa en todas partes"
+  },
+  "popMasterTip": {
+    "message": "Activar / desactivar la extensión"
+  },
+  "popRedirectTitle": {
+    "message": "Redirigir pantalla completa"
+  },
+  "popRedirectDesc": {
+    "message": "El botón de pantalla completa / tecla F del reproductor abre el modo cine"
+  },
+  "popRedirectTip": {
+    "message": "Redirigir las peticiones de pantalla completa al modo cine"
+  },
+  "popButtonTitle": {
+    "message": "Botón flotante «Cine»"
+  },
+  "popButtonDesc": {
+    "message": "Solo al pasar sobre un vídeo; se desvanece cuando el ratón se detiene"
+  },
+  "popButtonTip": {
+    "message": "Mostrar el botón flotante sobre los vídeos"
+  },
+  "popFitDesc": {
+    "message": "Pulsa {{Z}} en modo cine para alternar",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Modo cine para el vídeo de esta pestaña"
+  },
+  "popPick": {
+    "message": "Seleccionar elemento…"
+  },
+  "popPickHint": {
+    "message": "O clic derecho en un vídeo → «Pantalla completa falsa para este vídeo»"
+  },
+  "popLayerLive": {
+    "message": "En vivo // modo cine activo"
+  },
+  "popLayerTitle": {
+    "message": "Capa del reproductor"
+  },
+  "popLayerDesc": {
+    "message": "¿Los controles no responden? Sube al contenedor del reproductor."
+  },
+  "popLayerUp": {
+    "message": "▲ Exterior"
+  },
+  "popLayerUpTip": {
+    "message": "Usar el elemento que envuelve a este"
+  },
+  "popLayerDown": {
+    "message": "▼ Interior"
+  },
+  "popLayerDownTip": {
+    "message": "Usar el elemento interior, hacia el vídeo"
+  },
+  "popLayerSave": {
+    "message": "Guardar para el sitio"
+  },
+  "popLayerSaveTip": {
+    "message": "Recordar este contenedor para $ARG1$",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "este sitio"
+  },
+  "popLayerAuto": {
+    "message": "Automático"
+  },
+  "popLayerAutoTip": {
+    "message": "Olvidar la regla de este sitio y detectar automáticamente"
+  },
+  "popLayerRule": {
+    "message": "Regla de $ARG1$: $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Detectado automáticamente — sin guardar"
+  },
+  "layers1": {
+    "message": "$ARG1$ capa",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "$ARG1$ capas",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "En este sitio"
+  },
+  "popSiteTip": {
+    "message": "Activar o desactivar la extensión en este sitio"
+  },
+  "popSiteUnavailable": {
+    "message": "No disponible en esta página"
+  },
+  "popSiteNoAccess": {
+    "message": "Las extensiones no tienen acceso aquí"
+  },
+  "popSiteCustom": {
+    "message": "Regla propia en este sitio"
+  },
+  "popSiteDefault": {
+    "message": "Se usa el valor predeterminado en este sitio"
+  },
+  "popAutoDesc": {
+    "message": "Abrir el modo cine cuando empiece un vídeo aquí"
+  },
+  "popAutoTip": {
+    "message": "Abrir el modo cine por sí solo en este sitio"
+  },
+  "popShortcut": {
+    "message": "ALTERNAR {{Ctrl}}+{{Mayús}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Ajustes…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Ajustes"
+  },
+  "optKicker": {
+    "message": "Ajustes // se sincronizan con tu navegador"
+  },
+  "optHeading": {
+    "message": "Ajusta el **cine.**",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "Los ajustes se sincronizan con tu cuenta del navegador (Firefox Sync, sincronización de Chrome/Brave) cuando está disponible."
+  },
+  "optBehavior": {
+    "message": "Comportamiento"
+  },
+  "optAppearance": {
+    "message": "Apariencia"
+  },
+  "optSites": {
+    "message": "Sitios"
+  },
+  "optBackup": {
+    "message": "Copia de seguridad"
+  },
+  "optMasterTip": {
+    "message": "Desactivarlo todo sin desinstalar"
+  },
+  "optMasterTitle": {
+    "message": "Activar la extensión"
+  },
+  "optMasterDesc": {
+    "message": "Interruptor general — desactívalo para pausar en todas partes."
+  },
+  "optRedirectTitle": {
+    "message": "Redirigir la pantalla completa nativa al modo cine"
+  },
+  "optRedirectDesc": {
+    "message": "Cuando un reproductor pasa a pantalla completa (botón o tecla), se abre el modo cine en vez de la pantalla completa del sistema."
+  },
+  "optCanvasTitle": {
+    "message": "Redirigir también reproductores canvas"
+  },
+  "optCanvasDesc": {
+    "message": "Los reproductores que dibujan en un `<canvas>` en vez de un vídeo (reproductores WebGL, juego en la nube, juegos web) también abren el modo cine con su botón de pantalla completa.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Mostrar el botón flotante «Cine» en los vídeos"
+  },
+  "optButtonDesc": {
+    "message": "Aparece solo mientras el cursor está sobre un vídeo y se desvanece cuando se detiene. Sin él: el atajo, el panel o clic derecho en un vídeo."
+  },
+  "optHoverTitle": {
+    "message": "Mostrar el botón solo al pasar sobre un vídeo"
+  },
+  "optHoverDesc": {
+    "message": "Desactívalo para mantener los botones visibles en todos los vídeos detectados (los clips en bucle tipo GIF nunca lo tienen)."
+  },
+  "optHideControlsTitle": {
+    "message": "Ocultar los controles nativos en modo cine"
+  },
+  "optHideControlsDesc": {
+    "message": "Imagen limpia sin barra de reproducción. Se restauran al salir."
+  },
+  "optKeysTitle": {
+    "message": "Teclas de cine"
+  },
+  "optKeysDesc": {
+    "message": "En modo cine: {{Z}} ajuste de imagen · {{[}} {{]}} velocidad, {{\\}} volver a 1× · {{P}} imagen en imagen. Desactívalo si un sitio usa estas teclas.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Hacer clic fuera del vídeo sale del modo cine"
+  },
+  "optClickOutDesc": {
+    "message": "Siempre puedes salir con Esc o el botón."
+  },
+  "optDimTitle": {
+    "message": "Oscuridad del fondo"
+  },
+  "optDimOut": {
+    "message": "$ARG1$ % de negro detrás del vídeo",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Brillo ambiental"
+  },
+  "optAmbientDesc": {
+    "message": "Rellena las bandas negras alrededor de la imagen con un suave resplandor de sus colores. Usa algo más de CPU; el vídeo protegido (DRM) sigue en negro."
+  },
+  "optFitDesc": {
+    "message": "Cómo llena el vídeo el cine. Pulsa {{Z}} en modo cine para alternar.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Predeterminado para sitios sin regla"
+  },
+  "optDefaultDesc": {
+    "message": "Sí = el modo cine funciona en todas partes; No = actívalo por sitio abajo."
+  },
+  "optDefaultOn": {
+    "message": "Activo en todos los sitios por defecto"
+  },
+  "optDefaultOff": {
+    "message": "Desactivado en todas partes por defecto (activa abajo)"
+  },
+  "optRulesTitle": {
+    "message": "Reglas por sitio"
+  },
+  "optRulesDesc": {
+    "message": "Activa o desactiva la extensión en dominios concretos. Incluye subdominios."
+  },
+  "optRulesEmpty": {
+    "message": "Aún no hay reglas — todos los sitios usan el valor de arriba."
+  },
+  "optRuleEnabledTip": {
+    "message": "Activo en este sitio"
+  },
+  "optRemoveRule": {
+    "message": "Quitar regla"
+  },
+  "optAutoDesc": {
+    "message": "En estos sitios el modo cine se abre solo cuando empieza un vídeo. Incluye subdominios."
+  },
+  "optAutoEmpty": {
+    "message": "Aún no hay sitios — el modo cine solo se abre cuando lo pides."
+  },
+  "optHostTitle": {
+    "message": "Contenedor del reproductor por sitio"
+  },
+  "optHostDesc": {
+    "message": "Qué elemento llena la pestaña en modo cine. Si los controles de un reproductor dejan de responder, el cine está una capa demasiado adentro (YouTube: el `<video>` desnudo en vez de `#movie_player`). Escribe un selector CSS que se busca desde el vídeo hacia fuera, o `+1` / `-1` para subir / bajar esas capas desde la elección automática. Lo más fácil: abre el modo cine, usa «Capa del reproductor ▲ / ▼» en el panel y luego «Guardar para el sitio».",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Tipo de contenido al que se aplica la regla"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player o +1"
+  },
+  "optHostEmpty": {
+    "message": "Sin reglas de contenedor — todos los sitios se detectan automáticamente."
+  },
+  "optRemoveHostRule": {
+    "message": "Quitar regla (detectar automáticamente)"
+  },
+  "optErrEmpty": {
+    "message": "Escribe un selector CSS o un desplazamiento de capas como +1"
+  },
+  "optErrZero": {
+    "message": "0 capas es la elección automática — usa + o − un número"
+  },
+  "optErrFar": {
+    "message": "Mantén el desplazamiento dentro de ±10 capas"
+  },
+  "optErrSelector": {
+    "message": "«$ARG1$» no es un selector CSS válido",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Atajo: {{Ctrl}}+{{Mayús}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} en macOS). Cámbialo en **Firefox/Zen:** about:addons → ⚙ engranaje → «Administrar atajos de extensiones» · **Chrome/Brave/Edge:** `chrome://extensions/shortcuts`. Sal cuando quieras con {{Esc}}, el icono o doble clic.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Exportar o importar tus ajustes"
+  },
+  "optBackupDesc": {
+    "message": "Un archivo JSON con todos los ajustes y reglas por sitio. Al importar se reemplaza lo que contiene y se conserva el resto."
+  },
+  "optExport": {
+    "message": "Exportar…"
+  },
+  "optImport": {
+    "message": "Importar…"
+  },
+  "optImportBadJson": {
+    "message": "Ese archivo no es una copia de los ajustes (JSON no válido)."
+  },
+  "optImportNothing": {
+    "message": "Nada que importar: el archivo no tiene ajustes reconocibles."
+  },
+  "optImported": {
+    "message": "$ARG1$ ajustes importados.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "$ARG1$ ajustes importados; omitidos: $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Guardar"
+  },
+  "optReset": {
+    "message": "Restablecer"
+  },
+  "optSaved": {
+    "message": "Guardado ✓"
+  }
+}

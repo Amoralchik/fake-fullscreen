@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Kinomodus",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Jedes Video randlos im Kinomodus, der nur den Tab füllt – ideal für geteilte Ansicht. Vollbild-Tasten öffnen ihn statt OS-Vollbild.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – Steuerfeld öffnen"
+  },
+  "commandToggle": {
+    "message": "Fake-Vollbild (Kinomodus) für das beste Video der Seite umschalten"
+  },
+  "menuVideo": {
+    "message": "Dieses Video im Fake-Vollbild"
+  },
+  "btnLabel": {
+    "message": "Kino"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — Kinomodus"
+  },
+  "btnAria": {
+    "message": "Kinomodus für dieses Video umschalten"
+  },
+  "btnExitTitle": {
+    "message": "Fake-Vollbild beenden (Esc)"
+  },
+  "exitTheater": {
+    "message": "Kinomodus beenden"
+  },
+  "toastFitContain": {
+    "message": "Bild: Letterbox"
+  },
+  "toastFitCover": {
+    "message": "Bild: füllen (Zuschnitt)"
+  },
+  "toastFitFill": {
+    "message": "Bild: strecken"
+  },
+  "toastSpeed": {
+    "message": "Tempo $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Bild-im-Bild: Nutze die eigene PiP-Schaltfläche des Browsers am Video"
+  },
+  "toastPipNotAllowed": {
+    "message": "Dieses Video erlaubt kein Bild-im-Bild"
+  },
+  "toastPipRefused": {
+    "message": "Bild-im-Bild wurde abgelehnt"
+  },
+  "toastNoVideo": {
+    "message": "Kein Video unter dem Mauszeiger — versuche „Element auswählen…“ im Steuerfeld"
+  },
+  "pickHint": {
+    "message": "Klicke ein Element an, um es ins Fake-Vollbild zu holen · Esc oder Rechtsklick bricht ab"
+  },
+  "pickPage": {
+    "message": "Wähle ein Element innerhalb der Seite, nicht die Seite selbst"
+  },
+  "pickIframe": {
+    "message": "Eingebetteter Player im Kinomodus — Esc beendet"
+  },
+  "pickVideoless": {
+    "message": "Kein erreichbares Video darin — das Element wird so angezeigt, wie es ist (Esc beendet)"
+  },
+  "pickFailed": {
+    "message": "Dieses Element ließ sich nicht im Kinomodus anzeigen"
+  },
+  "on": {
+    "message": "An"
+  },
+  "off": {
+    "message": "Aus"
+  },
+  "add": {
+    "message": "Hinzufügen"
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "kindVideo": {
+    "message": "Video"
+  },
+  "fitTitle": {
+    "message": "Bildanpassung"
+  },
+  "fitContain": {
+    "message": "Letterbox"
+  },
+  "fitCover": {
+    "message": "Füllen (Zuschnitt)"
+  },
+  "fitCoverShort": {
+    "message": "Füllen"
+  },
+  "fitFill": {
+    "message": "Strecken"
+  },
+  "fitContainTip": {
+    "message": "Ganzes Bild, schwarze Balken wo das Format abweicht"
+  },
+  "fitCoverTip": {
+    "message": "Tab füllen, Ränder werden abgeschnitten"
+  },
+  "fitFillTip": {
+    "message": "Tab füllen, Bild wird verzerrt"
+  },
+  "autoTitle": {
+    "message": "Auto-Kinomodus"
+  },
+  "popMasterTitle": {
+    "message": "Kinomodus"
+  },
+  "popMasterOn": {
+    "message": "Vollbild abfangen & umgestalten"
+  },
+  "popMasterOff": {
+    "message": "Überall pausiert"
+  },
+  "popMasterTip": {
+    "message": "Erweiterung ein-/ausschalten"
+  },
+  "popRedirectTitle": {
+    "message": "Vollbild umleiten"
+  },
+  "popRedirectDesc": {
+    "message": "Vollbild-Taste / F-Taste des Players öffnet stattdessen den Kinomodus"
+  },
+  "popRedirectTip": {
+    "message": "Native Vollbild-Anfragen in den Kinomodus umleiten"
+  },
+  "popButtonTitle": {
+    "message": "Schwebende „Kino“-Schaltfläche"
+  },
+  "popButtonDesc": {
+    "message": "Nur solange du über einem Video bist; verblasst, wenn die Maus ruht"
+  },
+  "popButtonTip": {
+    "message": "Schwebende Schaltfläche auf Videos zeigen"
+  },
+  "popFitDesc": {
+    "message": "Drücke {{Z}} im Kinomodus zum Wechseln",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Kinomodus für das Video dieses Tabs"
+  },
+  "popPick": {
+    "message": "Element auswählen…"
+  },
+  "popPickHint": {
+    "message": "Oder Rechtsklick auf ein Video → „Dieses Video im Fake-Vollbild“"
+  },
+  "popLayerLive": {
+    "message": "Live // Kinomodus an"
+  },
+  "popLayerTitle": {
+    "message": "Player-Ebene"
+  },
+  "popLayerDesc": {
+    "message": "Steuerung reagiert nicht? Geh eine Ebene hinaus zum Player-Container."
+  },
+  "popLayerUp": {
+    "message": "▲ Außen"
+  },
+  "popLayerUpTip": {
+    "message": "Das umschließende Element im Kinomodus zeigen"
+  },
+  "popLayerDown": {
+    "message": "▼ Innen"
+  },
+  "popLayerDownTip": {
+    "message": "Das innere Element, Richtung Video, im Kinomodus zeigen"
+  },
+  "popLayerSave": {
+    "message": "Für Website speichern"
+  },
+  "popLayerSaveTip": {
+    "message": "Diesen Container für $ARG1$ merken",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "diese Website"
+  },
+  "popLayerAuto": {
+    "message": "Automatisch"
+  },
+  "popLayerAutoTip": {
+    "message": "Regel dieser Website vergessen und automatisch erkennen"
+  },
+  "popLayerRule": {
+    "message": "Regel für $ARG1$: $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Automatisch erkannt — nicht gespeichert"
+  },
+  "layers1": {
+    "message": "$ARG1$ Ebene",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "$ARG1$ Ebenen",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "Auf dieser Website"
+  },
+  "popSiteTip": {
+    "message": "Erweiterung für diese Website umschalten"
+  },
+  "popSiteUnavailable": {
+    "message": "Auf dieser Seite nicht verfügbar"
+  },
+  "popSiteNoAccess": {
+    "message": "Kein Zugriff für Erweiterungen hier"
+  },
+  "popSiteCustom": {
+    "message": "Eigene Regel für diese Website"
+  },
+  "popSiteDefault": {
+    "message": "Standard gilt für diese Website"
+  },
+  "popAutoDesc": {
+    "message": "Kinomodus öffnen, sobald hier ein Video startet"
+  },
+  "popAutoTip": {
+    "message": "Kinomodus auf dieser Website von selbst öffnen"
+  },
+  "popShortcut": {
+    "message": "UMSCHALTEN {{Strg}}+{{⇧}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Einstellungen…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Einstellungen"
+  },
+  "optKicker": {
+    "message": "Einstellungen // mit deinem Browser synchronisiert"
+  },
+  "optHeading": {
+    "message": "Stell das **Kino** ein.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "Einstellungen werden mit deinem Browserkonto synchronisiert (Firefox Sync, Chrome/Brave Sync), sofern verfügbar."
+  },
+  "optBehavior": {
+    "message": "Verhalten"
+  },
+  "optAppearance": {
+    "message": "Darstellung"
+  },
+  "optSites": {
+    "message": "Websites"
+  },
+  "optBackup": {
+    "message": "Sicherung"
+  },
+  "optMasterTip": {
+    "message": "Alles ausschalten, ohne zu deinstallieren"
+  },
+  "optMasterTitle": {
+    "message": "Erweiterung aktivieren"
+  },
+  "optMasterDesc": {
+    "message": "Hauptschalter — ausschalten, um überall zu pausieren."
+  },
+  "optRedirectTitle": {
+    "message": "Natives Vollbild in den Kinomodus umleiten"
+  },
+  "optRedirectDesc": {
+    "message": "Wenn ein Player ins Vollbild geht (Schaltfläche oder Taste), öffnet sich der Kinomodus statt OS-Vollbild."
+  },
+  "optCanvasTitle": {
+    "message": "Auch Canvas-Player umleiten"
+  },
+  "optCanvasDesc": {
+    "message": "Player, die auf ein `<canvas>` statt in ein Video zeichnen (WebGL-Player, Cloud-Gaming, Webspiele), öffnen über ihre Vollbild-Taste ebenfalls den Kinomodus.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Schwebende „Kino“-Schaltfläche auf Videos zeigen"
+  },
+  "optButtonDesc": {
+    "message": "Erscheint nur, solange der Mauszeiger auf einem Video ist, und verblasst, wenn er ruht. Ohne sie: Tastenkürzel, Steuerfeld oder Rechtsklick auf ein Video."
+  },
+  "optHoverTitle": {
+    "message": "Schaltfläche nur beim Überfahren eines Videos zeigen"
+  },
+  "optHoverDesc": {
+    "message": "Ausschalten, um Schaltflächen auf jedem erkannten Video sichtbar zu lassen (GIF-artige Schleifen-Clips bekommen nie eine)."
+  },
+  "optHideControlsTitle": {
+    "message": "Native Steuerelemente im Kinomodus ausblenden"
+  },
+  "optHideControlsDesc": {
+    "message": "Sauberes Bild ohne Wiedergabeleiste. Beim Beenden wiederhergestellt."
+  },
+  "optKeysTitle": {
+    "message": "Kino-Tasten"
+  },
+  "optKeysDesc": {
+    "message": "Im Kinomodus: {{Z}} Bildanpassung · {{[}} {{]}} Tempo, {{\\}} zurück auf 1× · {{P}} Bild-im-Bild. Ausschalten, wenn eine Website diese Tasten selbst nutzt.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Klick neben das Video beendet den Kinomodus"
+  },
+  "optClickOutDesc": {
+    "message": "Beenden geht immer mit Esc oder der Schaltfläche."
+  },
+  "optDimTitle": {
+    "message": "Abdunklung des Hintergrunds"
+  },
+  "optDimOut": {
+    "message": "$ARG1$ % Schwarz hinter dem Video",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Ambient-Leuchten"
+  },
+  "optAmbientDesc": {
+    "message": "Füllt die schwarzen Balken um das Bild mit einem weichen Schein seiner Farben. Braucht etwas mehr CPU; geschütztes (DRM-)Video bleibt schwarz."
+  },
+  "optFitDesc": {
+    "message": "Wie das Video das Kino füllt. Drücke {{Z}} im Kinomodus zum Wechseln.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Standard für Websites ohne Regel"
+  },
+  "optDefaultDesc": {
+    "message": "An = Kinomodus funktioniert standardmäßig überall; Aus = pro Website unten freischalten."
+  },
+  "optDefaultOn": {
+    "message": "Standardmäßig auf allen Websites aktiv"
+  },
+  "optDefaultOff": {
+    "message": "Standardmäßig überall aus (unten freischalten)"
+  },
+  "optRulesTitle": {
+    "message": "Regeln pro Website"
+  },
+  "optRulesDesc": {
+    "message": "Erweiterung für bestimmte Domains ein- oder ausschalten. Subdomains sind eingeschlossen."
+  },
+  "optRulesEmpty": {
+    "message": "Noch keine Regeln — jede Website nutzt den Standard oben."
+  },
+  "optRuleEnabledTip": {
+    "message": "Auf dieser Website aktiv"
+  },
+  "optRemoveRule": {
+    "message": "Regel entfernen"
+  },
+  "optAutoDesc": {
+    "message": "Auf diesen Websites öffnet sich der Kinomodus von selbst, wenn ein Video startet. Subdomains sind eingeschlossen."
+  },
+  "optAutoEmpty": {
+    "message": "Noch keine Websites — der Kinomodus öffnet nur auf Wunsch."
+  },
+  "optHostTitle": {
+    "message": "Player-Container pro Website"
+  },
+  "optHostDesc": {
+    "message": "Welches Element im Kinomodus den Tab füllt. Reagiert die Steuerung eines Players nicht mehr, sitzt der Kinomodus eine Ebene zu tief (YouTube: das nackte `<video>` statt `#movie_player`). Gib einen CSS-Selektor an, der vom Video nach außen gesucht wird, oder `+1` / `-1`, um so viele Ebenen nach außen / innen von der automatischen Wahl zu gehen. Am einfachsten: Kinomodus öffnen, im Steuerfeld „Player-Ebene ▲ / ▼“ nutzen, dann „Für Website speichern“.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Inhaltstyp, für den die Regel gilt"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player oder +1"
+  },
+  "optHostEmpty": {
+    "message": "Keine Container-Regeln — jede Website wird automatisch erkannt."
+  },
+  "optRemoveHostRule": {
+    "message": "Regel entfernen (automatisch erkennen)"
+  },
+  "optErrEmpty": {
+    "message": "Gib einen CSS-Selektor oder einen Ebenen-Versatz wie +1 an"
+  },
+  "optErrZero": {
+    "message": "0 Ebenen ist die automatische Wahl — nutze + oder − eine Zahl"
+  },
+  "optErrFar": {
+    "message": "Halte den Versatz innerhalb von ±10 Ebenen"
+  },
+  "optErrSelector": {
+    "message": "„$ARG1$“ ist kein gültiger CSS-Selektor",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Tastenkürzel: {{Strg}}+{{Umschalt}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} unter macOS). Ändern unter **Firefox/Zen:** about:addons → ⚙ Zahnrad → „Tastenkombinationen für Erweiterungen verwalten“ · **Chrome/Brave/Edge:** `chrome://extensions/shortcuts`. Beenden jederzeit mit {{Esc}}, dem Symbol oder Doppelklick.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Einstellungen exportieren oder importieren"
+  },
+  "optBackupDesc": {
+    "message": "Eine JSON-Datei mit allen Einstellungen und Website-Regeln. Ein Import ersetzt, was darin steht, und behält den Rest."
+  },
+  "optExport": {
+    "message": "Exportieren…"
+  },
+  "optImport": {
+    "message": "Importieren…"
+  },
+  "optImportBadJson": {
+    "message": "Diese Datei ist keine Einstellungssicherung (kein gültiges JSON)."
+  },
+  "optImportNothing": {
+    "message": "Nichts zu importieren: Die Datei enthält keine erkennbaren Einstellungen."
+  },
+  "optImported": {
+    "message": "$ARG1$ Einstellungen importiert.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "$ARG1$ Einstellungen importiert; übersprungen: $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Speichern"
+  },
+  "optReset": {
+    "message": "Standard wiederherstellen"
+  },
+  "optSaved": {
+    "message": "Gespeichert ✓"
+  }
+}

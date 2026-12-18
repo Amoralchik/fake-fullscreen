@@ -8,7 +8,7 @@ see the [README](../README.md).
 The theatered element becomes
 `position: fixed; inset: 0 0 auto auto; width:100vw; height:100vh;
 z-index:2147483647` (a bare video is letterboxed with `object-fit: contain`,
-never stretched). The page behind dims to black, scrolling is locked (with
+never stretched unless you ask). The page behind dims to black, scrolling is locked (with
 scrollbar-width compensation so nothing jumps), and your original inline
 styles are restored on exit.
 
@@ -26,6 +26,31 @@ them stripped even if the site re-adds the attribute. The player is focused
 on entry so its keyboard shortcuts work. Double-clicking the player's own
 controls never exits; only a double-click on the picture does. <kbd>Esc</kbd>
 closes an open player menu before it closes the theater.
+
+**Picture fit.** The `fitMode` setting (`contain` | `cover` | `fill`) is
+written to the theatered video as `data-ffs-fit`, and `content.css` maps it to
+`object-fit`; the attribute selector out-ranks the base theater rule, so it
+wins over that rule's `!important`. Letterbox is the default and needs no
+attribute. <kbd>Z</kbd> (plain, not while typing in a field) cycles the
+modes, shows a toast and saves the choice, so it sticks for the next video.
+Changes from the panel or settings page reach an open theater live through
+`storage.onChanged`. Videoless theaters (picked iframes) have no picture to
+fit, so <kbd>Z</kbd> is left to the page there.
+
+**Theater keys.** While a theater with a video is live, unmodified
+<kbd>Z</kbd> (fit), <kbd>[</kbd> <kbd>]</kbd> <kbd>\</kbd> (speed steps
+0.25×–4×, reset) and <kbd>P</kbd> (picture-in-picture) are handled in a
+capture listener, matched by `e.code` so they sit on the same physical keys on
+any layout, and never while focus is in a text field. <kbd>P</kbd> closes the
+theater before `requestPictureInPicture()`; Firefox has no page PiP API, so
+there it shows a hint instead. The *Theater keys* setting turns them all off.
+
+**Ambient glow.** With the *Ambient glow* setting, the current frame is drawn
+every ~120 ms (only when it changed) into a 48×27 canvas inside the backdrop,
+which CSS blurs, dims and vignettes. The theater host and video drop their
+black background so the glow shows in the letterbox bars, and the backdrop
+turns fully black underneath. Cross-origin video only taints the canvas,
+which is never read back; DRM video draws black, so the bars stay plain.
 
 ## The moving parts
 
@@ -45,7 +70,11 @@ closes an open player menu before it closes the theater.
    click or key landed in a player, or the main video is playing or has
    been played. Then the best video's player container is theatered.
    Full-page fullscreen of a slideshow with a stray unplayed video is left
-   alone. While a theater is live (`data-ffs-theater="1"`), the next
+   alone. Canvas players (WebGL video, cloud gaming, web games) count too
+   when `data-ffs-canvas="1"` (the *Redirect canvas players too* setting):
+   a `<canvas>`, or a container it covers ≥45%, is theatered as-is in
+   videoless mode, and a bare canvas is letterboxed with `object-fit`.
+   While a theater is live (`data-ffs-theater="1"`), the next
    fullscreen press exits. A `fullscreenchange` listener catches anything
    the patch misses and reroutes it.
 
@@ -134,6 +163,13 @@ closes an open player menu before it closes the theater.
     - on exit, scrolls the player back to exactly where it was on screen,
       re-checking for about 0.7 s while the feed re-renders, and stops
       the moment you wheel, touch, click or press a key.
+
+11. **Auto theater.** On a site in `autoSites` (subdomains included), each
+    tracked video's `playing` event opens the theater, in the top frame
+    only (an embed can't tell which site it is on) and never for muted
+    looping clips or small videos. It fires once per video *source*:
+    after you exit, the same video stays out, but the next one (YouTube
+    reuses its `<video>` with a new `src`) comes back in.
 
 ## Settings storage
 

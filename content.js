@@ -14,7 +14,7 @@
  *      shortcut / toolbar button toggle exactly ONE video per tab,
  *      even when page + iframes all contain players.
  *
- * Everything tunable lives in DEFAULTS / CLS below and content.css.
+ * Everything tunable lives in defaults.js, CLS below and content.css.
  */
 
 (() => {
@@ -80,42 +80,17 @@
     button.appendChild(makeIcon(isActive ? PATH_COLLAPSE : PATH_EXPAND));
     if (!isActive) {
       const label = document.createElement('span');
-      label.textContent = 'Theater';
+      label.textContent = t('btnLabel');
       button.appendChild(label);
     }
   }
 
-  /**
-   * Default settings. Mirrored by options.js — keep both in sync.
-   * Stored in ext.storage.sync (falls back to local).
-   *
-   * Per-site control is a flat rules list + a default:
-   *   - masterEnabled  global kill switch
-   *   - defaultEnabled run on sites that have no explicit rule
-   *   - siteRules      [{ domain, enabled }] — most specific wins (first match)
-   */
-  const DEFAULTS = {
-    masterEnabled:     true,   // global kill switch
-    defaultEnabled:    true,   // sites with no rule are on/off by default
-    siteRules:         [],     // [{ domain: 'example.com', enabled: true }]
-    // Per-site player CONTAINER rules — which element becomes the theater
-    // for a given kind of content. kind: 'video' (the only auto-detected
-    // kind today; the field leaves room for others). target is either
-    //   selector: CSS selector, matched as video.closest(selector), or
-    //   levels:   ±N steps from the auto-detected container (+ = outward)
-    // Ships with YouTube's player root: its controls live in #movie_player,
-    // and theatering the bare <video> leaves them unreachable.
-    siteHosts: [
-      { domain: 'youtube.com', kind: 'video', selector: '#movie_player' },
-      { domain: 'youtube-nocookie.com', kind: 'video', selector: '#movie_player' },
-    ],
-    preventNativeFullscreen: true, // redirect requestFullscreen → theater mode
-    buttonEnabled:     true,   // show floating buttons on videos
-    buttonHoverOnly:   true,   // only show them near the cursor
-    hideNativeControls: false, // strip video.controls while in theater
-    clickOutsideExits: true,   // clicking the dark overlay exits
-    dimLevel:          0.78,   // backdrop darkness, 0–1
-  };
+  /** Default settings and fit modes: defaults.js (loaded first). */
+  const DEFAULTS = globalThis.FFS_DEFAULTS;
+  const FIT_MODES = globalThis.FFS_FIT_MODES;
+  /** Translated UI text: i18n.js (loaded first), _locales/<lang>/messages.json. */
+  const t = globalThis.FFS_t;
+  const FIT_TOAST = { contain: 'toastFitContain', cover: 'toastFitCover', fill: 'toastFitFill' };
 
   let settings = { ...DEFAULTS };
 
@@ -131,13 +106,11 @@
 
   let overlay = null;
   let scrollSave = null;
-  let feedHold = null;      // keeps the post's slot + scroll while theatered (see holdFeedSlot)
   let controlsGuard = null; // MutationObserver keeping native controls stripped
   // inside: cursor is in this document; movedAt: last mousemove (ms)
   const mouse = { x: -1, y: -1, inside: false, movedAt: 0, idleTimer: 0 };
 
   // Element picker ("Select element…" from the popup) — top frame only.
-  let picker = null; // { outline, label, hint, current, mx, my }
   // True while this frame's <iframe> is theatered BY the parent frame
   // (picker on a cross-origin embed): this frame stands down.
   let iframeTheaterAbove = false;
@@ -175,6 +148,33 @@
            py >= r.top - pad && py <= r.bottom + pad;
   }
 
+  /* ================================================================
+   * Modules — the parts split into content-*.js (loaded before this
+   * file, see manifest.json). Each registers a factory; it gets this
+   * context once: functions and constants directly, the mutable core
+   * state through live getters. What a module returns joins the
+   * context, so later modules can use it.
+   * ================================================================ */
+
+  const ctx = {
+    get theater() { return theater; },
+    get overlay() { return overlay; },
+    get settings() { return settings; },
+    CLS, DEFAULTS, ext, t, noopCatch,
+    currentHostname, domainMatches, enterTheater, exitTheater, extensionActiveHere,
+    findPlayerHost, getStorageArea, isPageLevel, schedulePositionUpdate, videosDeep,
+  };
+  const loadModule = (name) => Object.assign(ctx, globalThis.__ffsModules[name](ctx));
+
+  const { showToast } = loadModule('toast');                  // content-toast.js
+  const {                                                      // content-layers.js
+    containsDeep, hostFromRule, hostRuleFor, theaterInfo, stepLayer, saveLayerRule, clearLayerRule,
+  } = loadModule('layers');
+  const {                                                      // content-feed.js
+    holdFeedSlot, releaseFeedSlot, keepSlotInPlace, settleAfterResize,
+  } = loadModule('feed');
+  const { startPicker, setIframeSuppression, pickerActive } = loadModule('picker'); // content-picker.js
+
   /* ----------------------------------------------------------------
    * Settings storage (sync with local fallback, e.g. private mode)
    * -------------------------------------------------------------- */
@@ -196,11 +196,84 @@
     } catch {
       /* keep defaults */
     }
+    if (!FIT_MODES.includes(settings.fitMode)) settings.fitMode = DEFAULTS.fitMode;
     applyDimLevel();
+    applyFit();
   }
 
   function applyDimLevel() {
     if (overlay) overlay.style.setProperty('--ffs-dim', String(settings.dimLevel));
+  }
+
+  /**
+   * Picture fit for the theatered video (content.css reads data-ffs-fit).
+   * Letterbox is the CSS default, so it needs no attribute.
+   */
+  function applyFit() {
+    const video = theater && theater.video;
+    if (!video) return;
+    if (settings.fitMode === 'contain') delete video.dataset.ffsFit;
+    else video.dataset.ffsFit = settings.fitMode;
+  }
+
+  /**
+   * Ambient backdrop (settings.ambient): every ~120 ms the current frame
+   * is drawn into a 48×27 canvas in the backdrop, which CSS blurs into a
+   * glow behind the letterbox bars. Drawing a cross-origin video only
+   * taints the canvas (never read back, so harmless); DRM video draws
+   * black, which leaves the bars plain black, as without the setting.
+   */
+  let ambient = null; // { canvas, timer, host, video }
+
+  function startAmbient() {
+    stopAmbient();
+    const video = theater && theater.video;
+    if (!settings.ambient || !video || !overlay) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 48;
+    canvas.height = 27;
+    canvas.className = 'ffs-ambient';
+    let ctx = null;
+    try { ctx = canvas.getContext('2d', { alpha: false }); } catch { /* no 2D canvas */ }
+    if (!ctx) return;
+    overlay.appendChild(canvas);
+    overlay.classList.add('ffs-overlay--ambient');
+    const host = theater.host;
+    host.dataset.ffsAmbient = '1';
+    video.dataset.ffsAmbient = '1';
+    let lastTime = -1;
+    const draw = () => {
+      if (video.readyState < 2 || video.currentTime === lastTime) return; // nothing new
+      try {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        lastTime = video.currentTime;
+        canvas.classList.add('ffs-ambient--live');
+      } catch { /* not drawable (yet) */ }
+    };
+    draw();
+    ambient = { canvas, timer: setInterval(draw, 120), host, video };
+  }
+
+  function stopAmbient() {
+    if (!ambient) return;
+    clearInterval(ambient.timer);
+    ambient.canvas.remove();
+    if (overlay) overlay.classList.remove('ffs-overlay--ambient');
+    delete ambient.host.dataset.ffsAmbient;
+    delete ambient.video.dataset.ffsAmbient;
+    ambient = null;
+  }
+
+  /** Z in theater: letterbox → fill (crop) → stretch, saved as the default. */
+  async function cycleFit() {
+    const next = FIT_MODES[(FIT_MODES.indexOf(settings.fitMode) + 1) % FIT_MODES.length];
+    settings.fitMode = next;
+    applyFit(); // instantly, before the storage round-trip
+    showToast(t(FIT_TOAST[next]), 1400);
+    try {
+      const area = await getStorageArea();
+      await area.set({ fitMode: next });
+    } catch { /* the session still has it */ }
   }
 
   /* ----------------------------------------------------------------
@@ -253,15 +326,30 @@
     if (target instanceof Element && !isPageLevel(target)) {
       const video = typeof target.querySelector === 'function' ? target.querySelector('video') : null;
       if (video && looksLikePlayer(target, video)) return { video, host: target };
+      // Canvas players (WebGL video, cloud gaming, games): the target is
+      // theatered as-is, without a video ("videoless" mode).
+      if (!video && settings.canvasPlayers) {
+        const canvas = target instanceof HTMLCanvasElement
+          ? target
+          : (typeof target.querySelector === 'function' ? target.querySelector('canvas') : null);
+        if (canvas && looksLikePlayer(target, canvas)) return { video: null, host: target };
+      }
     }
     return { video: bestCandidate(), host: null };
+  }
+
+  /** Enter the theater a fullscreen target resolved to (video or canvas). */
+  function enterFromTarget(pick) {
+    if (pick.video) enterTheater(pick.video, pick.host);
+    else if (pick.host) enterTheater(null, pick.host, { explicit: true });
   }
 
   /** Reflect the current effective setting onto <html data-ffs-prevent>. */
   function syncPreventFlag() {
     try {
-      document.documentElement.dataset.ffsPrevent =
-        settings.preventNativeFullscreen && extensionActiveHere() ? '1' : '0';
+      const on = settings.preventNativeFullscreen && extensionActiveHere();
+      document.documentElement.dataset.ffsPrevent = on ? '1' : '0';
+      document.documentElement.dataset.ffsCanvas = on && settings.canvasPlayers ? '1' : '0';
     } catch { /* documentElement not ready yet — retried on next change */ }
   }
 
@@ -269,6 +357,7 @@
     loadSettings().then(() => {
       syncPreventFlag();
       if (!extensionActiveHere() && theater) exitTheater();
+      if (theater && !!ambient !== !!(settings.ambient && theater.video)) startAmbient();
       schedulePositionUpdate();
     }).catch(noopCatch);
   });
@@ -352,10 +441,13 @@
     button.type = 'button';
     button.className = CLS.btn;
     renderButtonContent(button, false);
-    button.title = 'Fake Fullscreen — theater mode';
-    button.setAttribute('aria-label', 'Toggle theater mode for this video');
+    button.title = t('btnTitle');
+    button.setAttribute('aria-label', t('btnAria'));
 
     const ui = { button, lastActive: false, hovered: false, region: null };
+
+    // Auto theater (settings.autoSites) when real playback starts.
+    video.addEventListener('playing', () => maybeAutoEnter(video));
 
     // Toggle on click…
     button.addEventListener('click', (e) => {
@@ -393,6 +485,32 @@
       posScheduled = false;
       updatePositions();
     });
+  }
+
+  /**
+   * Auto theater: on a site listed in settings.autoSites, the theater
+   * opens by itself when a watchable video starts playing. Top frame
+   * only (an embed can't know which site it sits on), once per video
+   * source: after you exit, the same video doesn't pull you back in,
+   * but the next one (YouTube reuses its <video> with a new src) does.
+   */
+  const autoEntered = new WeakMap(); // video → the src it auto-entered for
+
+  function autoTheaterHere() {
+    const host = currentHostname();
+    return !!host && (settings.autoSites || []).some((d) => domainMatches(d, host));
+  }
+
+  function maybeAutoEnter(video) {
+    if (window.top !== window || theater || pickerActive() || iframeTheaterAbove) return;
+    if (!extensionActiveHere() || !autoTheaterHere()) return;
+    if (isDecorative(video) || !video.isConnected) return;
+    const r = video.getBoundingClientRect();
+    if (r.width < MIN_W || r.height < MIN_H) return;
+    const src = video.currentSrc || video.src || '';
+    if (autoEntered.get(video) === src) return;
+    autoEntered.set(video, src);
+    enterTheater(video);
   }
 
   /** GIF-style / background clips: no button, they're not "watched". */
@@ -435,7 +553,7 @@
       const rect = video.getBoundingClientRect();
 
       let show = false;
-      if (!picker && settings.buttonEnabled && (activeHere || isActive)) {
+      if (!pickerActive() && settings.buttonEnabled && (activeHere || isActive)) {
         if (isActive) {
           // Exit icon: visible while you're moving the mouse, like the
           // player's own controls; Esc / double-click / F always work.
@@ -462,8 +580,8 @@
       if (ui.lastActive !== isActive) {
         ui.lastActive = isActive;
         renderButtonContent(button, isActive);
-        button.title = isActive ? 'Exit fake fullscreen (Esc)' : 'Fake Fullscreen — theater mode';
-        button.setAttribute('aria-label', isActive ? 'Exit theater mode' : 'Toggle theater mode for this video');
+        button.title = t(isActive ? 'btnExitTitle' : 'btnTitle');
+        button.setAttribute('aria-label', t(isActive ? 'exitTheater' : 'btnAria'));
       }
 
       // Anchor at the video's top-right corner, clamped into the viewport.
@@ -685,6 +803,7 @@
         stretchEmptyWrappers(video, host, theater.stretched);
       }
     }
+    applyFit();
 
     // Tell the page-world patch a theater session is live in this frame —
     // a second fullscreen press must find us and EXIT (bug #1).
@@ -708,6 +827,7 @@
     } catch { /* some players disallow programmatic focus */ }
 
     if (overlay) overlay.classList.add(CLS.overlayShown);
+    startAmbient();
     lockScroll();
     pokeResize();
     requestAnimationFrame(pokeResize);
@@ -741,8 +861,12 @@
       }
     }
 
+    stopAmbient();
     host.classList.remove(CLS.hostActive);
-    if (video) video.classList.remove(CLS.videoActive, CLS.videoFill);
+    if (video) {
+      video.classList.remove(CLS.videoActive, CLS.videoFill);
+      delete video.dataset.ffsFit;
+    }
 
     try { delete document.documentElement.dataset.ffsTheater; } catch { /* ignore */ }
 
@@ -895,485 +1019,6 @@
     return true;
   }
 
-  /* ================================================================
-   * Per-site player containers — rules, layer up/down, "save for site"
-   *
-   * Auto-detection picks the element to theater; for some sites it lands
-   * one layer too low or too high (YouTube: the bare <video> instead of
-   * #movie_player, whose layers carry the controls). The control panel
-   * lets you step the live theater one layer up/down and save the result
-   * for the site — as a CSS selector when the element has a stable one,
-   * else as a ±N offset from the auto-detected container.
-   * ================================================================ */
-
-  /** Parent across open shadow-root boundaries. */
-  function parentDeep(el) {
-    if (el.parentElement) return el.parentElement;
-    const root = el.getRootNode && el.getRootNode();
-    return root && root.host ? root.host : null;
-  }
-
-  function containsDeep(ancestor, node) {
-    for (let n = node; n; n = parentDeep(n)) if (n === ancestor) return true;
-    return false;
-  }
-
-  /** First rule for this site + content kind ('video'). */
-  function hostRuleFor(kind) {
-    const host = currentHostname();
-    if (!host) return null;
-    for (const r of settings.siteHosts || []) {
-      if (r && r.kind === kind && domainMatches(r.domain, host)) return r;
-    }
-    return null;
-  }
-
-  /** Apply a rule; null when it doesn't fit this page (fall back to auto). */
-  function hostFromRule(rule, video, autoHost) {
-    if (rule.selector) {
-      let el = null;
-      try {
-        for (let n = video; n && !el; n = parentDeep(n)) {
-          if (n.matches && n.matches(rule.selector)) el = n;
-        }
-      } catch { return null; } // invalid selector
-      return el && !isPageLevel(el) ? el : null;
-    }
-    const levels = Number(rule.levels);
-    if (Number.isInteger(levels) && levels !== 0) return shiftLayer(autoHost, video, levels);
-    return null;
-  }
-
-  /**
-   * Move n layers from `host`: n > 0 outward (parents), n < 0 inward
-   * (towards the video). Never past the page level, never below the video.
-   */
-  function shiftLayer(host, video, n) {
-    let el = host;
-    if (n > 0) {
-      for (let i = 0; i < n; i++) {
-        const up = parentDeep(el);
-        if (!up || isPageLevel(up)) break;
-        el = up;
-      }
-    } else {
-      for (let i = 0; i < -n && el !== video; i++) {
-        // the child of `el` on the path down to the video
-        let child = video;
-        while (child && parentDeep(child) !== el) child = parentDeep(child);
-        if (!child) break;
-        el = child;
-      }
-    }
-    return el;
-  }
-
-  /** "div#movie_player.html5-video-player" — for labels. */
-  function describeEl(el) {
-    let text = el.tagName.toLowerCase();
-    if (el.id) text += `#${el.id}`;
-    const cls = typeof el.className === 'string'
-      ? el.className.trim().split(/\s+/).filter((c) => c && !c.startsWith('ffs-')).slice(0, 2).join('.')
-      : '';
-    if (cls) text += `.${cls}`;
-    return text;
-  }
-
-  /**
-   * A selector that finds `host` again from the video on future pages:
-   * a plain #id, else tag + up to two classes. Must resolve back to this
-   * very element via closest(), or null (then a ±N offset is saved).
-   */
-  function selectorFor(host, video) {
-    const esc = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : v);
-    const candidates = [];
-    // ids with long digit runs are usually generated per page — skip those
-    if (host.id && !/\d{3,}/.test(host.id)) candidates.push(`#${esc(host.id)}`);
-    const classes = typeof host.className === 'string'
-      ? host.className.trim().split(/\s+/).filter((c) => c && !c.startsWith('ffs-') && !/\d{3,}/.test(c))
-      : [];
-    const tag = host.tagName.toLowerCase();
-    if (classes.length) candidates.push(`${tag}.${classes.slice(0, 2).map(esc).join('.')}`);
-    if (classes.length) candidates.push(`${tag}.${esc(classes[0])}`);
-    for (const sel of candidates) {
-      try {
-        if (hostFromRule({ selector: sel }, video, host) === host) return sel;
-      } catch { /* try the next */ }
-    }
-    return null;
-  }
-
-  /** Signed layer distance from the auto-detected container to `host`. */
-  function layerOffset(host, video) {
-    const auto = findPlayerHost(video);
-    if (auto === host) return 0;
-    let n = 0;
-    for (let el = auto; el; el = parentDeep(el)) { if (el === host) return n; n++; }
-    n = 0;
-    for (let el = host; el; el = parentDeep(el)) { if (el === auto) return -n; n++; }
-    return 0;
-  }
-
-  /** Live theater → panel description. */
-  function theaterInfo() {
-    if (!theater) return null;
-    const { host, video, rule } = theater;
-    return {
-      hostname: currentHostname(),
-      label: describeEl(host),
-      canUp: !!video && !isPageLevel(parentDeep(host) || document.documentElement),
-      canDown: !!video && host !== video,
-      kind: video ? 'video' : null,
-      rule: rule ? { domain: rule.domain, selector: rule.selector || null, levels: rule.levels || null } : null,
-    };
-  }
-
-  /** Panel's ▲/▼: re-theater one layer up/down, keeping it pinned. */
-  function stepLayer(dir) {
-    if (!theater || !theater.video) return;
-    const { video, host } = theater;
-    const next = shiftLayer(host, video, dir > 0 ? 1 : -1);
-    if (next === host) return;
-    exitTheater();
-    enterTheater(video, next, { explicit: true });
-  }
-
-  /** Panel's "Save for site": persist the live host as this site's rule. */
-  async function saveLayerRule() {
-    if (!theater || !theater.video) return null;
-    const { video, host } = theater;
-    const domain = currentHostname().replace(/^www\./, '');
-    if (!domain) return null;
-    const selector = selectorFor(host, video);
-    const levels = selector ? 0 : layerOffset(host, video);
-    const rule = selector
-      ? { domain, kind: 'video', selector }
-      : { domain, kind: 'video', levels };
-    const area = await getStorageArea();
-    const { siteHosts } = await area.get({ siteHosts: DEFAULTS.siteHosts });
-    const rest = (siteHosts || []).filter((r) => !(r && r.kind === 'video' && r.domain === domain));
-    // Most specific first: a saved site rule must beat broader ones.
-    await area.set({ siteHosts: [rule, ...rest] });
-    settings.siteHosts = [rule, ...rest];
-    theater.rule = rule;
-    return rule;
-  }
-
-  /** Panel's "Use automatic": drop this site's rule, re-detect. */
-  async function clearLayerRule() {
-    const host = currentHostname();
-    const area = await getStorageArea();
-    const { siteHosts } = await area.get({ siteHosts: DEFAULTS.siteHosts });
-    const rest = (siteHosts || []).filter((r) => !(r && r.kind === 'video' && domainMatches(r.domain, host)));
-    await area.set({ siteHosts: rest });
-    settings.siteHosts = rest;
-    if (theater && theater.video) {
-      const v = theater.video;
-      exitTheater();
-      enterTheater(v);
-    }
-  }
-
-  /* ================================================================
-   * Element picker — "Select element…" from the control panel
-   *
-   * The heuristics (hover button, shortcut probe, fullscreen redirect)
-   * pick the player FOR you; the picker lets YOU pick: hover the page,
-   * click any element and it goes to theater mode. The click target is
-   * authoritative — a container with a video inside theaters as a
-   * container (site controls stay), a bare video theaters itself, and
-   * an element with no reachable video (cross-origin <iframe> embed,
-   * closed shadow root) is elevated as-is.
-   * ================================================================ */
-
-  /** Largest connected <video> at or inside root (open shadow roots too). */
-  function firstVideoDeep(root) {
-    try {
-      let best = null;
-      let bestArea = 0;
-      for (const v of videosDeep(root)) {
-        if (!v.isConnected) continue;
-        const r = v.getBoundingClientRect();
-        const area = r.width * r.height;
-        if (area > bestArea) { bestArea = area; best = v; }
-      }
-      return best;
-    } catch { return null; }
-  }
-
-  /**
-   * Turn a picked element into { video, host } for enterTheater.
-   * video may be null (elevate the element as-is); host null means "let
-   * the climb-up heuristic choose". Returns null when the pick is
-   * unusable (the page itself).
-   */
-  function resolvePick(el) {
-    if (!(el instanceof Element) || isPageLevel(el)) return null;
-    if (el instanceof HTMLVideoElement) return { video: el, host: el };
-
-    // The picked container is authoritative when it holds a video.
-    const inside = firstVideoDeep(el);
-    if (inside) return { video: inside, host: el };
-
-    if (el instanceof HTMLIFrameElement) {
-      // Same-origin embed: use its video inside the elevated frame.
-      // Cross-origin ones can't be searched — theater the frame itself.
-      try {
-        const doc = el.contentDocument;
-        const frameVideo = doc ? firstVideoDeep(doc) : null;
-        if (frameVideo) return { video: frameVideo, host: el };
-      } catch { /* cross-origin */ }
-      return { video: null, host: el };
-    }
-
-    // Transparent overlay painted over the video: climb to the nearest
-    // ancestor that holds one, then let the usual heuristic place it.
-    let node = el.parentElement;
-    for (let hops = 0; node && !isPageLevel(node) && hops < 6; hops++) {
-      const v = firstVideoDeep(node);
-      if (v) return { video: v, host: null };
-      node = node.parentElement;
-    }
-
-    // Explicit pick, no reachable video (closed shadow root player, …):
-    // honor it rather than refuse.
-    return { video: null, host: el };
-  }
-
-  function setIframeSuppression(on) {
-    try {
-      ext.runtime.sendMessage({ type: 'ffs:iframe-theater', active: !!on }).catch(noopCatch);
-    } catch { /* noop */ }
-  }
-
-  /** Never let the picker select the extension's own widgets. */
-  function isOwnUi(el) {
-    return !!(el && el.closest && el.closest(
-      '.ffs-btn, .ffs-overlay, .ffs-pick-outline, .ffs-pick-label, .ffs-pick-hint, .ffs-toast'
-    ));
-  }
-
-  function startPicker() {
-    if (window.top !== window) return; // the mouse only reaches the top document
-    if (!extensionActiveHere()) return;
-    if (theater) exitTheater(); // start from a clean slate
-    if (picker) stopPicker();
-
-    const outline = document.createElement('div');
-    outline.className = CLS.pickOutline;
-    const label = document.createElement('div');
-    label.className = CLS.pickLabel;
-    const hint = document.createElement('div');
-    hint.className = CLS.pickHint;
-    hint.textContent = 'Click an element to fake-fullscreen it · Esc or right-click cancels';
-    const root = document.documentElement || document.body;
-    root.appendChild(outline);
-    root.appendChild(label);
-    root.appendChild(hint);
-
-    picker = { outline, label, hint, current: null, mx: -1, my: -1 };
-    root.classList.add(CLS.picking);
-
-    window.addEventListener('mousemove', onPickerMove, { capture: true, passive: true });
-    window.addEventListener('scroll', onPickerReposition, { capture: true, passive: true });
-    window.addEventListener('resize', onPickerReposition, { capture: true });
-    window.addEventListener('keydown', onPickerKey, { capture: true });
-    window.addEventListener('contextmenu', onPickerCancel, { capture: true });
-    window.addEventListener('click', onPickerClick, { capture: true });
-    window.addEventListener('touchend', onPickerTouchEnd, { capture: true });
-    // The site must not react to picker interactions (drags, pauses, menus).
-    for (const type of ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart']) {
-      window.addEventListener(type, swallowEvent, { capture: true });
-    }
-    schedulePositionUpdate(); // hide the floating Theater buttons meanwhile
-  }
-
-  function stopPicker() {
-    if (!picker) return;
-    picker.outline.remove();
-    picker.label.remove();
-    picker.hint.remove();
-    document.documentElement.classList.remove(CLS.picking);
-
-    window.removeEventListener('mousemove', onPickerMove, { capture: true });
-    window.removeEventListener('scroll', onPickerReposition, { capture: true });
-    window.removeEventListener('resize', onPickerReposition, { capture: true });
-    window.removeEventListener('keydown', onPickerKey, { capture: true });
-    window.removeEventListener('contextmenu', onPickerCancel, { capture: true });
-    window.removeEventListener('click', onPickerClick, { capture: true });
-    window.removeEventListener('touchend', onPickerTouchEnd, { capture: true });
-    for (const type of ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart']) {
-      window.removeEventListener(type, swallowEvent, { capture: true });
-    }
-    picker = null;
-    schedulePositionUpdate();
-  }
-
-  function swallowEvent(e) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  }
-
-  function onPickerMove(e) {
-    if (!picker) return;
-    picker.mx = e.clientX;
-    picker.my = e.clientY;
-    let el = null;
-    try { el = document.elementFromPoint(e.clientX, e.clientY); } catch { /* ignore */ }
-    if (isOwnUi(el)) el = null;
-    if (picker.current === el) return;
-    picker.current = el;
-    drawPicker();
-  }
-
-  function onPickerReposition() {
-    if (!picker || !picker.current) return;
-    requestAnimationFrame(drawPicker); // wait for layout, then re-measure
-  }
-
-  function onPickerKey(e) {
-    if (!picker || e.key !== 'Escape') return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    stopPicker();
-  }
-
-  function onPickerCancel(e) {
-    if (!picker) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    stopPicker();
-  }
-
-  function onPickerClick(e) {
-    if (!picker) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    let el = null;
-    try { el = document.elementFromPoint(e.clientX, e.clientY); } catch { /* ignore */ }
-    if (isOwnUi(el)) return; // clicked our own widget — keep picking
-    attemptPick(el);
-  }
-
-  function onPickerTouchEnd(e) {
-    if (!picker) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    const t = e.changedTouches && e.changedTouches[0];
-    if (!t) return;
-    let el = null;
-    try { el = document.elementFromPoint(t.clientX, t.clientY); } catch { /* ignore */ }
-    if (isOwnUi(el)) return;
-    attemptPick(el);
-  }
-
-  function attemptPick(el) {
-    const pick = resolvePick(el);
-    if (!pick) {
-      showToast('Pick an element inside the page, not the page itself');
-      return; // stay in picking mode
-    }
-    stopPicker();
-    swallowClicksBriefly();
-    // Cross-origin embed: the frame inside must stand down while its
-    // <iframe> is theatered from out here.
-    if (!pick.video && pick.host instanceof HTMLIFrameElement) setIframeSuppression(true);
-    enterTheater(pick.video, pick.host, { explicit: !!pick.host });
-    if (theater && !theater.video) {
-      showToast(pick.host instanceof HTMLIFrameElement
-        ? 'Theatering the embedded player — Esc exits'
-        : 'No reachable video inside — theatering the element as-is (Esc exits)');
-    } else if (!theater) {
-      setIframeSuppression(false); // enterTheater refused — don't strand frames
-      showToast('Could not theater that element');
-    }
-  }
-
-  function drawPicker() {
-    if (!picker) return;
-    const el = picker.current;
-    const show = el && el.isConnected && (() => {
-      try { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; }
-    })();
-    if (!show) {
-      picker.outline.style.display = 'none';
-      picker.label.style.display = 'none';
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    const os = picker.outline.style;
-    os.display = 'block';
-    os.left = `${Math.round(r.left)}px`;
-    os.top = `${Math.round(r.top)}px`;
-    os.width = `${Math.round(r.width)}px`;
-    os.height = `${Math.round(r.height)}px`;
-
-    // Describe the element — tag#id.class — as plain text, no markup.
-    let text = el.tagName.toLowerCase();
-    if (el.id) text += `#${el.id}`;
-    const cls = typeof el.className === 'string'
-      ? el.className.trim().split(/\s+/).slice(0, 2).join('.')
-      : '';
-    if (cls) text += `.${cls}`;
-    picker.label.textContent = text;
-
-    // Display before measuring — offsetWidth is 0 while hidden.
-    const ls = picker.label.style;
-    ls.display = 'block';
-    const lw = picker.label.offsetWidth || 80;
-    const lh = picker.label.offsetHeight || 22;
-    const lx = Math.min(Math.max(4, r.left), Math.max(4, window.innerWidth - lw - 4));
-    let ly = r.top - lh - 6;
-    if (ly < 4) ly = r.top + 6; // no room above → just inside the outline
-    ls.left = `${Math.round(lx)}px`;
-    ls.top = `${Math.round(ly)}px`;
-  }
-
-  /**
-   * The confirming click must not fall through to the site — its second
-   * click of a double-click would otherwise reach the freshly theatered
-   * player (pausing it, opening menus, …).
-   */
-  function swallowClicksBriefly() {
-    const types = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu'];
-    const swallow = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); };
-    for (const t of types) window.addEventListener(t, swallow, { capture: true });
-    setTimeout(() => {
-      for (const t of types) window.removeEventListener(t, swallow, { capture: true });
-    }, 350);
-  }
-
-  /* ----------------------------------------------------------------
-   * Transient status pill (picker feedback, videoless notices).
-   * Shown as a manual popover so it paints above even a top-layer
-   * theater host.
-   * -------------------------------------------------------------- */
-
-  let toastEl = null;
-  let toastTimer = 0;
-
-  function showToast(text, ms = 3400) {
-    try {
-      if (!toastEl || !toastEl.isConnected) {
-        toastEl = document.createElement('div');
-        toastEl.className = CLS.toast;
-        toastEl.setAttribute('popover', 'manual');
-        (document.documentElement || document.body).appendChild(toastEl);
-      }
-      toastEl.textContent = text;
-      try { if (!toastEl.matches(':popover-open')) toastEl.showPopover(); } catch { /* older engine */ }
-      toastEl.classList.add(CLS.toastShown);
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, ms);
-    } catch { /* no UI host — stay silent */ }
-  }
-
-  function hideToast() {
-    if (!toastEl) return;
-    toastEl.classList.remove(CLS.toastShown);
-    try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch { /* ignore */ }
-  }
-
   /**
    * Sites like YouTube cache their player layout in inline pixel styles
    * computed for the box the player had BEFORE theatering (YouTube sets
@@ -1389,7 +1034,7 @@
     // A feed may re-flow or jump to the top inside its resize handler —
     // put the theatered post back before anything else reacts to it.
     keepSlotInPlace();
-    if (reanchorSettle) reanchorSettle();
+    settleAfterResize();
   }
 
   /* ----------------------------------------------------------------
@@ -1430,197 +1075,6 @@
     scrollSave = null;
   }
 
-  /* ----------------------------------------------------------------
-   * Feed hold: keep a post's place in an infinite feed (X/Twitter,
-   * Reddit, Facebook, …) while its video is theatered.
-   *
-   * Feeds are virtualized lists: every post is measured, and the posts
-   * after it are positioned from those heights; posts far off screen
-   * are unmounted. Theatering takes the player out of the flow
-   * (position: fixed / top layer / <html>), so the post collapses, the
-   * list re-flows, the synthetic resize makes it re-measure everything
-   * (some feeds even scroll back to the top), and the player either
-   * gets unmounted mid-theater or comes back somewhere else. So while a
-   * theater is live we hook onto the post:
-   *   1. freeze the size of the slot the player leaves (its parent gets
-   *      a min-width/min-height of its own current box — the post keeps
-   *      its height, nothing below it moves);
-   *   2. keep that slot where it was on screen: whenever the page
-   *      scrolls or re-flows, scroll the innermost scroller by however
-   *      far the slot drifted. The feed's own scroll compensation is
-   *      fine (it keeps the slot in place); a reset to the top is undone
-   *      before the feed reacts to it, so the post is never unmounted;
-   *   3. on exit, put the player back exactly where it was on screen —
-   *      re-checked for a few frames while the feed re-renders, and
-   *      dropped the moment the user scrolls for themself.
-   * -------------------------------------------------------------- */
-  const REANCHOR_MS = [0, 16, 60, 150, 320, 650];
-  let reanchorTimers = [];
-  let reanchorSettle = null; // set while an exit is still putting the post back
-
-  function cancelReanchor() {
-    for (const t of reanchorTimers) clearTimeout(t);
-    reanchorTimers = [];
-    if (reanchorSettle) window.removeEventListener('scroll', reanchorSettle, true);
-    reanchorSettle = null;
-    window.removeEventListener('wheel', cancelReanchor, true);
-    window.removeEventListener('touchstart', cancelReanchor, true);
-    window.removeEventListener('keydown', onReanchorKey, true);
-    window.removeEventListener('mousedown', cancelReanchor, true);
-  }
-  function onReanchorKey(e) {
-    if (e.key !== 'Escape') cancelReanchor(); // the Esc that closed us is not "the user scrolling"
-  }
-
-  /** Scrollers around el, innermost first; the page's own scroller last. */
-  function scrollersAround(el) {
-    const out = [];
-    const root = document.scrollingElement || document.documentElement;
-    let node = el ? parentDeep(el) : null;
-    let guard = 0;
-    while (node && node !== document.documentElement && node !== document.body && guard++ < 60) {
-      if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) {
-        let cs = null;
-        try { cs = getComputedStyle(node); } catch { /* ignore */ }
-        if (cs && /(auto|scroll|overlay)/.test(cs.overflowY + cs.overflowX)) out.push(node);
-      }
-      node = parentDeep(node);
-    }
-    out.push(root);
-    return out;
-  }
-
-  /**
-   * Scroll so `el` sits at (top, left) on screen again. Returns true
-   * if it had to move. The innermost scroller that can still move takes
-   * the correction; whatever it cannot absorb goes to the next one out.
-   */
-  function scrollElTo(el, top, left, scrollers) {
-    if (!el || !el.isConnected) return false;
-    let r = el.getBoundingClientRect();
-    let dy = r.top - top;
-    let dx = r.left - left;
-    if (Math.abs(dy) < 1 && Math.abs(dx) < 1) return false;
-    for (const s of scrollers) {
-      if (!s.isConnected) continue;
-      s.scrollTop += dy;
-      s.scrollLeft += dx;
-      r = el.getBoundingClientRect();
-      dy = r.top - top;
-      dx = r.left - left;
-      if (Math.abs(dy) < 1 && Math.abs(dx) < 1) break;
-    }
-    return true;
-  }
-
-  /** While theatered: the slot stays put on screen. */
-  function keepSlotInPlace() {
-    const h = feedHold;
-    if (!h || !h.slot) return;
-    scrollElTo(h.slot, h.slotTop, h.slotLeft, h.scrollers);
-  }
-
-  function holdLoop() {
-    if (!feedHold) return;
-    keepSlotInPlace();
-    feedHold.raf = requestAnimationFrame(holdLoop);
-  }
-
-  /** px of padding + border, for content-box min-sizes. */
-  function boxExtra(cs, axis) {
-    const n = (v) => parseFloat(v) || 0;
-    return axis === 'h'
-      ? n(cs.paddingTop) + n(cs.paddingBottom) + n(cs.borderTopWidth) + n(cs.borderBottomWidth)
-      : n(cs.paddingLeft) + n(cs.paddingRight) + n(cs.borderLeftWidth) + n(cs.borderRightWidth);
-  }
-
-  function holdFeedSlot(host) {
-    cancelReanchor(); // a previous exit's re-anchoring must not run under this theater
-    if (feedHold) releaseFeedSlot(false);
-    let slot = host.parentElement;
-    if (slot === document.body || slot === document.documentElement) slot = null;
-    const hr = host.getBoundingClientRect();
-    const hold = {
-      host,
-      slot,
-      hostTop: hr.top,
-      hostLeft: hr.left,
-      slotTop: 0,
-      slotLeft: 0,
-      slotStyle: null,
-      scrollers: scrollersAround(host),
-      raf: 0,
-    };
-    if (slot) {
-      const sr = slot.getBoundingClientRect();
-      hold.slotTop = sr.top;
-      hold.slotLeft = sr.left;
-      let hostCs = null;
-      let slotCs = null;
-      try { hostCs = getComputedStyle(host); slotCs = getComputedStyle(slot); } catch { /* ignore */ }
-      // An out-of-flow player (absolute/fixed) never held the slot open.
-      const inFlow = !hostCs || !/^(absolute|fixed)$/.test(hostCs.position);
-      if (inFlow && slotCs && sr.width > 0 && sr.height > 0) {
-        const contentBox = slotCs.boxSizing !== 'border-box';
-        const w = sr.width - (contentBox ? boxExtra(slotCs, 'w') : 0);
-        const hgt = sr.height - (contentBox ? boxExtra(slotCs, 'h') : 0);
-        hold.slotStyle = {
-          minW: slot.style.getPropertyValue('min-width'),
-          minWPri: slot.style.getPropertyPriority('min-width'),
-          minH: slot.style.getPropertyValue('min-height'),
-          minHPri: slot.style.getPropertyPriority('min-height'),
-          hadStyleAttr: slot.hasAttribute('style'),
-        };
-        slot.style.setProperty('min-width', `${Math.max(0, w)}px`, 'important');
-        slot.style.setProperty('min-height', `${Math.max(0, hgt)}px`, 'important');
-      }
-    }
-    feedHold = hold;
-    // Capture on window: runs before the feed's own scroll handlers, so a
-    // reset to the top is undone before the feed unmounts the post.
-    window.addEventListener('scroll', keepSlotInPlace, { capture: true, passive: true });
-    hold.raf = requestAnimationFrame(holdLoop);
-  }
-
-  /** @param {boolean} reanchor scroll the player back to where it was */
-  function releaseFeedSlot(reanchor = true) {
-    const hold = feedHold;
-    if (!hold) return;
-    feedHold = null;
-    cancelAnimationFrame(hold.raf);
-    window.removeEventListener('scroll', keepSlotInPlace, { capture: true });
-
-    const { slot, slotStyle } = hold;
-    if (slotStyle && slot) {
-      try {
-        if (slotStyle.minW) slot.style.setProperty('min-width', slotStyle.minW, slotStyle.minWPri);
-        else slot.style.removeProperty('min-width');
-        if (slotStyle.minH) slot.style.setProperty('min-height', slotStyle.minH, slotStyle.minHPri);
-        else slot.style.removeProperty('min-height');
-        if (!slotStyle.hadStyleAttr && !slot.style.cssText) slot.removeAttribute('style');
-      } catch { /* ignore */ }
-    }
-    if (!reanchor) return;
-
-    // The player itself is the anchor; its slot if the player is gone.
-    const settle = () => {
-      if (feedHold) return; // a new theater took over
-      if (hold.host.isConnected) scrollElTo(hold.host, hold.hostTop, hold.hostLeft, hold.scrollers);
-      else if (hold.slot) scrollElTo(hold.slot, hold.slotTop, hold.slotLeft, hold.scrollers);
-    };
-    settle();
-    reanchorSettle = settle;
-    window.addEventListener('scroll', settle, { capture: true, passive: true });
-    // Feeds re-measure and re-render over the next frames — follow them,
-    // unless the user starts scrolling on their own.
-    window.addEventListener('wheel', cancelReanchor, { capture: true, passive: true });
-    window.addEventListener('touchstart', cancelReanchor, { capture: true, passive: true });
-    window.addEventListener('keydown', onReanchorKey, true);
-    window.addEventListener('mousedown', cancelReanchor, true);
-    reanchorTimers = REANCHOR_MS.map((ms) => setTimeout(() => requestAnimationFrame(settle), ms));
-    reanchorTimers.push(setTimeout(cancelReanchor, REANCHOR_MS[REANCHOR_MS.length - 1] + 100));
-  }
-
   /* ================================================================
    * Global listeners
    * ================================================================ */
@@ -1658,7 +1112,7 @@
   // fan out a force-exit so a theater inside another frame closes too.
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (picker) return; // the picker's own handler cancels the pick
+    if (pickerActive()) return; // the picker's own handler cancels the pick
     if (theater && siteMenuHasFocus()) return; // Esc closes the player's menu first
     if (theater) {
       e.preventDefault();
@@ -1672,6 +1126,80 @@
       try { ext.runtime.sendMessage({ type: 'ffs:esc-request' }).catch(noopCatch); } catch { /* noop */ }
     }
   }, true);
+
+  /* ----------------------------------------------------------------
+   * Theater keys (setting: theaterKeys), only while a theater with a
+   * video is live, only unmodified, never while typing in a field:
+   *   Z      cycle the picture fit
+   *   [ ]    slower / faster      \  back to 1×
+   *   P      picture-in-picture (leaves the theater)
+   * Matched by physical key (e.code) so non-US layouts work; e.key is
+   * the fallback for synthetic events without a code.
+   * -------------------------------------------------------------- */
+
+  const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+
+  function theaterKeyAction(e) {
+    const k = (e.key || '').toLowerCase();
+    if (e.code === 'KeyZ' || k === 'z') return 'fit';
+    if (e.code === 'BracketLeft' || k === '[') return 'slower';
+    if (e.code === 'BracketRight' || k === ']') return 'faster';
+    if (e.code === 'Backslash' || k === '\\') return 'normal';
+    if (e.code === 'KeyP' || k === 'p') return 'pip';
+    return null;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (!theater || !theater.video || pickerActive() || !settings.theaterKeys) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const action = theaterKeyAction(e);
+    if (!action) return;
+    if (isEditableTarget(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat && (action === 'fit' || action === 'pip')) return;
+    if (action === 'fit') cycleFit();
+    else if (action === 'pip') enterPictureInPicture(theater.video);
+    else stepSpeed(theater.video, action);
+  }, true);
+
+  function stepSpeed(video, action) {
+    const cur = video.playbackRate || 1;
+    let next = 1;
+    if (action === 'faster') next = SPEEDS.find((s) => s > cur + 1e-6) ?? SPEEDS[SPEEDS.length - 1];
+    else if (action === 'slower') next = [...SPEEDS].reverse().find((s) => s < cur - 1e-6) ?? SPEEDS[0];
+    try { video.playbackRate = next; } catch { /* site guards it */ }
+    showToast(t('toastSpeed', video.playbackRate), 1200);
+  }
+
+  /**
+   * Picture-in-picture: the theater is closed first (the video leaves
+   * the page for its own window, the theater would be an empty black
+   * box). Firefox has no PiP API for pages, only its own PiP button.
+   */
+  async function enterPictureInPicture(video) {
+    if (!document.pictureInPictureEnabled || typeof video.requestPictureInPicture !== 'function' ||
+        video.disablePictureInPicture) {
+      showToast(t(document.pictureInPictureEnabled === undefined ? 'toastPipBrowser' : 'toastPipNotAllowed'), 2600);
+      return;
+    }
+    exitTheater();
+    try { await video.requestPictureInPicture(); }
+    catch { showToast(t('toastPipRefused'), 2000); }
+  }
+
+  function isEditableTarget(e) {
+    const t = (e.composedPath && e.composedPath()[0]) || e.target;
+    if (!t || t.nodeType !== 1) return false;
+    if (t.isContentEditable) return true;
+    const tag = t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const type = (t.type || 'text').toLowerCase();
+      return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'image', 'color', 'file'].includes(type);
+    }
+    return false;
+  }
 
   /**
    * Is a site menu / dialog inside the theater focused (YouTube's
@@ -1718,7 +1246,7 @@
   }
 
   document.addEventListener('dblclick', (e) => {
-    if (!theater || picker) return;
+    if (!theater || pickerActive()) return;
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
     if (!path.includes(theater.host)) return;
     if (!theater.videoless && !isVideoSurface(path)) return; // a control — let the player have it
@@ -1753,8 +1281,7 @@
     // CONTAINER for custom players (its own controls stay usable), or
     // the <video> itself for native ones. Page-level targets (YouTube
     // fullscreens <html>) resolve to the best video + its player host.
-    const { video, host } = theaterFromTarget(e.target);
-    if (video) enterTheater(video, host);
+    enterFromTarget(theaterFromTarget(e.target));
   }, true);
 
   /**
@@ -1771,7 +1298,8 @@
     const video = el instanceof HTMLVideoElement
       ? el
       : (typeof el.querySelector === 'function' ? el.querySelector('video') : null);
-    if (!video && !theater) return; // full-page fullscreen of something else — not ours
+    const canvasPick = !video && !theater && theaterFromTarget(el);
+    if (!video && !theater && !(canvasPick && canvasPick.host)) return; // full-page fullscreen of something else — not ours
 
     try { document.exitFullscreen().catch(noopCatch); } catch { /* ignore */ }
     if (theater) { exitTheater(); return; }
@@ -1783,6 +1311,8 @@
       const pick = theaterFromTarget(el);
       if (pick.video && pick.video.isConnected) {
         enterTheater(pick.video, pick.host && pick.host.isConnected ? pick.host : null);
+      } else if (!pick.video && pick.host && pick.host.isConnected) {
+        enterTheater(null, pick.host, { explicit: true });
       }
     }, 120);
   }, true);
@@ -1903,7 +1433,7 @@
         const video = videoFromContextTarget();
         if (theater && (!video || theater.video === video)) exitTheater();
         else if (video) enterTheater(video);
-        else showToast('No video under the cursor — try “Select element…” in the toolbar panel');
+        else showToast(t('toastNoVideo'));
         break;
       }
 

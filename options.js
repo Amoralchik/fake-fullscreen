@@ -1,8 +1,7 @@
 /**
  * Fake Fullscreen / Theater Mode — options page logic
  * ================================================================
- * Plain DOM + ext.storage. DEFAULTS mirrors the copy in
- * content.js — keep both in sync.
+ * Plain DOM + ext.storage. DEFAULTS come from defaults.js.
  *
  * Settings model
  *   masterEnabled  global kill switch
@@ -17,33 +16,23 @@
  *  (Chrome, Brave, Edge, …) exposes `chrome` — both promise-based in MV3. */
 const ext = globalThis.browser || globalThis.chrome;
 
-const DEFAULTS = {
-  masterEnabled:     true,
-  defaultEnabled:    true,
-  siteRules:         [],
-  preventNativeFullscreen: true,
-  buttonEnabled:     true,
-  buttonHoverOnly:   true,
-  hideNativeControls: false,
-  clickOutsideExits: true,
-  dimLevel:          0.78,
-  // Per-site player container rules — see content.js DEFAULTS.siteHosts.
-  siteHosts: [
-    { domain: 'youtube.com', kind: 'video', selector: '#movie_player' },
-    { domain: 'youtube-nocookie.com', kind: 'video', selector: '#movie_player' },
-  ],
-};
+/** Shared with the content script: defaults.js, loaded before this file. */
+const DEFAULTS = globalThis.FFS_DEFAULTS;
 
 const $ = (id) => document.getElementById(id);
+const t = globalThis.FFS_t;
 
 const CHECKBOXES = [
   'masterEnabled',
   'defaultEnabled',
   'preventNativeFullscreen',
+  'canvasPlayers',
   'buttonEnabled',
   'buttonHoverOnly',
   'hideNativeControls',
   'clickOutsideExits',
+  'theaterKeys',
+  'ambient',
 ];
 
 /** The live settings object — mirrors exactly what we persist. */
@@ -90,12 +79,11 @@ function normalizeDomain(text) {
  * ---------------------------------------------------------------- */
 
 function updateDimLabel() {
-  $('dimOut').textContent = `${Math.round($('dimLevel').value * 100)}% black behind the video`;
+  $('dimOut').textContent = t('optDimOut', Math.round($('dimLevel').value * 100));
 }
 
 function updateDefaultLabel() {
-  $('defaultEnabledLabel').textContent =
-    state.defaultEnabled ? 'Run on all sites by default' : 'Off everywhere by default (opt-in below)';
+  $('defaultEnabledLabel').textContent = t(state.defaultEnabled ? 'optDefaultOn' : 'optDefaultOff');
 }
 
 /** Render the per-site rules list from state.siteRules. */
@@ -116,21 +104,21 @@ function renderRules() {
     const enabled = document.createElement('input');
     enabled.type = 'checkbox';
     enabled.checked = !!rule.enabled;
-    enabled.title = 'Enabled on this site';
+    enabled.title = t('optRuleEnabledTip');
     enabled.addEventListener('change', () => {
       rule.enabled = enabled.checked;
-      stateLabel.textContent = rule.enabled ? 'On' : 'Off';
+      stateLabel.textContent = t(rule.enabled ? 'on' : 'off');
       persist();
     });
 
     const stateLabel = document.createElement('span');
     stateLabel.className = 'state';
-    stateLabel.textContent = rule.enabled ? 'On' : 'Off';
+    stateLabel.textContent = t(rule.enabled ? 'on' : 'off');
 
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
-    remove.title = 'Remove rule';
+    remove.title = t('optRemoveRule');
     remove.textContent = '×';
     remove.addEventListener('click', () => {
       state.siteRules.splice(i, 1);
@@ -157,19 +145,19 @@ function renderHosts() {
 
     const kind = document.createElement('span');
     kind.className = 'kind';
-    kind.textContent = rule.kind === 'video' ? 'Video' : rule.kind;
+    kind.textContent = rule.kind === 'video' ? t('kindVideo') : rule.kind;
 
     const target = document.createElement('span');
     target.className = 'target';
     target.textContent = rule.selector
       ? rule.selector
-      : `${rule.levels > 0 ? '+' : ''}${rule.levels} layer${Math.abs(rule.levels) === 1 ? '' : 's'}`;
+      : t(Math.abs(rule.levels) === 1 ? 'layers1' : 'layersN', `${rule.levels > 0 ? '+' : ''}${rule.levels}`);
     target.title = target.textContent;
 
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
-    remove.title = 'Remove rule (detect automatically)';
+    remove.title = t('optRemoveHostRule');
     remove.textContent = '×';
     remove.addEventListener('click', () => {
       state.siteHosts.splice(i, 1);
@@ -184,18 +172,18 @@ function renderHosts() {
 
 /** "+1" / "-2" → levels; anything else must be a valid CSS selector. */
 function parseHostTarget(text) {
-  const t = String(text || '').trim();
-  if (!t) return { error: 'Enter a CSS selector or a layer offset like +1' };
-  if (/^[+-]?\d+$/.test(t)) {
-    const levels = parseInt(t, 10);
-    if (!levels) return { error: '0 layers is the automatic choice — use + or − a number' };
-    if (Math.abs(levels) > 10) return { error: 'Keep the offset within ±10 layers' };
+  const s = String(text || '').trim();
+  if (!s) return { error: t('optErrEmpty') };
+  if (/^[+-]?\d+$/.test(s)) {
+    const levels = parseInt(s, 10);
+    if (!levels) return { error: t('optErrZero') };
+    if (Math.abs(levels) > 10) return { error: t('optErrFar') };
     return { levels };
   }
-  try { document.createDocumentFragment().querySelector(t); } catch {
-    return { error: `“${t}” is not a valid CSS selector` };
+  try { document.createDocumentFragment().querySelector(s); } catch {
+    return { error: t('optErrSelector', s) };
   }
-  return { selector: t };
+  return { selector: s };
 }
 
 function addHost() {
@@ -216,13 +204,54 @@ function addHost() {
   $('hostDomain').focus();
 }
 
+function renderFit() {
+  for (const b of $('fitMode').querySelectorAll('[data-fit]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+  }
+}
+
+function renderAuto() {
+  const list = $('autoList');
+  list.textContent = '';
+  state.autoSites.forEach((domain, i) => {
+    const li = document.createElement('li');
+    li.className = 'rule';
+    const name = document.createElement('span');
+    name.className = 'domain';
+    name.textContent = domain;
+    const remove = document.createElement('button');
+    remove.className = 'remove';
+    remove.type = 'button';
+    remove.title = t('remove');
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      state.autoSites.splice(i, 1);
+      renderAuto();
+      persist();
+    });
+    li.append(name, remove);
+    list.appendChild(li);
+  });
+}
+
+function addAuto() {
+  const domain = normalizeDomain($('autoDomain').value).replace(/^www\./, '');
+  if (!domain) { $('autoDomain').focus(); return; }
+  if (!state.autoSites.includes(domain)) state.autoSites.push(domain);
+  $('autoDomain').value = '';
+  renderAuto();
+  persist();
+}
+
 function loadIntoForm() {
   for (const key of CHECKBOXES) $(key).checked = !!state[key];
   $('dimLevel').value = state.dimLevel;
+  renderFit();
   $('ruleDomain').value = '';
   updateDimLabel();
   updateDefaultLabel();
   renderRules();
+  renderAuto();
   renderHosts();
 }
 
@@ -231,6 +260,7 @@ function loadIntoForm() {
  * ---------------------------------------------------------------- */
 
 async function init() {
+  globalThis.FFS_localize();
   const area = await getStorageArea();
   state = structuredClone({ ...DEFAULTS, ...(await area.get(DEFAULTS)) });
 
@@ -249,9 +279,22 @@ async function init() {
     persist();
   });
 
+  for (const b of $('fitMode').querySelectorAll('[data-fit]')) {
+    b.addEventListener('click', () => {
+      state.fitMode = b.dataset.fit;
+      renderFit();
+      persist();
+    });
+  }
+
   $('addRule').addEventListener('click', addRule);
   $('ruleDomain').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addRule(); }
+  });
+
+  $('addAuto').addEventListener('click', addAuto);
+  $('autoDomain').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addAuto(); }
   });
 
   $('addHost').addEventListener('click', addHost);
@@ -262,6 +305,14 @@ async function init() {
   }
 
   $('save').addEventListener('click', () => persist());
+
+  $('exportSettings').addEventListener('click', exportSettings);
+  $('importSettings').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ''; // the same file can be picked again
+    if (file) importSettings(file).catch(console.error);
+  });
 
   $('reset').addEventListener('click', async () => {
     const a = await getStorageArea();
@@ -287,6 +338,53 @@ function addRule() {
   renderRules();
   persist();
   $('ruleDomain').focus();
+}
+
+/* ------------------------------------------------------------------
+ * Backup: export / import settings as JSON
+ * ---------------------------------------------------------------- */
+
+function exportSettings() {
+  const data = {
+    app: 'fake-fullscreen',
+    version: ext.runtime.getManifest().version,
+    exportedAt: new Date().toISOString(),
+    settings: state,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fake-fullscreen-settings-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importSettings(file) {
+  $('importError').textContent = '';
+  $('importNote').textContent = '';
+  let parsed;
+  try {
+    if (file.size > 1024 * 1024) throw new Error('too big');
+    parsed = JSON.parse(await file.text());
+  } catch {
+    $('importError').textContent = t('optImportBadJson');
+    return;
+  }
+  const { settings, skipped } = globalThis.FFS_sanitizeSettings(parsed);
+  const count = Object.keys(settings).length;
+  if (!count) {
+    $('importError').textContent = t('optImportNothing');
+    return;
+  }
+  state = structuredClone({ ...state, ...settings });
+  loadIntoForm();
+  await persist();
+  $('importNote').textContent = skipped.length
+    ? t('optImportedSkipped', count, skipped.join(', '))
+    : t('optImported', count);
 }
 
 function flashStatus() {

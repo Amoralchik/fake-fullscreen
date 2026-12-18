@@ -1,0 +1,89 @@
+# Run the test suite on every push and pull request, so a regression shows
+# up on the PR instead of at release time (release.yml only runs on tags).
+#
+#   unit      defaults + import sanitizer (tools/test_settings.js) and jsdom
+#             tests of the real content script (tools/test_picker.js)
+#   e2e       the extension loaded into Playwright's Chromium, headless:
+#             custom player + fullscreen redirect, and a virtualized feed
+#   lint      ESLint (no-undef / no-unused-vars) and the AMO linter on the
+#             Firefox package, as the release does
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Unit tests
+        run: |
+          npm i jsdom@25 --no-save --no-audit --no-fund
+          node tools/test_settings.js
+          node tools/test_picker.js
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      PW_VERSION: "1.65.2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          npm i playwright-core@$PW_VERSION --no-save --no-audit --no-fund
+          npx playwright-core install --with-deps chromium
+          echo "CHROMIUM=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+
+      # Test the package that ships (Chromium-only manifest), not the repo root.
+      - name: Build packages
+        run: python tools/build.py
+
+      - name: Player e2e
+        env:
+          FFS_EXT_DIR: dist/chromium
+        run: node tools/test_e2e_chromium.js "$CHROMIUM"
+
+      - name: Feed e2e
+        env:
+          FFS_EXT_DIR: dist/chromium
+        run: node tools/test_e2e_feed.js "$CHROMIUM"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ESLint (undefined / unused names)
+        run: |
+          npm i eslint@9 globals --no-save --no-audit --no-fund
+          npx eslint .
+      - name: Build packages
+        run: python tools/build.py
+      - name: Lint the Firefox package (AMO rules)
+        run: npx --yes web-ext@8 lint --source-dir dist/firefox --warnings-as-errors

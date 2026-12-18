@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Fake Fullscreen – Modo cinema",
+    "description": "Extension name in the store and browser. Keep the brand 'Fake Fullscreen'."
+  },
+  "extDescription": {
+    "message": "Qualquer vídeo em modo cinema sem bordas, ocupando só a aba — ideal para tela dividida. Sem tela cheia do sistema.",
+    "description": "Store/browser description. Chrome limit: 132 characters."
+  },
+  "actionTitle": {
+    "message": "Fake Fullscreen – abrir o painel de controle"
+  },
+  "commandToggle": {
+    "message": "Alternar a tela cheia falsa (modo cinema) para o melhor vídeo da página"
+  },
+  "menuVideo": {
+    "message": "Tela cheia falsa neste vídeo"
+  },
+  "btnLabel": {
+    "message": "Cinema"
+  },
+  "btnTitle": {
+    "message": "Fake Fullscreen — modo cinema"
+  },
+  "btnAria": {
+    "message": "Alternar o modo cinema para este vídeo"
+  },
+  "btnExitTitle": {
+    "message": "Sair da tela cheia falsa (Esc)"
+  },
+  "exitTheater": {
+    "message": "Sair do modo cinema"
+  },
+  "toastFitContain": {
+    "message": "Ajuste: tarjas pretas"
+  },
+  "toastFitCover": {
+    "message": "Ajuste: preencher (cortar)"
+  },
+  "toastFitFill": {
+    "message": "Ajuste: esticar"
+  },
+  "toastSpeed": {
+    "message": "Velocidade $ARG1$×",
+    "description": "$1 = playback rate, e.g. 1.25",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastPipBrowser": {
+    "message": "Picture-in-picture: use o botão PiP do próprio navegador no vídeo"
+  },
+  "toastPipNotAllowed": {
+    "message": "Este vídeo não permite picture-in-picture"
+  },
+  "toastPipRefused": {
+    "message": "O picture-in-picture foi recusado"
+  },
+  "toastNoVideo": {
+    "message": "Nenhum vídeo sob o cursor — tente “Selecionar elemento…” no painel"
+  },
+  "pickHint": {
+    "message": "Clique em um elemento para colocá-lo em tela cheia falsa · Esc ou clique direito cancela"
+  },
+  "pickPage": {
+    "message": "Escolha um elemento dentro da página, não a página inteira"
+  },
+  "pickIframe": {
+    "message": "Player incorporado em modo cinema — Esc para sair"
+  },
+  "pickVideoless": {
+    "message": "Nenhum vídeo acessível dentro — o elemento é exibido como está (Esc para sair)"
+  },
+  "pickFailed": {
+    "message": "Não foi possível colocar esse elemento em modo cinema"
+  },
+  "on": {
+    "message": "Ligado"
+  },
+  "off": {
+    "message": "Desligado"
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "remove": {
+    "message": "Remover"
+  },
+  "kindVideo": {
+    "message": "Vídeo"
+  },
+  "fitTitle": {
+    "message": "Ajuste da imagem"
+  },
+  "fitContain": {
+    "message": "Tarjas pretas"
+  },
+  "fitCover": {
+    "message": "Preencher (cortar)"
+  },
+  "fitCoverShort": {
+    "message": "Preencher"
+  },
+  "fitFill": {
+    "message": "Esticar"
+  },
+  "fitContainTip": {
+    "message": "Imagem inteira, tarjas pretas onde o formato difere"
+  },
+  "fitCoverTip": {
+    "message": "Preencher a aba cortando as bordas"
+  },
+  "fitFillTip": {
+    "message": "Preencher a aba distorcendo a imagem"
+  },
+  "autoTitle": {
+    "message": "Cinema automático"
+  },
+  "popMasterTitle": {
+    "message": "Modo cinema"
+  },
+  "popMasterOn": {
+    "message": "Intercepta e transforma a tela cheia"
+  },
+  "popMasterOff": {
+    "message": "Pausado em todos os sites"
+  },
+  "popMasterTip": {
+    "message": "Ativar / desativar a extensão"
+  },
+  "popRedirectTitle": {
+    "message": "Redirecionar tela cheia"
+  },
+  "popRedirectDesc": {
+    "message": "O botão de tela cheia / tecla F do player abre o modo cinema"
+  },
+  "popRedirectTip": {
+    "message": "Redirecionar pedidos de tela cheia para o modo cinema"
+  },
+  "popButtonTitle": {
+    "message": "Botão flutuante “Cinema”"
+  },
+  "popButtonDesc": {
+    "message": "Só ao passar sobre um vídeo; some quando o mouse para"
+  },
+  "popButtonTip": {
+    "message": "Mostrar o botão flutuante nos vídeos"
+  },
+  "popFitDesc": {
+    "message": "Pressione {{Z}} no modo cinema para alternar",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popToggle": {
+    "message": "Modo cinema para o vídeo desta aba"
+  },
+  "popPick": {
+    "message": "Selecionar elemento…"
+  },
+  "popPickHint": {
+    "message": "Ou clique direito num vídeo → “Tela cheia falsa neste vídeo”"
+  },
+  "popLayerLive": {
+    "message": "Ao vivo // modo cinema ligado"
+  },
+  "popLayerTitle": {
+    "message": "Camada do player"
+  },
+  "popLayerDesc": {
+    "message": "Os controles não respondem? Suba para o contêiner do player."
+  },
+  "popLayerUp": {
+    "message": "▲ Externo"
+  },
+  "popLayerUpTip": {
+    "message": "Usar o elemento que envolve este"
+  },
+  "popLayerDown": {
+    "message": "▼ Interno"
+  },
+  "popLayerDownTip": {
+    "message": "Usar o elemento interno, em direção ao vídeo"
+  },
+  "popLayerSave": {
+    "message": "Salvar para o site"
+  },
+  "popLayerSaveTip": {
+    "message": "Lembrar este contêiner para $ARG1$",
+    "description": "$1 = site, e.g. youtube.com",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popThisSite": {
+    "message": "este site"
+  },
+  "popLayerAuto": {
+    "message": "Automático"
+  },
+  "popLayerAutoTip": {
+    "message": "Esquecer a regra deste site e detectar automaticamente"
+  },
+  "popLayerRule": {
+    "message": "Regra de $ARG1$: $ARG2$",
+    "description": "$1 = site, $2 = selector or layer offset",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popLayerDetected": {
+    "message": "Detectado automaticamente — não salvo"
+  },
+  "layers1": {
+    "message": "$ARG1$ camada",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "layersN": {
+    "message": "$ARG1$ camadas",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popSiteHint": {
+    "message": "Neste site"
+  },
+  "popSiteTip": {
+    "message": "Ligar ou desligar a extensão neste site"
+  },
+  "popSiteUnavailable": {
+    "message": "Indisponível nesta página"
+  },
+  "popSiteNoAccess": {
+    "message": "Extensões não têm acesso aqui"
+  },
+  "popSiteCustom": {
+    "message": "Regra própria neste site"
+  },
+  "popSiteDefault": {
+    "message": "Usando o padrão neste site"
+  },
+  "popAutoDesc": {
+    "message": "Abrir o modo cinema quando um vídeo começar aqui"
+  },
+  "popAutoTip": {
+    "message": "Abrir o modo cinema sozinho neste site"
+  },
+  "popShortcut": {
+    "message": "ALTERNAR {{Ctrl}}+{{Shift}}+{{F}}",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "popSettings": {
+    "message": "Configurações…"
+  },
+  "optTitle": {
+    "message": "Fake Fullscreen – Configurações"
+  },
+  "optKicker": {
+    "message": "Configurações // sincronizadas com seu navegador"
+  },
+  "optHeading": {
+    "message": "Ajuste o **cinema.**",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optSub": {
+    "message": "As configurações são sincronizadas com sua conta do navegador (Firefox Sync, sincronização do Chrome/Brave) quando disponível."
+  },
+  "optBehavior": {
+    "message": "Comportamento"
+  },
+  "optAppearance": {
+    "message": "Aparência"
+  },
+  "optSites": {
+    "message": "Sites"
+  },
+  "optBackup": {
+    "message": "Backup"
+  },
+  "optMasterTip": {
+    "message": "Desligar tudo sem desinstalar"
+  },
+  "optMasterTitle": {
+    "message": "Ativar a extensão"
+  },
+  "optMasterDesc": {
+    "message": "Chave geral — desligue para pausar em todos os sites."
+  },
+  "optRedirectTitle": {
+    "message": "Redirecionar a tela cheia nativa para o modo cinema"
+  },
+  "optRedirectDesc": {
+    "message": "Quando um player entra em tela cheia (botão ou tecla), abre o modo cinema em vez da tela cheia do sistema."
+  },
+  "optCanvasTitle": {
+    "message": "Redirecionar também players em canvas"
+  },
+  "optCanvasDesc": {
+    "message": "Players que desenham num `<canvas>` em vez de um vídeo (players WebGL, jogos na nuvem, jogos web) também abrem o modo cinema pelo botão de tela cheia.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optButtonTitle": {
+    "message": "Mostrar o botão flutuante “Cinema” nos vídeos"
+  },
+  "optButtonDesc": {
+    "message": "Aparece só enquanto o cursor está sobre um vídeo e some quando ele para. Sem ele: o atalho, o painel ou clique direito num vídeo."
+  },
+  "optHoverTitle": {
+    "message": "Mostrar o botão só ao passar sobre um vídeo"
+  },
+  "optHoverDesc": {
+    "message": "Desligue para manter os botões visíveis em todos os vídeos detectados (clipes em loop tipo GIF nunca ganham um)."
+  },
+  "optHideControlsTitle": {
+    "message": "Ocultar os controles nativos no modo cinema"
+  },
+  "optHideControlsDesc": {
+    "message": "Imagem limpa sem barra de reprodução. Restaurados ao sair."
+  },
+  "optKeysTitle": {
+    "message": "Teclas do cinema"
+  },
+  "optKeysDesc": {
+    "message": "No modo cinema: {{Z}} ajuste da imagem · {{[}} {{]}} velocidade, {{\\}} volta a 1× · {{P}} picture-in-picture. Desligue se um site usa essas teclas.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optClickOutTitle": {
+    "message": "Clicar fora do vídeo sai do modo cinema"
+  },
+  "optClickOutDesc": {
+    "message": "Você sempre pode sair com Esc ou o botão."
+  },
+  "optDimTitle": {
+    "message": "Escurecimento do fundo"
+  },
+  "optDimOut": {
+    "message": "$ARG1$% de preto atrás do vídeo",
+    "description": "$1 = percentage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optAmbientTitle": {
+    "message": "Brilho ambiente"
+  },
+  "optAmbientDesc": {
+    "message": "Preenche as tarjas pretas ao redor da imagem com um brilho suave das suas cores. Usa um pouco mais de CPU; vídeo protegido (DRM) continua preto."
+  },
+  "optFitDesc": {
+    "message": "Como o vídeo preenche o cinema. Pressione {{Z}} no modo cinema para alternar.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optDefaultTitle": {
+    "message": "Padrão para sites sem regra"
+  },
+  "optDefaultDesc": {
+    "message": "Ligado = o modo cinema funciona em todo lugar; Desligado = ative por site abaixo."
+  },
+  "optDefaultOn": {
+    "message": "Ativo em todos os sites por padrão"
+  },
+  "optDefaultOff": {
+    "message": "Desligado em todos os sites por padrão (ative abaixo)"
+  },
+  "optRulesTitle": {
+    "message": "Regras por site"
+  },
+  "optRulesDesc": {
+    "message": "Ligue ou desligue a extensão em domínios específicos. Subdomínios incluídos."
+  },
+  "optRulesEmpty": {
+    "message": "Nenhuma regra ainda — todos os sites usam o padrão acima."
+  },
+  "optRuleEnabledTip": {
+    "message": "Ativo neste site"
+  },
+  "optRemoveRule": {
+    "message": "Remover regra"
+  },
+  "optAutoDesc": {
+    "message": "Nestes sites o modo cinema abre sozinho quando um vídeo começa. Subdomínios incluídos."
+  },
+  "optAutoEmpty": {
+    "message": "Nenhum site ainda — o modo cinema só abre quando você pede."
+  },
+  "optHostTitle": {
+    "message": "Contêiner do player por site"
+  },
+  "optHostDesc": {
+    "message": "Qual elemento preenche a aba no modo cinema. Se os controles de um player param de responder, o cinema está uma camada fundo demais (YouTube: o `<video>` puro em vez de `#movie_player`). Digite um seletor CSS procurado do vídeo para fora, ou `+1` / `-1` para subir / descer tantas camadas a partir da escolha automática. Mais fácil: abra o modo cinema, use “Camada do player ▲ / ▼” no painel e depois “Salvar para o site”.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optHostKindTip": {
+    "message": "Tipo de conteúdo ao qual a regra se aplica"
+  },
+  "optHostTargetPlaceholder": {
+    "message": "#player ou +1"
+  },
+  "optHostEmpty": {
+    "message": "Sem regras de contêiner — todos os sites são detectados automaticamente."
+  },
+  "optRemoveHostRule": {
+    "message": "Remover regra (detectar automaticamente)"
+  },
+  "optErrEmpty": {
+    "message": "Digite um seletor CSS ou um deslocamento de camadas como +1"
+  },
+  "optErrZero": {
+    "message": "0 camadas é a escolha automática — use + ou − um número"
+  },
+  "optErrFar": {
+    "message": "Mantenha o deslocamento entre ±10 camadas"
+  },
+  "optErrSelector": {
+    "message": "“$ARG1$” não é um seletor CSS válido",
+    "description": "$1 = what the user typed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optShortcutHint": {
+    "message": "Atalho: {{Ctrl}}+{{Shift}}+{{F}} ({{⌃}}+{{⇧}}+{{F}} no macOS). Altere em **Firefox/Zen:** about:addons → ⚙ engrenagem → “Gerenciar atalhos de extensões” · **Chrome/Brave/Edge:** `chrome://extensions/shortcuts`. Saia quando quiser com {{Esc}}, o ícone ou clique duplo.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optBackupTitle": {
+    "message": "Exportar ou importar suas configurações"
+  },
+  "optBackupDesc": {
+    "message": "Um arquivo JSON com todas as configurações e regras por site. Importar substitui o que ele contém e mantém o resto."
+  },
+  "optExport": {
+    "message": "Exportar…"
+  },
+  "optImport": {
+    "message": "Importar…"
+  },
+  "optImportBadJson": {
+    "message": "Esse arquivo não é um backup das configurações (JSON inválido)."
+  },
+  "optImportNothing": {
+    "message": "Nada para importar: o arquivo não tem configurações reconhecíveis."
+  },
+  "optImported": {
+    "message": "$ARG1$ configurações importadas.",
+    "description": "$1 = number of settings",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportedSkipped": {
+    "message": "$ARG1$ configurações importadas; ignoradas: $ARG2$.",
+    "description": "$1 = number of settings, $2 = comma-separated skipped keys",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSave": {
+    "message": "Salvar"
+  },
+  "optReset": {
+    "message": "Restaurar padrões"
+  },
+  "optSaved": {
+    "message": "Salvo ✓"
+  }
+}

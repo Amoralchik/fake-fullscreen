@@ -9,10 +9,25 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 
-const contentSrc = fs.readFileSync(
-  path.join(__dirname, '..', 'content.js'),
-  'utf8'
-);
+// Every isolated-world content script, in manifest order (defaults.js, content.js, …).
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
+const contentSrc = manifest.content_scripts
+  .filter((cs) => cs.world !== 'MAIN')
+  .flatMap((cs) => cs.js)
+  .map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))
+  .join('\n;\n');
+
+// English catalog for the i18n mock (named $ARGn$ placeholders → substitutions).
+const enMessages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '_locales', 'en', 'messages.json'), 'utf8'));
+function getMessage(key, subs = []) {
+  const m = enMessages[key];
+  if (!m) return '';
+  return m.message.replace(/\$([A-Za-z0-9_]+)\$/g, (_, name) => {
+    const ph = m.placeholders && m.placeholders[name.toLowerCase()];
+    const n = ph ? Number(ph.content.slice(1)) : 0;
+    return n ? String(subs[n - 1] ?? '') : '';
+  });
+}
 
 let failures = 0;
 function check(name, cond, extra) {
@@ -58,6 +73,7 @@ function makeEnv(html, url = 'https://example.com/watch') {
       },
       onChanged: { addListener: () => {} },
     },
+    i18n: { getMessage, getUILanguage: () => 'en' },
     runtime: {
       onMessage: { addListener: (fn) => messageListeners.push(fn) },
       sendMessage: async (msg) => { sentMessages.push(msg); },
@@ -343,6 +359,189 @@ const pageHTML = `<!DOCTYPE html><html><body>
     await env2.flush();
     check('without a rule the auto choice applies (bare video here)',
       env2.document.querySelector('video').classList.contains('ffs-video--theater'));
+  }
+
+  // --------------------------------------------------------------------
+  console.log('10. Picture fit: Z cycles letterbox → fill → stretch, saved, cleared on exit');
+  {
+    const env = makeEnv(pageHTML);
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const key = (k, opts = {}, target = env.window) =>
+      target.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: k, bubbles: true, ...opts }));
+
+    key('z');
+    await env.flush();
+    check('Z does nothing without a theater', !video.dataset.ffsFit && env.storageData.fitMode === undefined);
+
+    env.deliver({ type: 'ffs:toggle' });
+    await env.flush();
+    check('theater open', !!env.document.querySelector('.ffs-theater-host, .ffs-video--theater'));
+    check('letterbox by default (no fit attribute)', !video.dataset.ffsFit);
+
+    key('z');
+    await env.flush();
+    check('Z → fill (crop)', video.dataset.ffsFit === 'cover', video.dataset.ffsFit);
+    check('choice saved to storage', env.storageData.fitMode === 'cover');
+    const toast = env.document.querySelector('.ffs-toast--shown');
+    check('toast names the mode', !!toast && /fill \(crop\)/.test(toast.textContent));
+
+    key('Z');
+    await env.flush();
+    check('Z → stretch', video.dataset.ffsFit === 'fill');
+
+    key('z', { ctrlKey: true });
+    await env.flush();
+    check('Ctrl+Z is left to the page', video.dataset.ffsFit === 'fill');
+
+    const input = env.document.createElement('input');
+    env.document.body.appendChild(input);
+    key('z', {}, input);
+    await env.flush();
+    check('typing z in a text field does not cycle', video.dataset.ffsFit === 'fill');
+
+    key('z');
+    await env.flush();
+    check('Z → back to letterbox', !video.dataset.ffsFit && env.storageData.fitMode === 'contain');
+
+    key('z');
+    await env.flush();
+    key('Escape');
+    await env.flush();
+    check('exit removes the fit attribute', !video.dataset.ffsFit);
+
+    // A saved non-default fit applies on entry.
+    const env2 = makeEnv(pageHTML);
+    env2.storageData.fitMode = 'cover';
+    await env2.load;
+    await env2.flush();
+    const v2 = env2.document.getElementById('vid');
+    env2.document.elementFromPoint = () => v2;
+    env2.deliver({ type: 'ffs:toggle' });
+    await env2.flush();
+    check('saved fit applies on entry', v2.dataset.ffsFit === 'cover', v2.dataset.ffsFit);
+
+    // A junk stored value falls back to letterbox.
+    const env3 = makeEnv(pageHTML);
+    env3.storageData.fitMode = 'zoom-200';
+    await env3.load;
+    await env3.flush();
+    const v3 = env3.document.getElementById('vid');
+    env3.document.elementFromPoint = () => v3;
+    env3.deliver({ type: 'ffs:toggle' });
+    await env3.flush();
+    check('unknown stored fit falls back to letterbox', !v3.dataset.ffsFit);
+  }
+
+  // --------------------------------------------------------------------
+  console.log('11. Theater keys: speed, picture-in-picture, the off switch');
+  {
+    const env = makeEnv(pageHTML);
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const key = (k, code, opts = {}) =>
+      env.window.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: k, code, bubbles: true, ...opts }));
+    const toast = () => (env.document.querySelector('.ffs-toast--shown') || {}).textContent || '';
+
+    key(']', 'BracketRight');
+    await env.flush();
+    check('speed keys do nothing without a theater', video.playbackRate === 1);
+
+    env.deliver({ type: 'ffs:toggle' });
+    await env.flush();
+    key(']', 'BracketRight');
+    check('] → 1.25×', video.playbackRate === 1.25, video.playbackRate);
+    check('speed toast', /Speed 1\.25×/.test(toast()), toast());
+    key('ъ', 'BracketRight'); // Russian layout: same physical key
+    check('matched by physical key on other layouts', video.playbackRate === 1.5, video.playbackRate);
+    key('[', 'BracketLeft'); key('[', 'BracketLeft'); key('[', 'BracketLeft');
+    check('[ steps down through 1× to 0.75×', video.playbackRate === 0.75, video.playbackRate);
+    key('\\', 'Backslash');
+    check('\\ resets to 1×', video.playbackRate === 1);
+    video.playbackRate = 4;
+    key(']', 'BracketRight');
+    check('speed stays at the 4× ceiling', video.playbackRate === 4);
+    video.playbackRate = 1.1; // set by the site, between steps
+    key(']', 'BracketRight');
+    check('an off-grid speed steps to the next one up', video.playbackRate === 1.25, video.playbackRate);
+    key('}', 'BracketRight', { shiftKey: true });
+    check('Shift+key is left to the page', video.playbackRate === 1.25);
+
+    key('p', 'KeyP');
+    await env.flush();
+    check('P without a PiP API explains instead', /picture-in-picture/i.test(toast()), toast());
+    check('…and keeps the theater', !!env.document.querySelector('.ffs-video--theater, .ffs-theater-host'));
+
+    // With a PiP API: P leaves the theater and requests PiP.
+    let pipRequested = false;
+    Object.defineProperty(env.document, 'pictureInPictureEnabled', { value: true, configurable: true });
+    video.requestPictureInPicture = async () => { pipRequested = true; };
+    key('p', 'KeyP');
+    await env.flush();
+    check('P requests picture-in-picture', pipRequested);
+    check('…after closing the theater', !env.document.querySelector('.ffs-video--theater, .ffs-theater-host'));
+
+    // Off switch
+    const env2 = makeEnv(pageHTML);
+    env2.storageData.theaterKeys = false;
+    await env2.load;
+    await env2.flush();
+    const v2 = env2.document.getElementById('vid');
+    env2.document.elementFromPoint = () => v2;
+    env2.deliver({ type: 'ffs:toggle' });
+    await env2.flush();
+    env2.window.dispatchEvent(new env2.window.KeyboardEvent('keydown', { key: ']', code: 'BracketRight', bubbles: true }));
+    env2.window.dispatchEvent(new env2.window.KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', bubbles: true }));
+    await env2.flush();
+    check('theaterKeys off: keys reach the page', v2.playbackRate === 1 && !v2.dataset.ffsFit);
+  }
+
+  // --------------------------------------------------------------------
+  console.log('12. Auto theater on listed sites');
+  {
+    const open = (env) => !!env.document.querySelector('.ffs-video--theater, .ffs-theater-host');
+    const env = makeEnv(pageHTML, 'https://www.example.com/watch');
+    env.storageData.autoSites = ['example.com'];
+    await env.load;
+    await env.flush();
+    const video = env.document.getElementById('vid');
+    env.document.elementFromPoint = () => video;
+    const play = () => video.dispatchEvent(new env.window.Event('playing'));
+
+    play();
+    await env.flush();
+    check('playback on a listed site opens the theater', open(env));
+    env.window.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await env.flush();
+    play();
+    await env.flush();
+    check('after exit, the same video does not pull you back in', !open(env));
+    video.src = 'https://example.com/next.mp4';
+    play();
+    await env.flush();
+    check('the next video (new src) opens it again', open(env));
+
+    const env2 = makeEnv(pageHTML, 'https://other.org/');
+    env2.storageData.autoSites = ['example.com'];
+    await env2.load;
+    await env2.flush();
+    env2.document.getElementById('vid').dispatchEvent(new env2.window.Event('playing'));
+    await env2.flush();
+    check('sites not on the list are left alone', !open(env2));
+
+    const env3 = makeEnv(pageHTML, 'https://example.com/');
+    env3.storageData.autoSites = ['example.com'];
+    await env3.load;
+    await env3.flush();
+    const v3 = env3.document.getElementById('vid');
+    v3.muted = true; v3.loop = true;
+    v3.dispatchEvent(new env3.window.Event('playing'));
+    await env3.flush();
+    check('muted looping background clips never auto-open', !open(env3));
   }
 
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
