@@ -219,9 +219,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('] speeds the video up in a real browser',
       (await page.evaluate(() => document.getElementById('vid').playbackRate)) === 1.25);
     await page.keyboard.press('\\');
-    check('choice is saved', (await sw.evaluate(async () => (await chrome.storage.sync.get('fitMode')).fitMode)) === 'cover');
+    await sleep(700);
+    const savedPref = await sw.evaluate(async () => (await chrome.storage.sync.get('sitePrefs')).sitePrefs?.[0]);
+    check('choice is saved for the site', savedPref?.domain === '127.0.0.1' && savedPref.fit === 'cover', savedPref);
+    const fitTab = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const extIdFit = new URL(sw.url()).host;
     const panel = await ctx.newPage();
+    await panel.addInitScript((id) => { chrome.tabs.query = async () => [{ id }]; }, fitTab);
     await panel.goto(`chrome-extension://${extIdFit}/popup.html`);
     await sleep(300);
     check('panel shows the saved fit',
@@ -234,7 +238,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.keyboard.press('Escape');
     await sleep(200);
     check('exit restores the page\'s own fit', (await fit()) !== 'fill', await fit());
-    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain' }));
+    await sw.evaluate(() => chrome.storage.sync.set({ sitePrefs: [] }));
     await sleep(200);
 
     console.log('5c. Ambient glow paints the frame behind the letterbox');
@@ -405,7 +409,149 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('a broken file shows an error', /not valid JSON/.test(await popup.textContent('#importError')));
     await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain', dimLevel: 0.78 }));
     check('backup flow had no script errors', popupErrors.length === 0, popupErrors);
+
+    console.log('9. Open settings tab follows outside changes and never undoes them');
+    const sget = (k) => sw.evaluate(async (key) => (await chrome.storage.sync.get(key))[key], k);
+    await popup.fill('#ruleDomain', 'half-typed');
+    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'cover', autoSites: ['example.com'] }));
+    await sleep(300);
+    check('outside change shows up in the open form',
+      (await popup.getAttribute('#fitMode [data-fit="cover"]', 'aria-pressed')) === 'true' &&
+      /example\.com/.test(await popup.textContent('#autoList')));
+    check('a half-typed domain survives it', (await popup.inputValue('#ruleDomain')) === 'half-typed');
+    await popup.evaluate(() => {
+      document.getElementById('ambient').click();
+      document.getElementById('hideNativeControls').click();
+      document.getElementById('ambient').click();
+    });
+    await sleep(400);
+    check('a switch flipped here keeps the outside change', (await sget('fitMode')) === 'cover' &&
+      JSON.stringify(await sget('autoSites')) === '["example.com"]' && (await sget('hideNativeControls')) === true);
+    check('fast double flip ends where it started', !(await sget('ambient')) && !(await popup.isChecked('#ambient')));
+    await popup.click('#reset');
+    await sleep(300);
+    check('reset still resets everything', (await sget('fitMode')) === 'contain' &&
+      (await sget('autoSites')).length === 0 && (await sget('hideNativeControls')) === false);
+
+    console.log('10. Panel: a site under a broader Off rule can be turned on');
+    await sw.evaluate(() => chrome.storage.sync.set({ siteRules: [{ domain: 'localhost', enabled: false }] }));
+    await page.goto(url.replace('127.0.0.1', 'sub.localhost'));
+    await sleep(500);
+    const preventFlag = () => page.evaluate(() => document.documentElement.dataset.ffsPrevent);
+    check('parent rule turns the subdomain off', (await preventFlag()) === '0');
+    const subTab = await sw.evaluate(async () => {
+      for (const tab of await chrome.tabs.query({})) {
+        const i = await chrome.tabs.sendMessage(tab.id, { type: 'ffs:site-info' }).catch(() => null);
+        if (i && i.hostname === 'sub.localhost') return tab.id;
+      }
+      return null;
+    });
+    // The panel opened as a tab would describe itself: point it at the page.
+    await popup.addInitScript((id) => { chrome.tabs.query = async () => [{ id }]; }, subTab);
+    await popup.goto(`chrome-extension://${extId}/popup.html`);
+    await sleep(400);
+    check('panel shows it as off', !(await popup.isChecked('#siteEnabled')));
+    await popup.evaluate(() => document.getElementById('siteEnabled').click());
+    await sleep(400);
+    check('switching it on really turns it on', (await preventFlag()) === '1', await sget('siteRules'));
+    await popup.evaluate(() => document.getElementById('siteEnabled').click());
+    await sleep(400);
+    check('switching it off drops the redundant rule',
+      (await preventFlag()) === '0' && (await sget('siteRules')).length === 1, await sget('siteRules'));
+    await sw.evaluate(() => chrome.storage.sync.set({ siteRules: [] }));
     await popup.close();
+
+    console.log('11. Shift+click: real fullscreen, once');
+    await page.bringToFront();
+    await sleep(300);
+    const modes = () => page.evaluate(() => ({
+      real: !!document.fullscreenElement, theater: !!document.querySelector('.ffs-theater-host, .ffs-video--theater'),
+    }));
+    const leaveReal = async () => { await page.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await sleep(400); };
+    await page.click('#fs', { modifiers: ['Shift'] });
+    await sleep(700);
+    let m = await modes();
+    check('Shift+click opens real fullscreen and it stays', m.real && !m.theater, m);
+    await leaveReal();
+    await page.click('#fs');
+    await sleep(400);
+    m = await modes();
+    check('a normal click right after opens the theater', !m.real && m.theater, m);
+    await page.click('#fs', { modifiers: ['Shift'] });
+    await sleep(700);
+    m = await modes();
+    check('Shift+click from the theater swaps it for real fullscreen', m.real && !m.theater, m);
+    await leaveReal();
+
+    // Native <video controls>: its button never calls the patched method.
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 90;
+      const g = c.getContext('2d');
+      setInterval(() => { g.fillStyle = `hsl(${Date.now() % 360} 80% 50%)`; g.fillRect(0, 0, 160, 90); }, 50);
+      window.__stream = c.captureStream(20);
+      const v = document.createElement('video');
+      v.id = 'native'; v.controls = true; v.muted = true;
+      v.style.cssText = 'display:block;width:640px;height:360px';
+      v.srcObject = window.__stream;
+      document.body.prepend(v);
+      await v.play();
+    });
+    await sleep(400);
+    const nb = await page.locator('#native').boundingBox();
+    const NATIVE_FS = [nb.x + nb.width - 72, nb.y + nb.height - 44]; // Chromium's own button
+    await page.mouse.move(...NATIVE_FS);
+    await sleep(300);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(...NATIVE_FS);
+    await page.keyboard.up('Shift');
+    await sleep(800);
+    m = await modes();
+    check('Shift+click on a native fullscreen button stays real', m.real && !m.theater, m);
+    await leaveReal();
+    await sleep(1500);
+    await page.mouse.move(NATIVE_FS[0] - 5, NATIVE_FS[1]);
+    await page.mouse.click(...NATIVE_FS);
+    await sleep(900);
+    m = await modes();
+    check('without Shift it is rerouted to the theater', !m.real && m.theater, m);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.getElementById('native').remove());
+    await sleep(200);
+
+    console.log('12. The resting cursor hides over a playing picture');
+    const cursor = () => page.evaluate(() => getComputedStyle(document.getElementById('vid')).cursor);
+    await page.evaluate(async () => {
+      const v = document.getElementById('vid');
+      v.muted = true; v.srcObject = window.__stream;
+      await v.play();
+    });
+    await page.click('#fs');
+    await sleep(300);
+    await page.mouse.move(600, 300);
+    await sleep(200);
+    check('visible while moving', (await cursor()) !== 'none');
+    await sleep(2500);
+    check('hidden at rest', (await cursor()) === 'none', await cursor());
+    await page.evaluate(() => document.getElementById('vid').pause());
+    await sleep(200);
+    check('back when the video pauses', (await cursor()) !== 'none');
+    await page.evaluate(() => document.getElementById('vid').play());
+    await sleep(200);
+    check('hidden again on play', (await cursor()) === 'none');
+    await page.mouse.move(610, 310);
+    await sleep(150);
+    check('back on movement', (await cursor()) !== 'none');
+    const pb = await page.locator('#play').boundingBox();
+    await page.mouse.move(pb.x + 5, pb.y + 5);
+    await sleep(2500);
+    check('stays visible over a control', (await cursor()) !== 'none');
+    await page.mouse.move(600, 300);
+    await sleep(2500);
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    check('exit gives the cursor back',
+      await page.evaluate(() => !document.documentElement.classList.contains('ffs-cursor-idle')));
 
     check('test page had no script errors', errors.length === 0, errors);
   } finally {

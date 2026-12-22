@@ -384,7 +384,8 @@ const pageHTML = `<!DOCTYPE html><html><body>
     key('z');
     await env.flush();
     check('Z → fill (crop)', video.dataset.ffsFit === 'cover', video.dataset.ffsFit);
-    check('choice saved to storage', env.storageData.fitMode === 'cover');
+    check('choice saved for the site', JSON.stringify(env.storageData.sitePrefs) ===
+      '[{"domain":"example.com","fit":"cover"}]' && env.storageData.fitMode === undefined, JSON.stringify(env.storageData.sitePrefs));
     const toast = env.document.querySelector('.ffs-toast--shown');
     check('toast names the mode', !!toast && /fill \(crop\)/.test(toast.textContent));
 
@@ -404,7 +405,7 @@ const pageHTML = `<!DOCTYPE html><html><body>
 
     key('z');
     await env.flush();
-    check('Z → back to letterbox', !video.dataset.ffsFit && env.storageData.fitMode === 'contain');
+    check('Z → back to letterbox', !video.dataset.ffsFit && env.storageData.sitePrefs.length === 0);
 
     key('z');
     await env.flush();

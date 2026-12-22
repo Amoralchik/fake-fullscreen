@@ -49,6 +49,9 @@ controls (seek bar, volume, settings) keep working.
   the `<video>`, so seek bars, menus and keyboard shortcuts stay usable.
 - 🎯 **Pick any element.** Theater mode for anything on the page, including
   cross-origin embeds the extension can't see into.
+- 💬 **Chat beside the video.** Keep the live chat (or any element) docked next
+  to the picture, or below it in a narrow split-view pane.
+- 🔍 **Zoom and pan.** Get rid of black bars baked into the video.
 - 🌐 **Per-site rules.** Turn it on or off per site, and save which player
   layer to use when a site needs it.
 - 🌍 **Speaks your language.** English, Deutsch, Español, Français,
@@ -77,17 +80,21 @@ Store installs update automatically. Want to see it first? The
 | Action | How |
 | --- | --- |
 | **Enter theater** | The player's fullscreen button or <kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌃⇧F</kbd> on macOS) · right-click a video → **Fake fullscreen this video** · hover a video → the floating **Theater** button |
+| **Real fullscreen, once** | <kbd>Shift</kbd>+click the player's fullscreen button |
 | **Exit** | <kbd>Esc</kbd> · double-click the picture · the fullscreen button again · the small exit icon |
-| **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel |
-| **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater |
+| **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel. Remembered per site |
+| **Zoom** | <kbd>=</kbd> in · <kbd>-</kbd> out · <kbd>0</kbd> reset · <kbd>Ctrl</kbd>+scroll or pinch. Move the picture with <kbd>Ctrl</kbd>+drag or <kbd>Shift</kbd>+arrows |
+| **Chat beside the video** | Control panel → **Dock chat** (found by itself on Twitch, Kick and YouTube, elsewhere click it) · drag its edge to resize · **Undock** to stop |
+| **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater. Remembered per site |
 | **Picture-in-picture** | <kbd>P</kbd> in theater (Chromium; Firefox has its own PiP button) |
-| **Auto theater** | Control panel → **Auto theater** on a site: theater opens by itself whenever a video starts there |
+| **Auto theater** | Control panel → **Auto theater** on a site: theater opens by itself whenever a video starts there, embedded players included (once they play with sound) |
 | **Pick an element** | Toolbar icon → **Select element…** → click anything on the page (<kbd>Esc</kbd> cancels) |
 | **Control panel** | Click the toolbar icon: master switch, fullscreen redirect, floating button, per-site toggle |
 | **Change the shortcut** | Chromium: `chrome://extensions/shortcuts` · Firefox/Zen: `about:addons` → ⚙ → **Manage Extension Shortcuts** |
 | **All settings** | Control panel → **Settings…** |
 
-Want real fullscreen back? Switch off **Redirect fullscreen** in the control
+Want real fullscreen just once? <kbd>Shift</kbd>+click the player's
+fullscreen button. Want it back for good? Switch off **Redirect fullscreen** in the control
 panel. Don't want the floating button? Switch it off too; every other way in
 still works.
 
@@ -104,7 +111,9 @@ still works.
 - Backdrop darkness
 - Ambient glow: the picture's colors fill the black bars (off by default)
 - Picture fit: letterbox, fill (crop) or stretch
-- Theater keys (fit, speed, picture-in-picture) on/off
+- Theater keys (fit, speed, zoom, picture-in-picture, chat) on/off, each one changeable
+- Remember fit and speed per site on/off, with a list of what is remembered
+- Docked chats: list, left or right side
 - Export and import all settings and site rules as a JSON file
 
 Settings sync through your browser account (Chrome sync / Firefox Sync) when
@@ -132,7 +141,8 @@ click the embed: the whole frame goes to theater mode.
 - Players that draw to `<canvas>`/WebGL instead of `<video>` are theatered
   from their own fullscreen button, but get no floating button, shortcut or
   right-click entry (use **Select element…**), and the video-only extras
-  (fit, speed, ambient glow) don't apply.
+  (fit, speed, zoom, ambient glow) don't apply.
+- Zooming a bare video with the browser's own controls zooms the controls too.
 - A site that keeps its own copy of `requestFullscreen` can bypass the
   redirect. A safety net still reroutes it, after a brief real-fullscreen flash.
 - <kbd>F11</kbd> (browser window fullscreen) is left alone on purpose.

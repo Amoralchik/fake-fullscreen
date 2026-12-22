@@ -188,11 +188,11 @@ video.ffs-video--fill[data-ffs-ambient] {
 video.ffs-video--theater {
   position: fixed !important;
   top: 0 !important;
-  left: 0 !important;
+  left: var(--ffs-box-x, 0px) !important;
   right: auto !important;   /* override the [popover] UA inset:0 */
   bottom: auto !important;
-  width: 100vw !important;
-  height: 100vh !important;
+  width: var(--ffs-box-w, 100vw) !important;
+  height: var(--ffs-box-h, 100vh) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   max-width: none !important;
@@ -222,11 +222,11 @@ video.ffs-video--theater {
 .ffs-theater-host {
   position: fixed !important;
   top: 0 !important;
-  left: 0 !important;
+  left: var(--ffs-box-x, 0px) !important;
   right: auto !important;   /* override the [popover] UA inset:0 */
   bottom: auto !important;
-  width: 100vw !important;
-  height: 100vh !important;
+  width: var(--ffs-box-w, 100vw) !important;
+  height: var(--ffs-box-h, 100vh) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   max-width: none !important;
@@ -279,12 +279,83 @@ video.ffs-video--fill[data-ffs-fit="fill"] {
   object-fit: fill !important;
 }
 
+/* Zoom and pan (content-view.js). */
+video.ffs-video--theater[data-ffs-zoom],
+video.ffs-video--fill[data-ffs-zoom] {
+  transform-origin: center !important;
+  scale: var(--ffs-zoom) !important;
+  translate: var(--ffs-pan) !important;
+}
+video.ffs-video--theater[data-ffs-zoom] {
+  clip-path: var(--ffs-clip) !important;
+}
+
+/* ---------------------------------------------------------------
+ * A chat (or any element) docked beside the theater, as a manual
+ * popover: every property the [popover] UA style sets is overridden.
+ * --------------------------------------------------------------- */
+.ffs-dock {
+  position: fixed !important;
+  left: var(--ffs-dock-x) !important;
+  top: var(--ffs-dock-y) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--ffs-dock-w) !important;
+  height: var(--ffs-dock-h) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: var(--ffs-dock-pad) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: auto !important;
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 2147483647 !important;
+  color: var(--ffs-dock-fg) !important;
+  background-color: var(--ffs-dock-bg) !important;
+}
+
+.ffs-dock-handle {
+  position: fixed !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 8px !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: col-resize !important;
+  touch-action: none !important;
+  z-index: 2147483647 !important;
+}
+.ffs-dock-handle[hidden] { display: none !important; }
+.ffs-dock-handle:hover,
+.ffs-dock-handle:active,
+.ffs-dock-handle:focus-visible {
+  background: #c8ec2c !important;
+  outline: none !important;
+}
+
 /* ---------------------------------------------------------------
  * Scroll lock helper (also set inline by content.js; this is a
  * belt-and-braces override against site !important rules).
  * --------------------------------------------------------------- */
 html.ffs-scroll-locked {
   overflow: hidden !important;
+}
+
+/* Cursor resting on the playing picture: hidden until it moves. */
+html.ffs-cursor-idle .ffs-theater-host,
+html.ffs-cursor-idle .ffs-theater-host *,
+html.ffs-cursor-idle video.ffs-video--theater {
+  cursor: none !important;
 }
 
 /* ---------------------------------------------------------------

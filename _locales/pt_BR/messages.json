@@ -149,8 +149,7 @@
     "message": "Mostrar o botão flutuante nos vídeos"
   },
   "popFitDesc": {
-    "message": "Pressione {{Z}} no modo cinema para alternar",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Lembrado para cada site"
   },
   "popToggle": {
     "message": "Modo cinema para o vídeo desta aba"
@@ -303,7 +302,7 @@
     "message": "Redirecionar a tela cheia nativa para o modo cinema"
   },
   "optRedirectDesc": {
-    "message": "Quando um player entra em tela cheia (botão ou tecla), abre o modo cinema em vez da tela cheia do sistema."
+    "message": "Quando um player entra em tela cheia (botão ou tecla), abre o modo cinema em vez da tela cheia do sistema. Shift+clique no botão de tela cheia do player abre a tela cheia real só dessa vez."
   },
   "optCanvasTitle": {
     "message": "Redirecionar também players em canvas"
@@ -334,8 +333,7 @@
     "message": "Teclas do cinema"
   },
   "optKeysDesc": {
-    "message": "No modo cinema: {{Z}} ajuste da imagem · {{[}} {{]}} velocidade, {{\\}} volta a 1× · {{P}} picture-in-picture. Desligue se um site usa essas teclas.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Atalhos de uma tecla e zoom com Ctrl+rolagem no modo cinema, nunca enquanto você digita. Mude as teclas abaixo se um site precisar delas."
   },
   "optClickOutTitle": {
     "message": "Clicar fora do vídeo sai do modo cinema"
@@ -362,8 +360,7 @@
     "message": "Preenche as tarjas pretas ao redor da imagem com um brilho suave das suas cores. Usa um pouco mais de CPU; vídeo protegido (DRM) continua preto."
   },
   "optFitDesc": {
-    "message": "Como o vídeo preenche o cinema. Pressione {{Z}} no modo cinema para alternar.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Como o vídeo preenche o cinema nos sites em que você não escolheu outro ajuste."
   },
   "optDefaultTitle": {
     "message": "Padrão para sites sem regra"
@@ -486,5 +483,117 @@
   },
   "optSaved": {
     "message": "Salvo ✓"
+  },
+  "toastZoom": {
+    "message": "Zoom $ARG1$%",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dockTitle": {
+    "message": "Chat ao lado do vídeo"
+  },
+  "dockResize": {
+    "message": "Arraste para redimensionar o chat"
+  },
+  "pickDockHint": {
+    "message": "Clique no chat que deve ficar ao lado do vídeo · ↑ ↓ seleção maior ou menor · Esc cancela"
+  },
+  "toastDockInside": {
+    "message": "Isso não pode ficar ao lado do vídeo. Escolha algo fora do player"
+  },
+  "toastDockNoVideo": {
+    "message": "Ainda não há vídeo. Abra o modo cinema quando um estiver tocando"
+  },
+  "toastDockSession": {
+    "message": "Encaixado até você sair da página. Este elemento não pode ser lembrado"
+  },
+  "popDockDesc": {
+    "message": "Mantenha o chat ao vivo, ou outra coisa, à vista"
+  },
+  "popDockStart": {
+    "message": "Encaixar chat"
+  },
+  "popDockPick": {
+    "message": "Escolher…"
+  },
+  "popDockRemove": {
+    "message": "Desencaixar"
+  },
+  "optRememberTitle": {
+    "message": "Lembrar ajuste e velocidade por site"
+  },
+  "optRememberDesc": {
+    "message": "O que você escolhe no modo cinema volta da próxima vez nesse site. Desligado: o ajuste vale em todos os sites e a velocidade não é salva."
+  },
+  "optPrefsTitle": {
+    "message": "Ajuste e velocidade lembrados"
+  },
+  "optPrefsEmpty": {
+    "message": "Nada lembrado ainda."
+  },
+  "optDockDesc": {
+    "message": "Abra o site e use “Encaixar chat” no painel da barra. Em uma aba estreita ele fica abaixo do vídeo."
+  },
+  "optDockEmpty": {
+    "message": "Nenhum chat encaixado ainda."
+  },
+  "dockLeft": {
+    "message": "Esquerda"
+  },
+  "dockRight": {
+    "message": "Direita"
+  },
+  "keySlower": {
+    "message": "Mais lento"
+  },
+  "keyFaster": {
+    "message": "Mais rápido"
+  },
+  "keyNormal": {
+    "message": "Velocidade normal"
+  },
+  "keyPip": {
+    "message": "Picture-in-picture"
+  },
+  "keyZoomIn": {
+    "message": "Aumentar zoom"
+  },
+  "keyZoomOut": {
+    "message": "Diminuir zoom"
+  },
+  "keyZoomReset": {
+    "message": "Redefinir zoom"
+  },
+  "keyDock": {
+    "message": "Mostrar ou ocultar o chat"
+  },
+  "optKeyMapTitle": {
+    "message": "Teclas"
+  },
+  "optKeyMapDesc": {
+    "message": "Clique em uma tecla e pressione a nova; {{Backspace}} a deixa vazia. {{Ctrl}}+rolagem ou pinça também dá zoom; {{Ctrl}}+arrastar ou {{Shift}}+setas movem a imagem ampliada."
+  },
+  "optKeyPress": {
+    "message": "Pressione…"
+  },
+  "optKeyNone": {
+    "message": "Nenhuma"
+  },
+  "optKeyTaken": {
+    "message": "“$ARG1$” já está em uso: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optKeyBad": {
+    "message": "Use uma letra, número ou símbolo"
   }
 }

@@ -22,7 +22,10 @@ fake-fullscreen/
 ├── content-toast.js   #   status pill          ┐ split out of content.js;
 ├── content-layers.js  #   player-layer rules   │ each registers a factory
 ├── content-feed.js    #   feed hold            │ that content.js calls with
-├── content-picker.js  #   element picker       ┘ its context (loadModule)
+├── content-picker.js  #   element picker       │ its context (loadModule)
+├── content-view.js    #   site memory, zoom    │
+├── content-dock.js    #   docked chat          │
+├── content-auto.js    #   auto theater         ┘
 ├── content.css        # styles for the button, overlay and theater video
 ├── injected.js        # MAIN-world patch: requestFullscreen → theater redirect
 ├── background.js      # shortcut / context-menu routing + cross-frame coordination
@@ -39,6 +42,7 @@ fake-fullscreen/
     ├── test_picker.js         # jsdom unit tests (picker, theater, picture fit)
     ├── test_e2e_chromium.js   # real Brave/Chromium run with the extension loaded
     ├── test_e2e_feed.js       # same, on a virtualized X/Twitter-style feed
+    ├── test_e2e_extras.js     # site memory, zoom, docked chat, keys, embeds
     └── test_e2e_firefox.js    # real Zen/Firefox run via web-ext
 ```
 
@@ -135,6 +139,7 @@ node tools/test_settings.js        # defaults + settings-import sanitizer (no de
 node tools/test_picker.js          # jsdom unit tests
 node tools/test_e2e_chromium.js    # real Brave/Edge/Chromium (headless) with the extension
 node tools/test_e2e_feed.js        # theater inside an infinite, virtualized feed (X-style)
+node tools/test_e2e_extras.js      # site memory, zoom, docked chat, keys, auto theater in embeds
 node tools/test_e2e_firefox.js     # real Zen/Firefox via web-ext run
 ```
 
@@ -142,7 +147,7 @@ Google Chrome stable ignores `--load-extension`, so the Chromium test uses
 Brave or Edge (or any path you pass). `FFS_EXT_DIR=dist/chromium` (or
 `dist/firefox`) tests a built package instead of the repo root.
 
-CI (`.github/workflows/test.yml`) runs the unit tests, both Chromium e2e
+CI (`.github/workflows/test.yml`) runs the unit tests, the three Chromium e2e
 tests (on Playwright's own Chromium, against `dist/chromium`) and the AMO
 linter on every push to `main` and every pull request. The Firefox e2e test
 stays local.
@@ -156,6 +161,17 @@ stays local.
       (never real OS fullscreen).
 - [ ] In theater, <kbd>Z</kbd> cycles letterbox → fill (crop) → stretch with
       a toast; the panel's **Picture fit** buttons follow and apply live.
+- [ ] <kbd>Shift</kbd>+click the fullscreen button → real fullscreen, also
+      from an open theater and on a plain `<video controls>`; the next
+      normal click opens theater mode again.
+- [ ] In theater, the cursor disappears ~2 s after it rests on a playing
+      picture and returns on movement; it stays over controls and on pause.
+- [ ] Twitch, Kick, YouTube live: panel → *Dock chat* → chat beside the video,
+      usable, resizable, below it in a narrow pane; exit restores the page.
+- [ ] Zoom (<kbd>=</kbd>, <kbd>Ctrl</kbd>+scroll, pinch) and
+      <kbd>Ctrl</kbd>+drag; click-to-pause still works afterwards.
+- [ ] Auto theater on a news site with an embedded player: unmuting it opens
+      the embed in theater mode.
 - [ ] Redirect off in panel → native fullscreen works normally again.
 - [ ] Full-page fullscreen (e.g. a presentation site) is NOT hijacked even
       with a stray video on the page.

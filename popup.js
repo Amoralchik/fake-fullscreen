@@ -25,7 +25,7 @@ function layersText(levels) {
 
 /** Keys this panel touches, with their defaults from defaults.js. */
 const PANEL_DEFAULTS = Object.fromEntries(
-  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode']
+  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode', 'rememberSite', 'sitePrefs']
     .map((k) => [k, structuredClone(globalThis.FFS_DEFAULTS[k])]),
 );
 
@@ -89,17 +89,16 @@ function renderSiteCard(info) {
   hostEl.textContent = siteHost;
   hostEl.title = siteHost;
 
-  // Effective state = explicit rule if present, else the global default.
-  const rule = state.siteRules.find((r) => r.domain === siteHost);
+  // Effective state = most specific matching rule (maybe a parent
+  // domain's), else the global default. Same lookup as content.js.
+  const rule = globalThis.FFS_bestRule(state.siteRules, siteHost);
   toggle.checked = rule ? !!rule.enabled : state.defaultEnabled;
   $('siteHint').textContent = t(rule ? 'popSiteCustom' : 'popSiteDefault');
   $('siteAuto').checked = state.autoSites.some((d) => coversHost(d, siteHost));
 }
 
 /** Does a stored domain cover this host (itself or a subdomain)? */
-function coversHost(domain, host) {
-  return host === domain || host.endsWith('.' + domain);
-}
+const coversHost = globalThis.FFS_domainMatches;
 
 function updateMasterHint() {
   $('masterHint').textContent = t($('masterEnabled').checked ? 'popMasterOn' : 'popMasterOff');
@@ -138,22 +137,34 @@ async function init() {
     });
   }
 
-  // Picture fit — content scripts re-apply it live via storage.onChanged.
+  const info = await detectActiveSite();
+
+  // Picture fit. A live theater applies and remembers it itself (its
+  // frame may be an embed of another site); without one it is saved for
+  // this site, or as the default where there is no site to save it for.
   const fitBtns = $('fitMode').querySelectorAll('[data-fit]');
+  const fitHost = state.rememberSite && info && info.hostname ? info.hostname : '';
+  const live = await askTheaterFrame('ffs:fit-info');
+  let fit = (live && live.fit) ||
+    (fitHost && globalThis.FFS_sitePref(state.sitePrefs, fitHost, 'fit')) || state.fitMode;
   const renderFit = () => {
-    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === fit));
   };
   renderFit();
   for (const b of fitBtns) {
-    b.addEventListener('click', () => {
-      state.fitMode = b.dataset.fit;
+    b.addEventListener('click', async () => {
+      fit = b.dataset.fit;
       renderFit();
-      setKey('fitMode', state.fitMode);
+      if (await askTheaterFrame('ffs:set-fit', { fit })) return;
+      if (fitHost) {
+        const area = await getStorageArea();
+        const { sitePrefs } = await area.get({ sitePrefs: [] });
+        setKey('sitePrefs', globalThis.FFS_withSitePref(sitePrefs, fitHost, 'fit', fit, state.fitMode));
+      } else setKey('fitMode', fit);
     });
   }
 
   // Site card
-  const info = await detectActiveSite();
   renderSiteCard(info);
 
   // Action buttons — need a page our content script can reach, with
@@ -184,6 +195,9 @@ async function init() {
     window.close();
   });
 
+  // Chat beside the video.
+  initDockCard(usable);
+
   // "Player layer" card (only while a theater is live in this tab).
   initLayerCard();
 
@@ -191,13 +205,15 @@ async function init() {
     if (!siteHost) return;
     const desired = e.target.checked;
     const rules = state.siteRules.filter((r) => r.domain !== siteHost);
-    // A rule equal to the default adds nothing — drop it to keep the
-    // list clean; only store genuine exceptions.
-    if (desired !== state.defaultEnabled) {
+    // What this host gets without a rule of its own: a parent domain's
+    // rule, else the default. A rule equal to that adds nothing — drop it
+    // to keep the list clean; only store genuine exceptions.
+    const inherited = globalThis.FFS_bestRule(rules, siteHost);
+    if (desired !== (inherited ? !!inherited.enabled : state.defaultEnabled)) {
       rules.push({ domain: siteHost, enabled: desired });
     }
     state.siteRules = rules;
-    $('siteHint').textContent = t(desired !== state.defaultEnabled ? 'popSiteCustom' : 'popSiteDefault');
+    $('siteHint').textContent = t(globalThis.FFS_bestRule(rules, siteHost) ? 'popSiteCustom' : 'popSiteDefault');
     await setKey('siteRules', rules);
   });
 
@@ -214,6 +230,33 @@ async function init() {
   // Footer
   $('openOptions').addEventListener('click', () => {
     ext.runtime.openOptionsPage();
+    window.close();
+  });
+}
+
+/* ------------------------------------------------------------------
+ * Chat beside the video — answered by the page's top frame.
+ * ---------------------------------------------------------------- */
+
+async function initDockCard(usable) {
+  const start = $('dockStart');
+  const pick = $('dockPick');
+  let docked = false;
+  const render = (dock) => {
+    docked = !!(dock && (dock.live || dock.selector));
+    start.textContent = t(docked ? 'popDockRemove' : 'popDockStart');
+    $('dockDesc').title = (dock && dock.selector) || '';
+  };
+  start.disabled = pick.disabled = !usable;
+  if (!usable) return;
+  render(await askTheaterFrame('ffs:dock-info'));
+  start.addEventListener('click', async () => {
+    if (docked) { render(await askTheaterFrame('ffs:dock-remove')); return; }
+    await askTheaterFrame('ffs:dock-start');
+    window.close();
+  });
+  pick.addEventListener('click', async () => {
+    await askTheaterFrame('ffs:dock-start', { pick: true });
     window.close();
   });
 }

@@ -38,6 +38,11 @@
  *   never leaves its normal layout. Full-page fullscreen of a
  *   slideshow with a stray, never-played video is still left alone.
  *
+ * Shift held on the click (or key) that asked for fullscreen means
+ *   "real fullscreen this once": the request goes through, after an
+ *   `ffs:real-fullscreen` event that closes any open theater and tells
+ *   content.js's safety net to leave it alone.
+ *
  * The returned Promise resolves to mimic success — sites that listen
  * for fullscreen errors stay quiet. fullscreenchange never fires (no
  * real fullscreen happened), which players tolerate: their next
@@ -63,15 +68,22 @@
    * right before the fullscreen request? Lets page-level requests be
    * attributed to the player the user was actually using.
    * ------------------------------------------------------------- */
-  let gesture = { target: null, at: 0 };
+  let gesture = { target: null, at: 0, shift: false };
   const noteGesture = (e) => {
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-    gesture = { target: path[0] || e.target, at: Date.now() };
+    gesture = {
+      target: path[0] || e.target,
+      at: Date.now(),
+      shift: e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey,
+    };
   };
   for (const type of ['pointerdown', 'mousedown', 'keydown', 'dblclick']) {
     window.addEventListener(type, noteGesture, { capture: true, passive: true });
   }
   const GESTURE_WINDOW_MS = 1500;
+
+  /** Shift+click on the fullscreen button: real fullscreen, this once. */
+  const wantsRealFullscreen = () => gesture.shift && Date.now() - gesture.at <= GESTURE_WINDOW_MS;
 
   const area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
 
@@ -159,6 +171,10 @@
 
     const patched = function requestFullscreen(options) {
       if (flag('ffsPrevent')) {
+        if (wantsRealFullscreen()) {
+          document.dispatchEvent(new CustomEvent('ffs:real-fullscreen'));
+          return Reflect.apply(original, this, arguments);
+        }
         // Theater already open → this press means "exit"; the content
         // script owns that decision.
         if (flag('ffsTheater') || isVideoFullscreen(this) || isCanvasFullscreen(this)) {

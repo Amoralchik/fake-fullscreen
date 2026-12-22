@@ -149,8 +149,7 @@
     "message": "Schwebende Schaltfläche auf Videos zeigen"
   },
   "popFitDesc": {
-    "message": "Drücke {{Z}} im Kinomodus zum Wechseln",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Wird für jede Website gemerkt"
   },
   "popToggle": {
     "message": "Kinomodus für das Video dieses Tabs"
@@ -303,7 +302,7 @@
     "message": "Natives Vollbild in den Kinomodus umleiten"
   },
   "optRedirectDesc": {
-    "message": "Wenn ein Player ins Vollbild geht (Schaltfläche oder Taste), öffnet sich der Kinomodus statt OS-Vollbild."
+    "message": "Wenn ein Player ins Vollbild geht (Schaltfläche oder Taste), öffnet sich der Kinomodus statt OS-Vollbild. Umschalt+Klick auf die Vollbild-Schaltfläche des Players öffnet einmalig das echte Vollbild."
   },
   "optCanvasTitle": {
     "message": "Auch Canvas-Player umleiten"
@@ -334,8 +333,7 @@
     "message": "Kino-Tasten"
   },
   "optKeysDesc": {
-    "message": "Im Kinomodus: {{Z}} Bildanpassung · {{[}} {{]}} Tempo, {{\\}} zurück auf 1× · {{P}} Bild-im-Bild. Ausschalten, wenn eine Website diese Tasten selbst nutzt.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Einzeltasten und Strg+Scrollen zum Zoomen im Kinomodus, nie beim Tippen. Ändere die Tasten unten, wenn eine Website sie selbst braucht."
   },
   "optClickOutTitle": {
     "message": "Klick neben das Video beendet den Kinomodus"
@@ -362,8 +360,7 @@
     "message": "Füllt die schwarzen Balken um das Bild mit einem weichen Schein seiner Farben. Braucht etwas mehr CPU; geschütztes (DRM-)Video bleibt schwarz."
   },
   "optFitDesc": {
-    "message": "Wie das Video das Kino füllt. Drücke {{Z}} im Kinomodus zum Wechseln.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Wie das Video das Kino füllt, wenn du für eine Website nichts anderes gewählt hast."
   },
   "optDefaultTitle": {
     "message": "Standard für Websites ohne Regel"
@@ -486,5 +483,117 @@
   },
   "optSaved": {
     "message": "Gespeichert ✓"
+  },
+  "toastZoom": {
+    "message": "Zoom $ARG1$ %",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dockTitle": {
+    "message": "Chat neben dem Video"
+  },
+  "dockResize": {
+    "message": "Ziehen, um die Chatbreite zu ändern"
+  },
+  "pickDockHint": {
+    "message": "Klicke auf den Chat, der neben dem Video bleiben soll · ↑ ↓ Auswahl größer oder kleiner · Esc bricht ab"
+  },
+  "toastDockInside": {
+    "message": "Das passt nicht neben das Video. Wähle etwas außerhalb des Players"
+  },
+  "toastDockNoVideo": {
+    "message": "Noch kein Video da. Öffne den Kinomodus, wenn eines läuft"
+  },
+  "toastDockSession": {
+    "message": "Angedockt, bis du die Seite verlässt. Dieses Element lässt sich nicht merken"
+  },
+  "popDockDesc": {
+    "message": "Den Live-Chat oder etwas anderes im Blick behalten"
+  },
+  "popDockStart": {
+    "message": "Chat andocken"
+  },
+  "popDockPick": {
+    "message": "Auswählen…"
+  },
+  "popDockRemove": {
+    "message": "Lösen"
+  },
+  "optRememberTitle": {
+    "message": "Bildanpassung und Tempo pro Website merken"
+  },
+  "optRememberDesc": {
+    "message": "Was du im Kinomodus wählst, gilt beim nächsten Mal auf dieser Website wieder. Aus: Die Bildanpassung gilt überall, das Tempo wird nicht gespeichert."
+  },
+  "optPrefsTitle": {
+    "message": "Gemerkte Bildanpassung und Tempo"
+  },
+  "optPrefsEmpty": {
+    "message": "Noch nichts gemerkt."
+  },
+  "optDockDesc": {
+    "message": "Öffne die Website und nutze „Chat andocken“ im Symbolleisten-Panel. In einem schmalen Tab steht er unter dem Video."
+  },
+  "optDockEmpty": {
+    "message": "Noch keine angedockten Chats."
+  },
+  "dockLeft": {
+    "message": "Links"
+  },
+  "dockRight": {
+    "message": "Rechts"
+  },
+  "keySlower": {
+    "message": "Langsamer"
+  },
+  "keyFaster": {
+    "message": "Schneller"
+  },
+  "keyNormal": {
+    "message": "Normales Tempo"
+  },
+  "keyPip": {
+    "message": "Bild-im-Bild"
+  },
+  "keyZoomIn": {
+    "message": "Vergrößern"
+  },
+  "keyZoomOut": {
+    "message": "Verkleinern"
+  },
+  "keyZoomReset": {
+    "message": "Zoom zurücksetzen"
+  },
+  "keyDock": {
+    "message": "Chat ein- oder ausblenden"
+  },
+  "optKeyMapTitle": {
+    "message": "Tasten"
+  },
+  "optKeyMapDesc": {
+    "message": "Klicke auf eine Taste und drücke die neue; {{Backspace}} lässt sie leer. {{Strg}}+Scrollen oder Aufziehen zoomt ebenfalls; {{Strg}}+Ziehen oder {{Umschalt}}+Pfeiltasten verschieben das vergrößerte Bild."
+  },
+  "optKeyPress": {
+    "message": "Taste drücken…"
+  },
+  "optKeyNone": {
+    "message": "Keine"
+  },
+  "optKeyTaken": {
+    "message": "„$ARG1$“ ist schon belegt: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optKeyBad": {
+    "message": "Nimm eine Buchstaben-, Ziffern- oder Zeichentaste"
   }
 }

@@ -43,6 +43,9 @@
     overlay:      'ffs-overlay',
     overlayShown: 'ffs-overlay--shown',
     locked:       'ffs-scroll-locked',
+    dock:         'ffs-dock',            // element kept beside the theater
+    dockHandle:   'ffs-dock-handle',
+    cursorIdle:   'ffs-cursor-idle',     // <html>: hide the resting cursor
     picking:      'ffs-picking',        // on <html> while the element picker is up
     pickOutline:  'ffs-pick-outline',
     pickLabel:    'ffs-pick-label',
@@ -125,22 +128,16 @@
     try { return (location.hostname || '').toLowerCase(); } catch { return ''; }
   }
 
-  /** Does the current site opt in to the extension? */
-  function domainMatches(pattern, host) {
-    pattern = String(pattern || '').trim().toLowerCase();
-    if (!pattern) return false;
-    return host === pattern || host.endsWith('.' + pattern);
-  }
+  /** Does a stored domain cover this host? defaults.js, like FFS_bestRule. */
+  const domainMatches = globalThis.FFS_domainMatches;
 
   /** True when the extension should be active on the current host. */
   function extensionActiveHere() {
     if (!settings.masterEnabled) return false;
     const host = currentHostname();
     if (!host) return true; // about:blank / data: etc. — leave enabled
-    for (const rule of (settings.siteRules || [])) {
-      if (domainMatches(rule.domain, host)) return !!rule.enabled;
-    }
-    return settings.defaultEnabled;
+    const rule = globalThis.FFS_bestRule(settings.siteRules, host);
+    return rule ? !!rule.enabled : settings.defaultEnabled;
   }
 
   function pointNearRect(px, py, r, pad) {
@@ -160,7 +157,9 @@
     get theater() { return theater; },
     get overlay() { return overlay; },
     get settings() { return settings; },
+    get iframeTheaterAbove() { return iframeTheaterAbove; },
     CLS, DEFAULTS, ext, t, noopCatch,
+    bestCandidate, isDecorative, pokeResize,
     currentHostname, domainMatches, enterTheater, exitTheater, extensionActiveHere,
     findPlayerHost, getStorageArea, isPageLevel, schedulePositionUpdate, videosDeep,
   };
@@ -174,6 +173,14 @@
     holdFeedSlot, releaseFeedSlot, keepSlotInPlace, settleAfterResize,
   } = loadModule('feed');
   const { startPicker, setIframeSuppression, pickerActive } = loadModule('picker'); // content-picker.js
+  const {                                                      // content-view.js
+    effectiveFit, saveFit, rememberSpeed, applySavedSpeed,
+    startZoom, stopZoom, isZoomed, zoomStep, zoomReset, panStep,
+  } = loadModule('view');
+  const {                                                      // content-dock.js
+    attachDock, detachDock, raiseDock, checkDock, syncDock, toggleDock, startDock, removeDock, dockInfo, theaterBox,
+  } = loadModule('dock');
+  const { maybeAutoEnter, allowEmbed } = loadModule('auto');   // content-auto.js
 
   /* ----------------------------------------------------------------
    * Settings storage (sync with local fallback, e.g. private mode)
@@ -212,8 +219,9 @@
   function applyFit() {
     const video = theater && theater.video;
     if (!video) return;
-    if (settings.fitMode === 'contain') delete video.dataset.ffsFit;
-    else video.dataset.ffsFit = settings.fitMode;
+    const fit = effectiveFit();
+    if (fit === 'contain') delete video.dataset.ffsFit;
+    else video.dataset.ffsFit = fit;
   }
 
   /**
@@ -264,16 +272,15 @@
     ambient = null;
   }
 
-  /** Z in theater: letterbox → fill (crop) → stretch, saved as the default. */
-  async function cycleFit() {
-    const next = FIT_MODES[(FIT_MODES.indexOf(settings.fitMode) + 1) % FIT_MODES.length];
-    settings.fitMode = next;
+  /** Theater key: letterbox → fill (crop) → stretch, remembered for the site. */
+  function cycleFit() {
+    chooseFit(FIT_MODES[(FIT_MODES.indexOf(effectiveFit()) + 1) % FIT_MODES.length]);
+    showToast(t(FIT_TOAST[effectiveFit()]), 1400);
+  }
+
+  function chooseFit(fit) {
+    saveFit(fit);
     applyFit(); // instantly, before the storage round-trip
-    showToast(t(FIT_TOAST[next]), 1400);
-    try {
-      const area = await getStorageArea();
-      await area.set({ fitMode: next });
-    } catch { /* the session still has it */ }
   }
 
   /* ----------------------------------------------------------------
@@ -358,6 +365,7 @@
       syncPreventFlag();
       if (!extensionActiveHere() && theater) exitTheater();
       if (theater && !!ambient !== !!(settings.ambient && theater.video)) startAmbient();
+      syncDock();
       schedulePositionUpdate();
     }).catch(noopCatch);
   });
@@ -383,6 +391,7 @@
     if (theater && (!theater.host.isConnected || (theater.video && !theater.video.isConnected))) {
       exitTheater();
     }
+    checkDock();
 
     const found = deep
       ? videosDeep(document)
@@ -447,7 +456,15 @@
     const ui = { button, lastActive: false, hovered: false, region: null };
 
     // Auto theater (settings.autoSites) when real playback starts.
-    video.addEventListener('playing', () => maybeAutoEnter(video));
+    video.addEventListener('playing', () => {
+      maybeAutoEnter(video);
+      if (theater && theater.video === video) applySavedSpeed(video, true);
+    });
+    if (window.top !== window) { // embeds wait for sound (content-auto.js)
+      video.addEventListener('volumechange', () => { if (!video.paused) maybeAutoEnter(video); });
+    }
+    // The resting cursor hides only while the picture plays.
+    for (const type of ['play', 'pause']) video.addEventListener(type, schedulePositionUpdate);
 
     // Toggle on click…
     button.addEventListener('click', (e) => {
@@ -487,32 +504,6 @@
     });
   }
 
-  /**
-   * Auto theater: on a site listed in settings.autoSites, the theater
-   * opens by itself when a watchable video starts playing. Top frame
-   * only (an embed can't know which site it sits on), once per video
-   * source: after you exit, the same video doesn't pull you back in,
-   * but the next one (YouTube reuses its <video> with a new src) does.
-   */
-  const autoEntered = new WeakMap(); // video → the src it auto-entered for
-
-  function autoTheaterHere() {
-    const host = currentHostname();
-    return !!host && (settings.autoSites || []).some((d) => domainMatches(d, host));
-  }
-
-  function maybeAutoEnter(video) {
-    if (window.top !== window || theater || pickerActive() || iframeTheaterAbove) return;
-    if (!extensionActiveHere() || !autoTheaterHere()) return;
-    if (isDecorative(video) || !video.isConnected) return;
-    const r = video.getBoundingClientRect();
-    if (r.width < MIN_W || r.height < MIN_H) return;
-    const src = video.currentSrc || video.src || '';
-    if (autoEntered.get(video) === src) return;
-    autoEntered.set(video, src);
-    enterTheater(video);
-  }
-
   /** GIF-style / background clips: no button, they're not "watched". */
   function isDecorative(video) {
     return video.muted && video.loop && !video.controls;
@@ -542,7 +533,28 @@
     return hit.contains(video) && looksLikePlayer(hit, video);
   }
 
+  /**
+   * Hide the cursor while it rests on a playing theater picture, like
+   * players do in fullscreen. Never over a control or an open menu, and
+   * not in videoless theaters (a canvas game may need its cursor).
+   */
+  function cursorShouldHide() {
+    if (!theater || !theater.video || theater.video.paused || pickerActive()) return false;
+    if (!mouse.inside || pointerActive() || siteMenuHasFocus()) return false;
+    const { host } = theater;
+    let hit = null;
+    try { hit = document.elementFromPoint(mouse.x, mouse.y); } catch { return false; }
+    if (!hit || !host.contains(hit)) return false;
+    const control = hit.closest(INTERACTIVE_SEL);
+    if (!control || control === host || !host.contains(control)) return true;
+    // A picture-sized "button" is a click-to-pause layer, not a control.
+    const cr = control.getBoundingClientRect();
+    const hr = host.getBoundingClientRect();
+    return cr.width * cr.height >= 0.4 * hr.width * hr.height;
+  }
+
   function updatePositions() {
+    document.documentElement.classList.toggle(CLS.cursorIdle, cursorShouldHide());
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const activeHere = extensionActiveHere();
@@ -550,7 +562,8 @@
     for (const [video, ui] of tracked) {
       const { button } = ui;
       const isActive = !!(theater && theater.video === video);
-      const rect = video.getBoundingClientRect();
+      // In theater: the box it fills (a zoomed video reaches past it).
+      const rect = isActive ? theaterBox() : video.getBoundingClientRect();
 
       let show = false;
       if (!pickerActive() && settings.buttonEnabled && (activeHere || isActive)) {
@@ -805,6 +818,11 @@
     }
     applyFit();
 
+    // Split the tab with a docked chat before the player re-measures.
+    attachDock();
+    startZoom();
+    if (video) applySavedSpeed(video);
+
     // Tell the page-world patch a theater session is live in this frame —
     // a second fullscreen press must find us and EXIT (bug #1).
     try { document.documentElement.dataset.ffsTheater = '1'; } catch { /* ignore */ }
@@ -862,6 +880,8 @@
     }
 
     stopAmbient();
+    stopZoom();
+    detachDock();
     host.classList.remove(CLS.hostActive);
     if (video) {
       video.classList.remove(CLS.videoActive, CLS.videoFill);
@@ -945,6 +965,7 @@
         if (!host.hasAttribute('popover')) host.popover = 'manual';
         host.showPopover();
         theater.usedPopover = true;
+        raiseDock();
         // The exit button must beat the host's top layer too.
         const ui = tracked.get(video);
         if (ui && !ui.button.hasAttribute('popover')) {
@@ -1080,6 +1101,9 @@
    * ================================================================ */
 
   window.addEventListener('mousemove', (e) => {
+    // Browsers may re-send the position when the page changes under a
+    // resting cursor; that is not movement.
+    if (mouse.inside && e.clientX === mouse.x && e.clientY === mouse.y) return;
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     mouse.inside = true;
@@ -1128,39 +1152,52 @@
   }, true);
 
   /* ----------------------------------------------------------------
-   * Theater keys (setting: theaterKeys), only while a theater with a
-   * video is live, only unmodified, never while typing in a field:
-   *   Z      cycle the picture fit
-   *   [ ]    slower / faster      \  back to 1×
-   *   P      picture-in-picture (leaves the theater)
-   * Matched by physical key (e.code) so non-US layouts work; e.key is
-   * the fallback for synthetic events without a code.
+   * Theater keys (settings: theaterKeys, theaterKeyMap), only while a
+   * theater is live, only unmodified, never while typing in a field.
+   * Matched by physical key (e.code) first, so the positions hold on any
+   * layout; then by the printed character. Shift+arrows move a zoomed
+   * picture.
    * -------------------------------------------------------------- */
 
   const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+  const NO_REPEAT = new Set(['fit', 'pip', 'dock', 'zoomReset']);
+  const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
   function theaterKeyAction(e) {
-    const k = (e.key || '').toLowerCase();
-    if (e.code === 'KeyZ' || k === 'z') return 'fit';
-    if (e.code === 'BracketLeft' || k === '[') return 'slower';
-    if (e.code === 'BracketRight' || k === ']') return 'faster';
-    if (e.code === 'Backslash' || k === '\\') return 'normal';
-    if (e.code === 'KeyP' || k === 'p') return 'pip';
-    return null;
+    const map = Object.entries(globalThis.FFS_keyMap(settings.theaterKeyMap)).filter(([, k]) => k);
+    const char = (e.key || '').toLowerCase();
+    const hit = map.find(([, k]) => e.code && k.code === e.code) || map.find(([, k]) => k.key === char);
+    return hit ? hit[0] : null;
+  }
+
+  /** Run a theater key; false leaves the key to the page. */
+  function runTheaterKey(action, repeat) {
+    const { video } = theater;
+    if (action === 'dock') return repeat || toggleDock();
+    if (!video) return false;
+    if (action === 'zoomReset' && !isZoomed()) return false;
+    if (repeat && NO_REPEAT.has(action)) return true;
+    if (action === 'fit') cycleFit();
+    else if (action === 'pip') enterPictureInPicture(video);
+    else if (action === 'zoomIn') zoomStep(1);
+    else if (action === 'zoomOut') zoomStep(-1);
+    else if (action === 'zoomReset') zoomReset();
+    else stepSpeed(video, action);
+    return true;
   }
 
   window.addEventListener('keydown', (e) => {
-    if (!theater || !theater.video || pickerActive() || !settings.theaterKeys) return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-    const action = theaterKeyAction(e);
-    if (!action) return;
-    if (isEditableTarget(e)) return;
+    if (!theater || pickerActive() || !settings.theaterKeys) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.shiftKey) {
+      if (!ARROWS[e.key] || !isZoomed() || isEditableTarget(e)) return;
+      panStep(...ARROWS[e.key]);
+    } else {
+      const action = theaterKeyAction(e);
+      if (!action || isEditableTarget(e) || !runTheaterKey(action, e.repeat)) return;
+    }
     e.preventDefault();
     e.stopPropagation();
-    if (e.repeat && (action === 'fit' || action === 'pip')) return;
-    if (action === 'fit') cycleFit();
-    else if (action === 'pip') enterPictureInPicture(theater.video);
-    else stepSpeed(theater.video, action);
   }, true);
 
   function stepSpeed(video, action) {
@@ -1170,6 +1207,7 @@
     else if (action === 'slower') next = [...SPEEDS].reverse().find((s) => s < cur - 1e-6) ?? SPEEDS[0];
     try { video.playbackRate = next; } catch { /* site guards it */ }
     showToast(t('toastSpeed', video.playbackRate), 1200);
+    rememberSpeed(video.playbackRate);
   }
 
   /**
@@ -1284,6 +1322,32 @@
     enterFromTarget(theaterFromTarget(e.target));
   }, true);
 
+  /* ----------------------------------------------------------------
+   * Shift + the player's fullscreen button = real fullscreen, once.
+   * injected.js lets the request through and announces it; a native
+   * <video controls> button never calls requestFullscreen from the page,
+   * so the safety net below also checks the last gesture itself.
+   * -------------------------------------------------------------- */
+  const REAL_FS_WINDOW_MS = 1500;    // gesture → fullscreen, as in injected.js
+  const REAL_FS_TRANSITION_MS = 5000; // announced request → fullscreenchange
+  let shiftGestureAt = 0;
+  let realRequestedAt = 0;
+  let realFullscreen = false; // the current real fullscreen was asked for
+
+  for (const type of ['pointerdown', 'mousedown', 'keydown', 'dblclick']) {
+    window.addEventListener(type, (e) => {
+      shiftGestureAt = e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey ? Date.now() : 0;
+    }, { capture: true, passive: true });
+  }
+
+  document.addEventListener('ffs:real-fullscreen', () => {
+    realRequestedAt = Date.now();
+    if (theater) exitTheater(); // synchronously: the request follows
+    if (iframeTheaterAbove) {
+      try { ext.runtime.sendMessage({ type: 'ffs:esc-request' }).catch(noopCatch); } catch { /* noop */ }
+    }
+  });
+
   /**
    * Safety net: if real fullscreen still slipped through (page cached
    * the original method, CSP blocked injection, …), back out of it.
@@ -1291,9 +1355,17 @@
    * reroute into theater mode.
    */
   document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) realFullscreen = false;
     if (!settings.preventNativeFullscreen || !extensionActiveHere()) return;
     const el = document.fullscreenElement;
     if (!el) return;
+    const now = Date.now();
+    if (realFullscreen || now - realRequestedAt < REAL_FS_TRANSITION_MS || now - shiftGestureAt < REAL_FS_WINDOW_MS) {
+      realFullscreen = true;
+      realRequestedAt = 0;
+      if (theater) exitTheater();
+      return;
+    }
 
     const video = el instanceof HTMLVideoElement
       ? el
@@ -1426,6 +1498,37 @@
         if (!theater) return undefined;
         clearLayerRule().then(() => sendResponse(theaterInfo()), () => sendResponse(theaterInfo()));
         return true;
+
+      // Panel's fit buttons: the frame with the live theater applies (and
+      // remembers) it for its own site; without one the panel saves it.
+      case 'ffs:set-fit':
+        if (!theater || !theater.video || !FIT_MODES.includes(msg.fit)) return undefined;
+        chooseFit(msg.fit);
+        sendResponse({ fit: effectiveFit() });
+        return undefined;
+
+      case 'ffs:fit-info':
+        if (theater && theater.video) sendResponse({ fit: effectiveFit() });
+        return undefined;
+
+      // Panel's "Chat beside the video" card: the page's own (top) frame.
+      case 'ffs:dock-info':
+        if (window.top === window) sendResponse(dockInfo());
+        return undefined;
+
+      case 'ffs:dock-start':
+        if (window.top === window && extensionActiveHere()) startDock(!!msg.pick);
+        break;
+
+      case 'ffs:dock-remove':
+        if (window.top !== window) return undefined;
+        removeDock().then(() => sendResponse(dockInfo()));
+        return true;
+
+      // An embed's video started: is this an auto theater site?
+      case 'ffs:auto-embed':
+        if (window.top === window) sendResponse(allowEmbed(msg.token));
+        return undefined;
 
       // Right-click → "Fake fullscreen this video" (background routes it
       // to the frame the menu was opened in).
