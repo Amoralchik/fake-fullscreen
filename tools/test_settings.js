@@ -74,6 +74,35 @@ console.log('2b. Rule lookup: the most specific domain wins');
   check('no rules, malformed rules', best(undefined, 'a.com') === null && best([null, {}], 'a.com') === null);
 }
 
+console.log('2c. Per-site fit and speed, docks, theater keys');
+{
+  const set = ctx.FFS_withSitePref;
+  const get = ctx.FFS_sitePref;
+  const j = JSON.stringify;
+  let p = set([], 'www.a.com', 'fit', 'cover', 'contain');
+  check('stored without www.', j(p) === '[{"domain":"a.com","fit":"cover"}]', p);
+  p = set(p, 'a.com', 'speed', 1.5, 1);
+  check('fit and speed share an entry', p.length === 1 && get(p, 'x.a.com', 'speed') === 1.5 && get(p, 'a.com', 'fit') === 'cover', p);
+  const sub = set(p, 'x.a.com', 'speed', 1, 1);
+  check('a subdomain can go back to the default', get(sub, 'x.a.com', 'speed') === 1 && get(sub, 'x.a.com', 'fit') === 'cover', sub);
+  p = set(set(p, 'a.com', 'speed', 1, 1), 'a.com', 'fit', 'contain', 'contain');
+  check('default values leave nothing behind', p.length === 0, p);
+  let many = [];
+  for (let i = 0; i < 150; i++) many = set(many, `s${i}.com`, 'fit', 'cover', 'contain');
+  check('the list is capped, newest kept', many.length === 100 && many[0].domain === 's149.com');
+
+  const { settings: s } = sanitize({
+    sitePrefs: [{ domain: 'a.com', fit: 'zoom', speed: 99 }, { domain: 'b.com', fit: 'nope' }],
+    siteDocks: [{ domain: 'a.com', selector: ' #chat ', width: 5 }, { domain: 'b.com' }],
+    dockSide: 'top',
+    theaterKeyMap: { fit: { code: 'KeyX', key: 'X' }, pip: null, slower: { code: 'Escape', key: 'Escape' }, evil: 1 },
+  });
+  check('site prefs cleaned', j(s.sitePrefs) === '[{"domain":"a.com","speed":16}]', s.sitePrefs);
+  check('docks cleaned', j(s.siteDocks) === '[{"domain":"a.com","selector":"#chat","width":200}]' && !('dockSide' in s), s.siteDocks);
+  check('keys cleaned', s.theaterKeyMap.fit.key === 'x' && s.theaterKeyMap.pip === null &&
+    s.theaterKeyMap.slower.key === '[' && !('evil' in s.theaterKeyMap), s.theaterKeyMap);
+}
+
 console.log('3. Translations (_locales)');
 {
   const root = path.join(__dirname, '..');
@@ -95,11 +124,11 @@ console.log('3. Translations (_locales)');
     const html = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of html.matchAll(/data-i18n(?:-[a-z-]+)?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
   }
-  for (const f of ['content.js', 'popup.js', 'options.js', 'background.js']) {
+  for (const f of fs.readdirSync(root).filter((n) => n.endsWith('.js'))) {
     const js = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of js.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
     for (const m of js.matchAll(/getMessage\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
-    for (const m of js.matchAll(/'(toast[A-Za-z]+|pop[A-Z][A-Za-z]+|opt[A-Z][A-Za-z]+|layers[1N])'/g)) used.add(m[1]);
+    for (const m of js.matchAll(/'(toast[A-Za-z]+|pop[A-Z][A-Za-z]+|opt[A-Z][A-Za-z]+|layers[1N]|key[A-Z][A-Za-z]+)'/g)) used.add(m[1]);
   }
   const manifest = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
   for (const m of manifest.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)) used.add(m[1]);

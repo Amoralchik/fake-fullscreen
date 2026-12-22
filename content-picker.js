@@ -25,7 +25,9 @@
       videosDeep,
     } = c;
 
-    let picker = null; // { outline, label, hint, current, mx, my }
+    // `ask`: another module's question (content-dock.js) instead of the
+    // usual pick-to-theater — { hint, refine(el), onPick(el), onCancel() }.
+    let picker = null; // { ask, outline, label, hint, current, mx, my }
 
     /* ================================================================
      * Element picker — "Select element…" from the control panel
@@ -102,11 +104,11 @@
     /** Never let the picker select the extension's own widgets. */
     function isOwnUi(el) {
       return !!(el && el.closest && el.closest(
-        '.ffs-btn, .ffs-overlay, .ffs-pick-outline, .ffs-pick-label, .ffs-pick-hint, .ffs-toast'
+        '.ffs-btn, .ffs-dock-handle, .ffs-overlay, .ffs-pick-outline, .ffs-pick-label, .ffs-pick-hint, .ffs-toast'
       ));
     }
 
-    function startPicker() {
+    function startPicker(ask = null) {
       if (window.top !== window) return; // the mouse only reaches the top document
       if (!extensionActiveHere()) return;
       if (c.theater) exitTheater(); // start from a clean slate
@@ -118,13 +120,13 @@
       label.className = CLS.pickLabel;
       const hint = document.createElement('div');
       hint.className = CLS.pickHint;
-      hint.textContent = t('pickHint');
+      hint.textContent = ask ? ask.hint : t('pickHint');
       const root = document.documentElement || document.body;
       root.appendChild(outline);
       root.appendChild(label);
       root.appendChild(hint);
 
-      picker = { outline, label, hint, current: null, mx: -1, my: -1 };
+      picker = { ask, outline, label, hint, current: null, mx: -1, my: -1 };
       root.classList.add(CLS.picking);
 
       window.addEventListener('mousemove', onPickerMove, { capture: true, passive: true });
@@ -174,6 +176,7 @@
       let el = null;
       try { el = document.elementFromPoint(e.clientX, e.clientY); } catch { /* ignore */ }
       if (isOwnUi(el)) el = null;
+      if (picker.ask) el = picker.ask.refine(el);
       if (picker.current === el) return;
       picker.current = el;
       drawPicker();
@@ -185,17 +188,37 @@
     }
 
     function onPickerKey(e) {
-      if (!picker || e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      stopPicker();
+      if (!picker) return;
+      if (picker.ask && picker.current && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        resizePick(e.key === 'ArrowUp');
+        return;
+      }
+      if (e.key !== 'Escape') return;
+      onPickerCancel(e);
+    }
+
+    /** ↑ the element around the current one, ↓ the one inside, at the cursor. */
+    function resizePick(outward) {
+      const { current, mx, my } = picker;
+      let next = current.parentElement;
+      if (!outward) {
+        next = document.elementFromPoint(mx, my);
+        while (next && next !== current && next.parentElement !== current) next = next.parentElement;
+      }
+      if (!next || isPageLevel(next)) return;
+      picker.current = next;
+      drawPicker();
     }
 
     function onPickerCancel(e) {
       if (!picker) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      const { ask } = picker;
       stopPicker();
+      if (ask) ask.onCancel();
     }
 
     function onPickerClick(e) {
@@ -221,6 +244,13 @@
     }
 
     function attemptPick(el) {
+      const { ask } = picker;
+      if (ask) {
+        if (!ask.onPick(picker.current || ask.refine(el))) return; // refused: keep picking
+        stopPicker();
+        swallowClicksBriefly();
+        return;
+      }
       const pick = resolvePick(el);
       if (!pick) {
         showToast(t('pickPage'));

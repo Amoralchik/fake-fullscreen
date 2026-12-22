@@ -25,7 +25,7 @@ function layersText(levels) {
 
 /** Keys this panel touches, with their defaults from defaults.js. */
 const PANEL_DEFAULTS = Object.fromEntries(
-  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode']
+  ['masterEnabled', 'preventNativeFullscreen', 'buttonEnabled', 'defaultEnabled', 'siteRules', 'autoSites', 'fitMode', 'rememberSite', 'sitePrefs']
     .map((k) => [k, structuredClone(globalThis.FFS_DEFAULTS[k])]),
 );
 
@@ -137,22 +137,34 @@ async function init() {
     });
   }
 
-  // Picture fit — content scripts re-apply it live via storage.onChanged.
+  const info = await detectActiveSite();
+
+  // Picture fit. A live theater applies and remembers it itself (its
+  // frame may be an embed of another site); without one it is saved for
+  // this site, or as the default where there is no site to save it for.
   const fitBtns = $('fitMode').querySelectorAll('[data-fit]');
+  const fitHost = state.rememberSite && info && info.hostname ? info.hostname : '';
+  const live = await askTheaterFrame('ffs:fit-info');
+  let fit = (live && live.fit) ||
+    (fitHost && globalThis.FFS_sitePref(state.sitePrefs, fitHost, 'fit')) || state.fitMode;
   const renderFit = () => {
-    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === state.fitMode));
+    for (const b of fitBtns) b.setAttribute('aria-pressed', String(b.dataset.fit === fit));
   };
   renderFit();
   for (const b of fitBtns) {
-    b.addEventListener('click', () => {
-      state.fitMode = b.dataset.fit;
+    b.addEventListener('click', async () => {
+      fit = b.dataset.fit;
       renderFit();
-      setKey('fitMode', state.fitMode);
+      if (await askTheaterFrame('ffs:set-fit', { fit })) return;
+      if (fitHost) {
+        const area = await getStorageArea();
+        const { sitePrefs } = await area.get({ sitePrefs: [] });
+        setKey('sitePrefs', globalThis.FFS_withSitePref(sitePrefs, fitHost, 'fit', fit, state.fitMode));
+      } else setKey('fitMode', fit);
     });
   }
 
   // Site card
-  const info = await detectActiveSite();
   renderSiteCard(info);
 
   // Action buttons — need a page our content script can reach, with
@@ -182,6 +194,9 @@ async function init() {
     }
     window.close();
   });
+
+  // Chat beside the video.
+  initDockCard(usable);
 
   // "Player layer" card (only while a theater is live in this tab).
   initLayerCard();
@@ -215,6 +230,33 @@ async function init() {
   // Footer
   $('openOptions').addEventListener('click', () => {
     ext.runtime.openOptionsPage();
+    window.close();
+  });
+}
+
+/* ------------------------------------------------------------------
+ * Chat beside the video — answered by the page's top frame.
+ * ---------------------------------------------------------------- */
+
+async function initDockCard(usable) {
+  const start = $('dockStart');
+  const pick = $('dockPick');
+  let docked = false;
+  const render = (dock) => {
+    docked = !!(dock && (dock.live || dock.selector));
+    start.textContent = t(docked ? 'popDockRemove' : 'popDockStart');
+    $('dockDesc').title = (dock && dock.selector) || '';
+  };
+  start.disabled = pick.disabled = !usable;
+  if (!usable) return;
+  render(await askTheaterFrame('ffs:dock-info'));
+  start.addEventListener('click', async () => {
+    if (docked) { render(await askTheaterFrame('ffs:dock-remove')); return; }
+    await askTheaterFrame('ffs:dock-start');
+    window.close();
+  });
+  pick.addEventListener('click', async () => {
+    await askTheaterFrame('ffs:dock-start', { pick: true });
     window.close();
   });
 }

@@ -219,9 +219,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('] speeds the video up in a real browser',
       (await page.evaluate(() => document.getElementById('vid').playbackRate)) === 1.25);
     await page.keyboard.press('\\');
-    check('choice is saved', (await sw.evaluate(async () => (await chrome.storage.sync.get('fitMode')).fitMode)) === 'cover');
+    await sleep(700);
+    const savedPref = await sw.evaluate(async () => (await chrome.storage.sync.get('sitePrefs')).sitePrefs?.[0]);
+    check('choice is saved for the site', savedPref?.domain === '127.0.0.1' && savedPref.fit === 'cover', savedPref);
+    const fitTab = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id);
     const extIdFit = new URL(sw.url()).host;
     const panel = await ctx.newPage();
+    await panel.addInitScript((id) => { chrome.tabs.query = async () => [{ id }]; }, fitTab);
     await panel.goto(`chrome-extension://${extIdFit}/popup.html`);
     await sleep(300);
     check('panel shows the saved fit',
@@ -234,7 +238,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.keyboard.press('Escape');
     await sleep(200);
     check('exit restores the page\'s own fit', (await fit()) !== 'fill', await fit());
-    await sw.evaluate(() => chrome.storage.sync.set({ fitMode: 'contain' }));
+    await sw.evaluate(() => chrome.storage.sync.set({ sitePrefs: [] }));
     await sleep(200);
 
     console.log('5c. Ambient glow paints the frame behind the letterbox');

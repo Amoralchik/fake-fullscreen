@@ -149,8 +149,7 @@
     "message": "Show the floating button on videos"
   },
   "popFitDesc": {
-    "message": "Press {{Z}} in theater mode to cycle",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Remembered for each site"
   },
   "popToggle": {
     "message": "Theater mode for this tab's video"
@@ -334,8 +333,7 @@
     "message": "Theater keys"
   },
   "optKeysDesc": {
-    "message": "In theater mode: {{Z}} picture fit · {{[}} {{]}} speed, {{\\}} back to 1× · {{P}} picture-in-picture. Turn off if a site uses these keys itself.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Single-key shortcuts and Ctrl+scroll zoom in theater mode, never while you type. Change the keys below if a site needs one itself."
   },
   "optClickOutTitle": {
     "message": "Click outside the video exits theater mode"
@@ -362,8 +360,7 @@
     "message": "Fill the black bars around the picture with a soft glow of its colors. Uses a little more CPU; protected (DRM) video stays black."
   },
   "optFitDesc": {
-    "message": "How the video fills the theater. Press {{Z}} in theater mode to cycle.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "How the video fills the theater, on sites where you haven't chosen another fit."
   },
   "optDefaultTitle": {
     "message": "Default for sites without a rule"
@@ -486,5 +483,118 @@
   },
   "optSaved": {
     "message": "Saved ✓"
+  },
+  "toastZoom": {
+    "message": "Zoom $ARG1$%",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dockTitle": {
+    "message": "Chat beside the video"
+  },
+  "dockResize": {
+    "message": "Drag to resize the chat"
+  },
+  "pickDockHint": {
+    "message": "Click the chat to keep beside the video · ↑ ↓ larger or smaller selection · Esc cancels"
+  },
+  "toastDockInside": {
+    "message": "That can't sit beside the video. Pick something outside the player"
+  },
+  "toastDockNoVideo": {
+    "message": "No video to show it beside yet. Open theater mode when one is playing"
+  },
+  "toastDockSession": {
+    "message": "Docked until you leave this page. This element can't be remembered"
+  },
+  "popDockDesc": {
+    "message": "Keep the live chat, or anything else, in view"
+  },
+  "popDockStart": {
+    "message": "Dock chat"
+  },
+  "popDockPick": {
+    "message": "Choose…"
+  },
+  "popDockRemove": {
+    "message": "Undock"
+  },
+  "optRememberTitle": {
+    "message": "Remember fit and speed per site"
+  },
+  "optRememberDesc": {
+    "message": "What you choose in theater mode comes back the next time on that site. Off: the fit applies everywhere and speed is not saved."
+  },
+  "optPrefsTitle": {
+    "message": "Remembered fit and speed"
+  },
+  "optPrefsEmpty": {
+    "message": "Nothing remembered yet."
+  },
+  "optDockDesc": {
+    "message": "Open the site and use “Dock chat” in the toolbar panel. In a narrow tab it goes below the video."
+  },
+  "optDockEmpty": {
+    "message": "No docked chats yet."
+  },
+  "dockLeft": {
+    "message": "Left"
+  },
+  "dockRight": {
+    "message": "Right"
+  },
+  "keySlower": {
+    "message": "Slower"
+  },
+  "keyFaster": {
+    "message": "Faster"
+  },
+  "keyNormal": {
+    "message": "Normal speed"
+  },
+  "keyPip": {
+    "message": "Picture-in-picture"
+  },
+  "keyZoomIn": {
+    "message": "Zoom in"
+  },
+  "keyZoomOut": {
+    "message": "Zoom out"
+  },
+  "keyZoomReset": {
+    "message": "Reset zoom"
+  },
+  "keyDock": {
+    "message": "Show or hide the chat"
+  },
+  "optKeyMapTitle": {
+    "message": "Keys"
+  },
+  "optKeyMapDesc": {
+    "message": "Click a key, then press the new one; {{Backspace}} leaves it empty. {{Ctrl}}+scroll or a pinch also zooms; {{Ctrl}}+drag or {{Shift}}+arrows move the zoomed picture.",
+    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+  },
+  "optKeyPress": {
+    "message": "Press a key…"
+  },
+  "optKeyNone": {
+    "message": "None"
+  },
+  "optKeyTaken": {
+    "message": "“$ARG1$” is already used: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optKeyBad": {
+    "message": "Use a letter, digit or symbol key"
   }
 }

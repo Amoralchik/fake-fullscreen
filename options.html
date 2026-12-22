@@ -143,6 +143,22 @@
     .import-note { margin-bottom: 0; color: var(--ink-2); font: 12px var(--mono); }
     .import-note:empty { display: none; }
 
+    /* Theater keys editor */
+    ul.key-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 6px 18px;
+    }
+    .key-list li { display: flex; align-items: center; gap: 10px; }
+    .key-list li span { flex: 1; font-size: 13px; }
+    .key-list .btn { min-width: 64px; text-transform: none; }
+    .key-list .btn.listening { background: var(--acid); color: var(--on-acid); }
+    #theaterKeyError { margin-top: 8px; }
+    #dockSide { max-width: 240px; margin: 8px 0; }
+
     .shortcut-hint {
       margin-top: 4px;
       padding: 16px 18px;
@@ -238,7 +254,20 @@
           <label class="row">
             <span class="switch"><input type="checkbox" id="theaterKeys" /><span class="track"></span><span class="knob"></span></span>
             <span class="row-text"><b data-i18n="optKeysTitle">Theater keys</b>
-              <span data-i18n="optKeysDesc">In theater mode: <kbd>Z</kbd> picture fit · <kbd>[</kbd> <kbd>]</kbd> speed, <kbd>\</kbd> back to 1× · <kbd>P</kbd> picture-in-picture. Turn off if a site uses these keys itself.</span></span>
+              <span data-i18n="optKeysDesc">Single-key shortcuts and Ctrl+scroll zoom in theater mode, never while you type. Change the keys below if a site needs one itself.</span></span>
+          </label>
+
+          <div class="field keys">
+            <div class="row-text"><b data-i18n="optKeyMapTitle">Keys</b>
+              <span data-i18n="optKeyMapDesc">Click a key, then press the new one; <kbd>Backspace</kbd> leaves it empty. <kbd>Ctrl</kbd>+scroll or a pinch also zooms; <kbd>Ctrl</kbd>+drag or <kbd>Shift</kbd>+arrows move the zoomed picture.</span></div>
+            <ul id="theaterKeyList" class="key-list"></ul>
+            <p id="theaterKeyError" class="field-error" role="alert"></p>
+          </div>
+
+          <label class="row">
+            <span class="switch"><input type="checkbox" id="rememberSite" /><span class="track"></span><span class="knob"></span></span>
+            <span class="row-text"><b data-i18n="optRememberTitle">Remember fit and speed per site</b>
+              <span data-i18n="optRememberDesc">What you choose in theater mode comes back the next time on that site. Off: the fit applies everywhere and speed is not saved.</span></span>
           </label>
 
           <label class="row">
@@ -267,7 +296,7 @@
         </div>
         <div class="field">
           <div class="row-text"><b data-i18n="fitTitle">Picture fit</b>
-            <span data-i18n="optFitDesc">How the video fills the theater. Press <kbd>Z</kbd> in theater mode to cycle.</span></div>
+            <span data-i18n="optFitDesc">How the video fills the theater, on sites where you haven't chosen another fit.</span></div>
           <div data-i18n-aria-label="fitTitle" class="seg" id="fitMode" role="group" aria-label="Picture fit">
             <button data-i18n="fitContain" data-i18n-title="fitContainTip" type="button" class="btn btn-sm" data-fit="contain" title="Whole picture, black bars where the shape differs">Letterbox</button>
             <button data-i18n="fitCover" data-i18n-title="fitCoverTip" type="button" class="btn btn-sm" data-fit="cover" title="Fill the tab, cropping the edges">Fill (crop)</button>
@@ -311,6 +340,21 @@
             <button data-i18n="add" id="addAuto" class="btn btn-ink" type="button">Add</button>
           </div>
           <ul data-i18n-data-empty="optAutoEmpty" data-empty="No sites yet — theater opens only when you ask." id="autoList" class="rule-list"></ul>
+        </div>
+
+        <div class="field">
+          <div class="row-text"><b data-i18n="optPrefsTitle">Remembered fit and speed</b></div>
+          <ul data-i18n-data-empty="optPrefsEmpty" data-empty="Nothing remembered yet." id="prefList" class="rule-list"></ul>
+        </div>
+
+        <div class="field">
+          <div class="row-text"><b data-i18n="dockTitle">Chat beside the video</b>
+            <span data-i18n="optDockDesc">Open the site and use “Dock chat” in the toolbar panel. In a narrow tab it goes below the video.</span></div>
+          <div data-i18n-aria-label="dockTitle" class="seg" id="dockSide" role="group" aria-label="Chat beside the video">
+            <button data-i18n="dockLeft" type="button" class="btn btn-sm" data-side="left">Left</button>
+            <button data-i18n="dockRight" type="button" class="btn btn-sm" data-side="right">Right</button>
+          </div>
+          <ul data-i18n-data-empty="optDockEmpty" data-empty="No docked chats yet." id="dockList" class="rule-list"></ul>
         </div>
 
         <div class="field">

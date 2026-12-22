@@ -149,8 +149,7 @@
     "message": "Afficher le bouton flottant sur les vidéos"
   },
   "popFitDesc": {
-    "message": "Appuyez sur {{Z}} en mode cinéma pour changer",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Mémorisé pour chaque site"
   },
   "popToggle": {
     "message": "Mode cinéma pour la vidéo de cet onglet"
@@ -334,8 +333,7 @@
     "message": "Touches cinéma"
   },
   "optKeysDesc": {
-    "message": "En mode cinéma : {{Z}} cadrage · {{[}} {{]}} vitesse, {{\\}} retour à 1× · {{P}} image dans l'image. Désactivez si un site utilise ces touches.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Raccourcis à une touche et zoom avec Ctrl+molette en mode cinéma, jamais pendant la saisie. Changez les touches ci-dessous si un site en a besoin."
   },
   "optClickOutTitle": {
     "message": "Un clic hors de la vidéo quitte le mode cinéma"
@@ -362,8 +360,7 @@
     "message": "Remplit les bandes noires autour de l'image d'une douce lueur de ses couleurs. Utilise un peu plus de CPU ; la vidéo protégée (DRM) reste noire."
   },
   "optFitDesc": {
-    "message": "Comment la vidéo remplit le cinéma. Appuyez sur {{Z}} en mode cinéma pour changer.",
-    "description": "Markup: {{x}} = key, `x` = code, **x** = bold."
+    "message": "Comment la vidéo remplit le cinéma, sur les sites où vous n'avez pas choisi un autre cadrage."
   },
   "optDefaultTitle": {
     "message": "Par défaut pour les sites sans règle"
@@ -486,5 +483,117 @@
   },
   "optSaved": {
     "message": "Enregistré ✓"
+  },
+  "toastZoom": {
+    "message": "Zoom $ARG1$ %",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dockTitle": {
+    "message": "Chat à côté de la vidéo"
+  },
+  "dockResize": {
+    "message": "Faites glisser pour redimensionner le chat"
+  },
+  "pickDockHint": {
+    "message": "Cliquez sur le chat à garder à côté de la vidéo · ↑ ↓ sélection plus grande ou plus petite · Échap annule"
+  },
+  "toastDockInside": {
+    "message": "Impossible de le placer à côté de la vidéo. Choisissez un élément hors du lecteur"
+  },
+  "toastDockNoVideo": {
+    "message": "Pas encore de vidéo. Ouvrez le mode cinéma quand une vidéo est en lecture"
+  },
+  "toastDockSession": {
+    "message": "Ancré jusqu'à ce que vous quittiez la page. Cet élément ne peut pas être mémorisé"
+  },
+  "popDockDesc": {
+    "message": "Gardez le chat en direct, ou autre chose, sous les yeux"
+  },
+  "popDockStart": {
+    "message": "Ancrer le chat"
+  },
+  "popDockPick": {
+    "message": "Choisir…"
+  },
+  "popDockRemove": {
+    "message": "Détacher"
+  },
+  "optRememberTitle": {
+    "message": "Mémoriser le cadrage et la vitesse par site"
+  },
+  "optRememberDesc": {
+    "message": "Vos choix en mode cinéma reviennent la prochaine fois sur ce site. Désactivé : le cadrage s'applique partout et la vitesse n'est pas enregistrée."
+  },
+  "optPrefsTitle": {
+    "message": "Cadrage et vitesse mémorisés"
+  },
+  "optPrefsEmpty": {
+    "message": "Rien de mémorisé pour l'instant."
+  },
+  "optDockDesc": {
+    "message": "Ouvrez le site et utilisez « Ancrer le chat » dans le panneau. Dans un onglet étroit, il passe sous la vidéo."
+  },
+  "optDockEmpty": {
+    "message": "Aucun chat ancré pour l'instant."
+  },
+  "dockLeft": {
+    "message": "Gauche"
+  },
+  "dockRight": {
+    "message": "Droite"
+  },
+  "keySlower": {
+    "message": "Plus lent"
+  },
+  "keyFaster": {
+    "message": "Plus rapide"
+  },
+  "keyNormal": {
+    "message": "Vitesse normale"
+  },
+  "keyPip": {
+    "message": "Image dans l'image"
+  },
+  "keyZoomIn": {
+    "message": "Zoom avant"
+  },
+  "keyZoomOut": {
+    "message": "Zoom arrière"
+  },
+  "keyZoomReset": {
+    "message": "Réinitialiser le zoom"
+  },
+  "keyDock": {
+    "message": "Afficher ou masquer le chat"
+  },
+  "optKeyMapTitle": {
+    "message": "Touches"
+  },
+  "optKeyMapDesc": {
+    "message": "Cliquez sur une touche, puis appuyez sur la nouvelle ; {{Retour arrière}} la laisse vide. {{Ctrl}}+molette ou un pincement zoome aussi ; {{Ctrl}}+glisser ou {{Maj}}+flèches déplacent l'image agrandie."
+  },
+  "optKeyPress": {
+    "message": "Appuyez…"
+  },
+  "optKeyNone": {
+    "message": "Aucune"
+  },
+  "optKeyTaken": {
+    "message": "« $ARG1$ » est déjà utilisée : $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optKeyBad": {
+    "message": "Utilisez une lettre, un chiffre ou un symbole"
   }
 }

@@ -4,7 +4,8 @@
 #   unit      defaults + import sanitizer (tools/test_settings.js) and jsdom
 #             tests of the real content script (tools/test_picker.js)
 #   e2e       the extension loaded into Playwright's Chromium, headless:
-#             custom player + fullscreen redirect, and a virtualized feed
+#             custom player + fullscreen redirect, a virtualized feed, and
+#             site memory / zoom / docked chat / keys / embeds
 #   lint      ESLint (no-undef / no-unused-vars) and the AMO linter on the
 #             Firefox package, as the release does
 name: Test
@@ -68,6 +69,11 @@ jobs:
         env:
           FFS_EXT_DIR: dist/chromium
         run: node tools/test_e2e_feed.js "$CHROMIUM"
+
+      - name: Site memory, zoom, docked chat, embeds e2e
+        env:
+          FFS_EXT_DIR: dist/chromium
+        run: node tools/test_e2e_extras.js "$CHROMIUM"
 
   lint:
     runs-on: ubuntu-latest

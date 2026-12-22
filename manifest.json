@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "default_locale": "en",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "homepage_url": "https://theater.amochi.dev/",
   "description": "__MSG_extDescription__",
   "browser_specific_settings": {
@@ -77,6 +77,9 @@
         "content-layers.js",
         "content-feed.js",
         "content-picker.js",
+        "content-view.js",
+        "content-dock.js",
+        "content-auto.js",
         "content.js"
       ],
       "css": [

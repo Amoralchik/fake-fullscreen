@@ -174,7 +174,7 @@
     <div class="row" style="padding-bottom:4px">
       <div class="label">
         <b data-i18n="fitTitle">Picture fit</b>
-        <span data-i18n="popFitDesc">Press <kbd>Z</kbd> in theater mode to cycle</span>
+        <span data-i18n="popFitDesc">Remembered for each site</span>
       </div>
     </div>
     <div data-i18n-aria-label="fitTitle" class="seg" id="fitMode" role="group" aria-label="Picture fit" style="padding-bottom:10px">
@@ -183,6 +183,21 @@
       <button data-i18n="fitFill" data-i18n-title="fitFillTip" type="button" class="btn btn-sm" data-fit="fill" title="Fill the tab, distorting the picture">Stretch</button>
     </div>
   </section>
+
+  <!-- Chat (or anything) beside the theater -->
+  <section id="dockSection">
+    <div class="row" style="padding-bottom:4px">
+      <div class="label">
+        <b data-i18n="dockTitle">Chat beside the video</b>
+        <span data-i18n="popDockDesc" id="dockDesc">Keep the live chat, or anything else, in view</span>
+      </div>
+    </div>
+    <div class="seg" style="padding-bottom:10px">
+      <button data-i18n="popDockStart" id="dockStart" type="button" class="btn btn-sm" disabled>Dock chat</button>
+      <button data-i18n="popDockPick" id="dockPick" type="button" class="btn btn-sm" disabled>Choose…</button>
+    </div>
+  </section>
+
   <!-- Actions: theater the tab's video, or pick any element -->
   <section class="actions">
     <button data-i18n="popToggle" id="toggleTheater" class="btn btn-acid" type="button" disabled>

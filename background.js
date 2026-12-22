@@ -94,7 +94,7 @@ function resolveProbe(id) {
  * Wiring
  * ---------------------------------------------------------------- */
 
-ext.runtime.onMessage.addListener((msg, sender) => {
+ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return;
 
   switch (msg.type) {
@@ -133,6 +133,14 @@ ext.runtime.onMessage.addListener((msg, sender) => {
         safeSend(sender.tab.id, { type: 'ffs:iframe-theater', active: !!msg.active });
       }
       break;
+    }
+
+    // Auto theater in an embed: only the top frame knows the site.
+    case 'ffs:auto-embed': {
+      if (!sender.tab) break;
+      ext.tabs.sendMessage(sender.tab.id, { type: 'ffs:auto-embed', token: msg.token }, { frameId: 0 })
+        .then((ok) => sendResponse(!!ok), () => sendResponse(false));
+      return true; // async sendResponse
     }
 
     // Control panel's "Theater mode" button: same path as the shortcut.

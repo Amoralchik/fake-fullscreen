@@ -32,6 +32,7 @@ const CHECKBOXES = [
   'hideNativeControls',
   'clickOutsideExits',
   'theaterKeys',
+  'rememberSite',
   'ambient',
 ];
 
@@ -258,6 +259,121 @@ function renderFit() {
   }
 }
 
+/** A read-only list entry: domain, what is stored for it, remove. */
+function storedItem(domain, value, onRemove) {
+  const li = document.createElement('li');
+  li.className = 'rule';
+  const name = document.createElement('span');
+  name.className = 'domain';
+  name.textContent = domain;
+  const target = document.createElement('span');
+  target.className = 'target';
+  target.textContent = target.title = value;
+  const remove = document.createElement('button');
+  remove.className = 'remove';
+  remove.type = 'button';
+  remove.title = t('remove');
+  remove.textContent = '×';
+  remove.addEventListener('click', onRemove);
+  li.append(name, target, remove);
+  return li;
+}
+
+const FIT_LABEL = { contain: 'fitContain', cover: 'fitCover', fill: 'fitFill' };
+
+function renderPrefs() {
+  $('prefList').replaceChildren(...state.sitePrefs.map((p, i) => storedItem(
+    p.domain,
+    [p.fit && t(FIT_LABEL[p.fit]), p.speed && `${p.speed}×`].filter(Boolean).join(' · '),
+    () => { state.sitePrefs.splice(i, 1); renderPrefs(); persist(); },
+  )));
+}
+
+function renderDocks() {
+  for (const b of $('dockSide').querySelectorAll('[data-side]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.side === state.dockSide));
+  }
+  $('dockList').replaceChildren(...state.siteDocks.map((d, i) => storedItem(
+    d.domain, d.selector,
+    () => { state.siteDocks.splice(i, 1); renderDocks(); persist(); },
+  )));
+}
+
+/* ------------------------------------------------------------------
+ * Theater keys editor
+ * ---------------------------------------------------------------- */
+
+const KEY_LABEL = {
+  fit: 'fitTitle', slower: 'keySlower', faster: 'keyFaster', normal: 'keyNormal', pip: 'keyPip',
+  zoomIn: 'keyZoomIn', zoomOut: 'keyZoomOut', zoomReset: 'keyZoomReset', dock: 'keyDock',
+};
+let listening = null; // the action waiting for its new key
+
+/** Rows are built once, then updated in place: focus must survive. */
+function buildKeys() {
+  for (const action of Object.keys(KEY_LABEL)) {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.id = `key-${action}`;
+    label.textContent = t(KEY_LABEL[action]);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm';
+    button.dataset.action = action;
+    button.setAttribute('aria-describedby', label.id);
+    button.addEventListener('click', () => {
+      $('theaterKeyError').textContent = '';
+      button.focus(); // a click alone doesn't focus buttons on macOS
+      listenFor(action);
+    });
+    button.addEventListener('keydown', onKeyPicked);
+    button.addEventListener('blur', () => { if (listening === action) listenFor(null); });
+    li.append(label, button);
+    $('theaterKeyList').append(li);
+  }
+}
+
+function renderKeys() {
+  const map = globalThis.FFS_keyMap(state.theaterKeyMap);
+  for (const button of $('theaterKeyList').querySelectorAll('button')) {
+    const { action } = button.dataset;
+    const k = map[action];
+    button.classList.toggle('listening', listening === action);
+    button.textContent = listening === action ? t('optKeyPress') : k ? k.key.toUpperCase() : t('optKeyNone');
+  }
+}
+
+function listenFor(action) {
+  listening = action;
+  renderKeys();
+}
+
+function onKeyPicked(e) {
+  if (!listening || ['Shift', 'Control', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return;
+  if (e.key === 'Tab') return; // moves on; blur ends the listening
+  e.preventDefault();
+  $('theaterKeyError').textContent = '';
+  if (e.key === 'Escape') { listenFor(null); return; }
+  const map = globalThis.FFS_keyMap(state.theaterKeyMap);
+  let next = null;
+  if (e.key !== 'Backspace' && e.key !== 'Delete') {
+    next = { code: e.code, key: e.key.toLowerCase() };
+    if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !globalThis.FFS_isKey(next)) {
+      $('theaterKeyError').textContent = t('optKeyBad');
+      return;
+    }
+    const taken = Object.keys(map).find((a) => a !== listening && map[a] &&
+      (map[a].code === next.code || map[a].key === next.key));
+    if (taken) {
+      $('theaterKeyError').textContent = t('optKeyTaken', e.key.toUpperCase(), t(KEY_LABEL[taken]));
+      return;
+    }
+  }
+  state.theaterKeyMap = { ...map, [listening]: next };
+  listenFor(null);
+  persist();
+}
+
 function renderAuto() {
   const list = $('autoList');
   list.textContent = '';
@@ -300,6 +416,9 @@ function loadIntoForm() {
   renderRules();
   renderAuto();
   renderHosts();
+  renderPrefs();
+  renderDocks();
+  renderKeys();
 }
 
 /* ------------------------------------------------------------------
@@ -312,6 +431,8 @@ async function init() {
   state = structuredClone({ ...DEFAULTS, ...(await area.get(DEFAULTS)) });
   saved = structuredClone(state);
   ext.storage.onChanged.addListener(() => { refresh().catch(console.error); });
+
+  buildKeys();
 
   // Simple toggles write straight to state + persist.
   for (const key of CHECKBOXES) {
@@ -332,6 +453,14 @@ async function init() {
     b.addEventListener('click', () => {
       state.fitMode = b.dataset.fit;
       renderFit();
+      persist();
+    });
+  }
+
+  for (const b of $('dockSide').querySelectorAll('[data-side]')) {
+    b.addEventListener('click', () => {
+      state.dockSide = b.dataset.side;
+      renderDocks();
       persist();
     });
   }

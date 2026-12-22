@@ -32,16 +32,31 @@ written to the theatered video as `data-ffs-fit`, and `content.css` maps it to
 `object-fit`; the attribute selector out-ranks the base theater rule, so it
 wins over that rule's `!important`. Letterbox is the default and needs no
 attribute. <kbd>Z</kbd> (plain, not while typing in a field) cycles the
-modes, shows a toast and saves the choice, so it sticks for the next video.
+modes, shows a toast and saves the choice for the site (see *Site memory*).
 Changes from the panel or settings page reach an open theater live through
 `storage.onChanged`. Videoless theaters (picked iframes) have no picture to
 fit, so <kbd>Z</kbd> is left to the page there.
 
-**Theater keys.** While a theater with a video is live, unmodified
-<kbd>Z</kbd> (fit), <kbd>[</kbd> <kbd>]</kbd> <kbd>\</kbd> (speed steps
-0.25×–4×, reset) and <kbd>P</kbd> (picture-in-picture) are handled in a
-capture listener, matched by `e.code` so they sit on the same physical keys on
-any layout, and never while focus is in a text field. <kbd>P</kbd> closes the
+**Site memory.** With `rememberSite` on, fit and speed chosen in theater are
+kept in `sitePrefs` (`[{ domain, fit?, speed? }]`, newest first, at most 100
+because one synced item holds 8 KB). `fitMode` is the default for the other
+sites. A value the site would get anyway is not stored. Speed is applied on
+enter and for each new source, never to live streams. The panel's fit buttons
+ask the frame with the live theater to apply the choice, so in an embed it is
+remembered for the embed's own site.
+
+**Zoom and pan** (`content-view.js`). The video gets the individual CSS
+properties `scale` and `translate`, so a site's own `transform` is untouched.
+A container host clips the overflow; a bare video clips itself with
+`clip-path`. The wheel listener is non-passive, so it exists only while a
+theater is open. Zoom ends with the theater.
+
+**Theater keys.** While a theater is live, the unmodified keys in
+`theaterKeyMap` (action → `{ code, key }` or `null`) are handled in a capture
+listener: first by `e.code`, so they sit on the same physical keys on any
+layout, then by the printed character, and never while focus is in a text
+field. Keys with nothing to do (reset without a zoom, chat without a chat) are
+left to the page. Speed steps through 0.25×–4×. <kbd>P</kbd> closes the
 theater before `requestPictureInPicture()`; Firefox has no page PiP API, so
 there it shows a hint instead. The *Theater keys* setting turns them all off.
 
@@ -181,6 +196,26 @@ theaters, where a canvas game may need it.
     looping clips or small videos. It fires once per video *source*:
     after you exit, the same video stays out, but the next one (YouTube
     reuses its `<video>` with a new `src`) comes back in.
+
+    A video in an embed asks the top frame, which alone knows the site and
+    can make the `<iframe>` fill the tab. The embed sends a random token
+    through the background page; if the top frame agrees, the embed posts
+    that token to the top window. The message's `source` identifies the
+    `<iframe>`, and the token proves it came from the extension, so a page
+    or an ad can't trigger it. Embeds must play with sound, since muted
+    autoplay in a frame is mostly ads.
+
+12. **Docked chat** (`content-dock.js`). The tab is split in two boxes, set as
+    `--ffs-box-*` and `--ffs-dock-*` variables on `<html>`: one for the
+    theater host, one for the docked element. That element becomes a manual
+    popover, which lifts it above everything without moving it in the DOM
+    (moving would reload a chat `<iframe>`). Its text and background colors
+    are copied first, because the popover defaults would replace them. Below
+    640 px, or in a portrait-shaped tab, the chat goes under the video.
+    The choice is stored per site as a selector in `siteDocks`, and looked for
+    again on every scan, since chats load late. *Dock chat* knows Twitch, Kick
+    and YouTube (`KNOWN_CHATS`); elsewhere the element picker opens and grows
+    the element under the cursor to its panel.
 
 ## Settings storage
 
