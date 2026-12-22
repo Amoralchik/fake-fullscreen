@@ -6,7 +6,7 @@
  * Settings model
  *   masterEnabled  global kill switch
  *   defaultEnabled run on sites that have no explicit rule
- *   siteRules      [{ domain, enabled }]  (first match wins)
+ *   siteRules      [{ domain, enabled }]  (most specific domain wins)
  *   + the various UI toggles / dimLevel
  */
 
@@ -40,6 +40,15 @@ const CHECKBOXES = [
 // never alias the DEFAULTS arrays.
 let state = structuredClone(DEFAULTS);
 
+/** What storage holds, as far as this page knows: persist() writes only
+ *  the keys that differ, so it can't undo changes made elsewhere. */
+let saved = structuredClone(DEFAULTS);
+let edits = 0;        // bumped by every persist()
+let writing = 0;      // storage writes in flight
+let refreshDue = false;
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 /* ------------------------------------------------------------------
  * Storage area: prefer sync (Firefox Sync), fall back to local.
  * ---------------------------------------------------------------- */
@@ -54,9 +63,48 @@ async function getStorageArea() {
 }
 
 async function persist() {
+  edits++;
+  const patch = {};
+  for (const key of Object.keys(DEFAULTS)) {
+    if (!same(state[key], saved[key])) patch[key] = structuredClone(state[key]);
+  }
+  Object.assign(saved, structuredClone(patch));
+  writing++;
+  try {
+    if (Object.keys(patch).length) {
+      const area = await getStorageArea();
+      await area.set(patch);
+    }
+    flashStatus();
+  } catch (err) {
+    refreshDue = true; // not stored: show what really is
+    throw err;
+  } finally {
+    writing--;
+    if (!writing && refreshDue) refresh().catch(console.error);
+  }
+}
+
+/**
+ * Follow changes made elsewhere (the panel, the Z key, another device)
+ * while this page is open. Waits for our own writes, and gives way to an
+ * edit made while storage was being read.
+ */
+async function refresh() {
+  if (writing) { refreshDue = true; return; }
+  refreshDue = false;
+  const at = edits;
   const area = await getStorageArea();
-  await area.set(state);
-  flashStatus();
+  const fresh = { ...DEFAULTS, ...(await area.get(DEFAULTS)) };
+  if (at !== edits) {
+    if (writing) refreshDue = true;
+    else await refresh();
+    return;
+  }
+  saved = structuredClone(fresh);
+  if (same(fresh, state)) return;
+  state = structuredClone(fresh);
+  loadIntoForm();
 }
 
 /* ------------------------------------------------------------------
@@ -247,7 +295,6 @@ function loadIntoForm() {
   for (const key of CHECKBOXES) $(key).checked = !!state[key];
   $('dimLevel').value = state.dimLevel;
   renderFit();
-  $('ruleDomain').value = '';
   updateDimLabel();
   updateDefaultLabel();
   renderRules();
@@ -263,6 +310,8 @@ async function init() {
   globalThis.FFS_localize();
   const area = await getStorageArea();
   state = structuredClone({ ...DEFAULTS, ...(await area.get(DEFAULTS)) });
+  saved = structuredClone(state);
+  ext.storage.onChanged.addListener(() => { refresh().catch(console.error); });
 
   // Simple toggles write straight to state + persist.
   for (const key of CHECKBOXES) {
@@ -315,11 +364,10 @@ async function init() {
   });
 
   $('reset').addEventListener('click', async () => {
-    const a = await getStorageArea();
     state = structuredClone(DEFAULTS);
-    await a.set(DEFAULTS);
+    $('ruleDomain').value = '';
     loadIntoForm();
-    flashStatus();
+    await persist();
   });
 
   loadIntoForm();

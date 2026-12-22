@@ -62,6 +62,18 @@ console.log('2. Sanitizer');
 check('non-object input is rejected', Object.keys(sanitize([1, 2]).settings).length === 0 && Object.keys(sanitize('x').settings).length === 0);
 check('bare settings object (no wrapper) is accepted', sanitize({ fitMode: 'cover' }).settings.fitMode === 'cover');
 
+console.log('2b. Rule lookup: the most specific domain wins');
+{
+  const best = ctx.FFS_bestRule;
+  const broad = { domain: 'google.com', enabled: false };
+  const narrow = { domain: 'mail.google.com', enabled: true };
+  check('specific after broad', best([broad, narrow], 'mail.google.com') === narrow);
+  check('specific before broad', best([narrow, broad], 'mail.google.com') === narrow);
+  check('other subdomains get the broad rule', best([narrow, broad], 'docs.google.com') === broad);
+  check('look-alike domains do not match', best([broad], 'notgoogle.com') === null);
+  check('no rules, malformed rules', best(undefined, 'a.com') === null && best([null, {}], 'a.com') === null);
+}
+
 console.log('3. Translations (_locales)');
 {
   const root = path.join(__dirname, '..');

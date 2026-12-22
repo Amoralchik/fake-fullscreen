@@ -303,7 +303,7 @@
     "message": "Natives Vollbild in den Kinomodus umleiten"
   },
   "optRedirectDesc": {
-    "message": "Wenn ein Player ins Vollbild geht (Schaltfläche oder Taste), öffnet sich der Kinomodus statt OS-Vollbild."
+    "message": "Wenn ein Player ins Vollbild geht (Schaltfläche oder Taste), öffnet sich der Kinomodus statt OS-Vollbild. Umschalt+Klick auf die Vollbild-Schaltfläche des Players öffnet einmalig das echte Vollbild."
   },
   "optCanvasTitle": {
     "message": "Auch Canvas-Player umleiten"

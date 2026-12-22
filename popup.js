@@ -89,17 +89,16 @@ function renderSiteCard(info) {
   hostEl.textContent = siteHost;
   hostEl.title = siteHost;
 
-  // Effective state = explicit rule if present, else the global default.
-  const rule = state.siteRules.find((r) => r.domain === siteHost);
+  // Effective state = most specific matching rule (maybe a parent
+  // domain's), else the global default. Same lookup as content.js.
+  const rule = globalThis.FFS_bestRule(state.siteRules, siteHost);
   toggle.checked = rule ? !!rule.enabled : state.defaultEnabled;
   $('siteHint').textContent = t(rule ? 'popSiteCustom' : 'popSiteDefault');
   $('siteAuto').checked = state.autoSites.some((d) => coversHost(d, siteHost));
 }
 
 /** Does a stored domain cover this host (itself or a subdomain)? */
-function coversHost(domain, host) {
-  return host === domain || host.endsWith('.' + domain);
-}
+const coversHost = globalThis.FFS_domainMatches;
 
 function updateMasterHint() {
   $('masterHint').textContent = t($('masterEnabled').checked ? 'popMasterOn' : 'popMasterOff');
@@ -191,13 +190,15 @@ async function init() {
     if (!siteHost) return;
     const desired = e.target.checked;
     const rules = state.siteRules.filter((r) => r.domain !== siteHost);
-    // A rule equal to the default adds nothing — drop it to keep the
-    // list clean; only store genuine exceptions.
-    if (desired !== state.defaultEnabled) {
+    // What this host gets without a rule of its own: a parent domain's
+    // rule, else the default. A rule equal to that adds nothing — drop it
+    // to keep the list clean; only store genuine exceptions.
+    const inherited = globalThis.FFS_bestRule(rules, siteHost);
+    if (desired !== (inherited ? !!inherited.enabled : state.defaultEnabled)) {
       rules.push({ domain: siteHost, enabled: desired });
     }
     state.siteRules = rules;
-    $('siteHint').textContent = t(desired !== state.defaultEnabled ? 'popSiteCustom' : 'popSiteDefault');
+    $('siteHint').textContent = t(globalThis.FFS_bestRule(rules, siteHost) ? 'popSiteCustom' : 'popSiteDefault');
     await setKey('siteRules', rules);
   });
 

@@ -303,7 +303,7 @@
     "message": "Redirigir la pantalla completa nativa al modo cine"
   },
   "optRedirectDesc": {
-    "message": "Cuando un reproductor pasa a pantalla completa (botón o tecla), se abre el modo cine en vez de la pantalla completa del sistema."
+    "message": "Cuando un reproductor pasa a pantalla completa (botón o tecla), se abre el modo cine en vez de la pantalla completa del sistema. Mayús+clic en el botón de pantalla completa del reproductor abre la pantalla completa real por esa vez."
   },
   "optCanvasTitle": {
     "message": "Redirigir también reproductores canvas"

@@ -287,6 +287,13 @@ html.ffs-scroll-locked {
   overflow: hidden !important;
 }
 
+/* Cursor resting on the playing picture: hidden until it moves. */
+html.ffs-cursor-idle .ffs-theater-host,
+html.ffs-cursor-idle .ffs-theater-host *,
+html.ffs-cursor-idle video.ffs-video--theater {
+  cursor: none !important;
+}
+
 /* ---------------------------------------------------------------
  * Element picker (control panel → "Select element…").
  * The outline/label/hint are never hit-test targets

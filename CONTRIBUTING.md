@@ -156,6 +156,11 @@ stays local.
       (never real OS fullscreen).
 - [ ] In theater, <kbd>Z</kbd> cycles letterbox → fill (crop) → stretch with
       a toast; the panel's **Picture fit** buttons follow and apply live.
+- [ ] <kbd>Shift</kbd>+click the fullscreen button → real fullscreen, also
+      from an open theater and on a plain `<video controls>`; the next
+      normal click opens theater mode again.
+- [ ] In theater, the cursor disappears ~2 s after it rests on a playing
+      picture and returns on movement; it stays over controls and on pause.
 - [ ] Redirect off in panel → native fullscreen works normally again.
 - [ ] Full-page fullscreen (e.g. a presentation site) is NOT hijacked even
       with a stray video on the page.

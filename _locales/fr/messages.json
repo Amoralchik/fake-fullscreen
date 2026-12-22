@@ -303,7 +303,7 @@
     "message": "Rediriger le plein écran natif vers le mode cinéma"
   },
   "optRedirectDesc": {
-    "message": "Quand un lecteur passe en plein écran (bouton ou touche), le mode cinéma s'ouvre au lieu du plein écran système."
+    "message": "Quand un lecteur passe en plein écran (bouton ou touche), le mode cinéma s'ouvre au lieu du plein écran système. Maj+clic sur le bouton plein écran du lecteur ouvre le vrai plein écran pour cette fois."
   },
   "optCanvasTitle": {
     "message": "Rediriger aussi les lecteurs canvas"

@@ -52,6 +52,11 @@ black background so the glow shows in the letterbox bars, and the backdrop
 turns fully black underneath. Cross-origin video only taints the canvas,
 which is never read back; DRM video draws black, so the bars stay plain.
 
+**Idle cursor.** After about 2 s at rest over a playing theater picture, the
+cursor is hidden (`ffs-cursor-idle` on `<html>`) until it moves. It stays
+visible on paused videos, over controls and open menus, and in videoless
+theaters, where a canvas game may need it.
+
 ## The moving parts
 
 1. **Fullscreen interception.** `injected.js` is declared as a
@@ -77,6 +82,12 @@ which is never read back; DRM video draws black, so the bars stay plain.
    While a theater is live (`data-ffs-theater="1"`), the next
    fullscreen press exits. A `fullscreenchange` listener catches anything
    the patch misses and reroutes it.
+
+   <kbd>Shift</kbd> held on the click that asks for fullscreen lets the real
+   one through, once. `injected.js` first dispatches `ffs:real-fullscreen`,
+   so `content.js` closes any open theater and its `fullscreenchange` safety
+   net stands aside. Native `<video controls>` buttons never call the patched
+   method, so the safety net also checks for a Shift gesture itself.
 
 2. **Detection.** Each frame scans for `<video>` elements *recursively
    through open Shadow DOM roots*, then keeps watching with a
@@ -175,3 +186,6 @@ which is never read back; DRM video draws black, so the bars stay plain.
 
 Settings live in `storage.sync` (Firefox Sync / Chrome sync) and fall back to
 `storage.local`. Changes apply to open tabs immediately.
+The settings page follows changes made elsewhere while it is open, and saves
+only the keys it changed. For site and player layer rules, the most specific
+matching domain wins, whatever the order of the list (`FFS_bestRule`).

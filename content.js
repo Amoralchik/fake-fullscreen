@@ -43,6 +43,7 @@
     overlay:      'ffs-overlay',
     overlayShown: 'ffs-overlay--shown',
     locked:       'ffs-scroll-locked',
+    cursorIdle:   'ffs-cursor-idle',     // <html>: hide the resting cursor
     picking:      'ffs-picking',        // on <html> while the element picker is up
     pickOutline:  'ffs-pick-outline',
     pickLabel:    'ffs-pick-label',
@@ -125,22 +126,16 @@
     try { return (location.hostname || '').toLowerCase(); } catch { return ''; }
   }
 
-  /** Does the current site opt in to the extension? */
-  function domainMatches(pattern, host) {
-    pattern = String(pattern || '').trim().toLowerCase();
-    if (!pattern) return false;
-    return host === pattern || host.endsWith('.' + pattern);
-  }
+  /** Does a stored domain cover this host? defaults.js, like FFS_bestRule. */
+  const domainMatches = globalThis.FFS_domainMatches;
 
   /** True when the extension should be active on the current host. */
   function extensionActiveHere() {
     if (!settings.masterEnabled) return false;
     const host = currentHostname();
     if (!host) return true; // about:blank / data: etc. — leave enabled
-    for (const rule of (settings.siteRules || [])) {
-      if (domainMatches(rule.domain, host)) return !!rule.enabled;
-    }
-    return settings.defaultEnabled;
+    const rule = globalThis.FFS_bestRule(settings.siteRules, host);
+    return rule ? !!rule.enabled : settings.defaultEnabled;
   }
 
   function pointNearRect(px, py, r, pad) {
@@ -448,6 +443,8 @@
 
     // Auto theater (settings.autoSites) when real playback starts.
     video.addEventListener('playing', () => maybeAutoEnter(video));
+    // The resting cursor hides only while the picture plays.
+    for (const type of ['play', 'pause']) video.addEventListener(type, schedulePositionUpdate);
 
     // Toggle on click…
     button.addEventListener('click', (e) => {
@@ -542,7 +539,28 @@
     return hit.contains(video) && looksLikePlayer(hit, video);
   }
 
+  /**
+   * Hide the cursor while it rests on a playing theater picture, like
+   * players do in fullscreen. Never over a control or an open menu, and
+   * not in videoless theaters (a canvas game may need its cursor).
+   */
+  function cursorShouldHide() {
+    if (!theater || !theater.video || theater.video.paused || pickerActive()) return false;
+    if (!mouse.inside || pointerActive() || siteMenuHasFocus()) return false;
+    const { host } = theater;
+    let hit = null;
+    try { hit = document.elementFromPoint(mouse.x, mouse.y); } catch { return false; }
+    if (!hit || !host.contains(hit)) return false;
+    const control = hit.closest(INTERACTIVE_SEL);
+    if (!control || control === host || !host.contains(control)) return true;
+    // A picture-sized "button" is a click-to-pause layer, not a control.
+    const cr = control.getBoundingClientRect();
+    const hr = host.getBoundingClientRect();
+    return cr.width * cr.height >= 0.4 * hr.width * hr.height;
+  }
+
   function updatePositions() {
+    document.documentElement.classList.toggle(CLS.cursorIdle, cursorShouldHide());
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const activeHere = extensionActiveHere();
@@ -1080,6 +1098,9 @@
    * ================================================================ */
 
   window.addEventListener('mousemove', (e) => {
+    // Browsers may re-send the position when the page changes under a
+    // resting cursor; that is not movement.
+    if (mouse.inside && e.clientX === mouse.x && e.clientY === mouse.y) return;
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     mouse.inside = true;
@@ -1284,6 +1305,32 @@
     enterFromTarget(theaterFromTarget(e.target));
   }, true);
 
+  /* ----------------------------------------------------------------
+   * Shift + the player's fullscreen button = real fullscreen, once.
+   * injected.js lets the request through and announces it; a native
+   * <video controls> button never calls requestFullscreen from the page,
+   * so the safety net below also checks the last gesture itself.
+   * -------------------------------------------------------------- */
+  const REAL_FS_WINDOW_MS = 1500;    // gesture → fullscreen, as in injected.js
+  const REAL_FS_TRANSITION_MS = 5000; // announced request → fullscreenchange
+  let shiftGestureAt = 0;
+  let realRequestedAt = 0;
+  let realFullscreen = false; // the current real fullscreen was asked for
+
+  for (const type of ['pointerdown', 'mousedown', 'keydown', 'dblclick']) {
+    window.addEventListener(type, (e) => {
+      shiftGestureAt = e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey ? Date.now() : 0;
+    }, { capture: true, passive: true });
+  }
+
+  document.addEventListener('ffs:real-fullscreen', () => {
+    realRequestedAt = Date.now();
+    if (theater) exitTheater(); // synchronously: the request follows
+    if (iframeTheaterAbove) {
+      try { ext.runtime.sendMessage({ type: 'ffs:esc-request' }).catch(noopCatch); } catch { /* noop */ }
+    }
+  });
+
   /**
    * Safety net: if real fullscreen still slipped through (page cached
    * the original method, CSP blocked injection, …), back out of it.
@@ -1291,9 +1338,17 @@
    * reroute into theater mode.
    */
   document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) realFullscreen = false;
     if (!settings.preventNativeFullscreen || !extensionActiveHere()) return;
     const el = document.fullscreenElement;
     if (!el) return;
+    const now = Date.now();
+    if (realFullscreen || now - realRequestedAt < REAL_FS_TRANSITION_MS || now - shiftGestureAt < REAL_FS_WINDOW_MS) {
+      realFullscreen = true;
+      realRequestedAt = 0;
+      if (theater) exitTheater();
+      return;
+    }
 
     const video = el instanceof HTMLVideoElement
       ? el

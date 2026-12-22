@@ -77,6 +77,7 @@ Store installs update automatically. Want to see it first? The
 | Action | How |
 | --- | --- |
 | **Enter theater** | The player's fullscreen button or <kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌃⇧F</kbd> on macOS) · right-click a video → **Fake fullscreen this video** · hover a video → the floating **Theater** button |
+| **Real fullscreen, once** | <kbd>Shift</kbd>+click the player's fullscreen button |
 | **Exit** | <kbd>Esc</kbd> · double-click the picture · the fullscreen button again · the small exit icon |
 | **Picture fit** | <kbd>Z</kbd> in theater cycles letterbox → fill (crop) → stretch · or the **Picture fit** buttons in the control panel |
 | **Speed** | <kbd>[</kbd> slower · <kbd>]</kbd> faster · <kbd>\</kbd> back to 1×, in theater |
@@ -87,7 +88,8 @@ Store installs update automatically. Want to see it first? The
 | **Change the shortcut** | Chromium: `chrome://extensions/shortcuts` · Firefox/Zen: `about:addons` → ⚙ → **Manage Extension Shortcuts** |
 | **All settings** | Control panel → **Settings…** |
 
-Want real fullscreen back? Switch off **Redirect fullscreen** in the control
+Want real fullscreen just once? <kbd>Shift</kbd>+click the player's
+fullscreen button. Want it back for good? Switch off **Redirect fullscreen** in the control
 panel. Don't want the floating button? Switch it off too; every other way in
 still works.
 

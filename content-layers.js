@@ -45,14 +45,11 @@
       return false;
     }
 
-    /** First rule for this site + content kind ('video'). */
+    /** Most specific rule for this site + content kind ('video'). */
     function hostRuleFor(kind) {
       const host = currentHostname();
       if (!host) return null;
-      for (const r of c.settings.siteHosts || []) {
-        if (r && r.kind === kind && domainMatches(r.domain, host)) return r;
-      }
-      return null;
+      return globalThis.FFS_bestRule((c.settings.siteHosts || []).filter((r) => r && r.kind === kind), host);
     }
 
     /** Apply a rule; null when it doesn't fit this page (fall back to auto). */
@@ -179,7 +176,6 @@
       const area = await getStorageArea();
       const { siteHosts } = await area.get({ siteHosts: DEFAULTS.siteHosts });
       const rest = (siteHosts || []).filter((r) => !(r && r.kind === 'video' && r.domain === domain));
-      // Most specific first: a saved site rule must beat broader ones.
       await area.set({ siteHosts: [rule, ...rest] });
       c.settings.siteHosts = [rule, ...rest];
       c.theater.rule = rule;

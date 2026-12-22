@@ -3,13 +3,14 @@
  * ================================================================
  * Loaded before content.js (manifest content_scripts) and by the
  * popup and settings pages (<script src="defaults.js">). Exposes
- * globalThis.FFS_DEFAULTS, FFS_FIT_MODES and FFS_sanitizeSettings.
+ * globalThis.FFS_DEFAULTS, FFS_FIT_MODES, FFS_domainMatches,
+ * FFS_bestRule and FFS_sanitizeSettings.
  *
  * Stored in ext.storage.sync (falls back to local). Per-site control
  * is a flat rules list + a default:
  *   - masterEnabled  global kill switch
  *   - defaultEnabled run on sites that have no explicit rule
- *   - siteRules      [{ domain, enabled }] — most specific wins (first match)
+ *   - siteRules      [{ domain, enabled }] — most specific domain wins
  */
 
 'use strict';
@@ -50,6 +51,25 @@
     ambient:           false,  // glow of the picture's colors in the letterbox bars
     theaterKeys:       true,   // Z fit · [ ] \ speed · P picture-in-picture, in theater
   };
+
+  /** Does a stored domain cover this host (itself or a subdomain)? */
+  function domainMatches(pattern, host) {
+    const p = String(pattern || '').trim().toLowerCase();
+    return !!p && (host === p || host.endsWith('.' + p));
+  }
+
+  /**
+   * The rule that applies to a host: the most specific (longest) matching
+   * domain, whatever the order of the list. Null when none matches.
+   */
+  function bestRule(rules, host) {
+    let best = null;
+    for (const r of rules || []) {
+      if (!r || !domainMatches(r.domain, host)) continue;
+      if (!best || r.domain.trim().length > best.domain.trim().length) best = r;
+    }
+    return best;
+  }
 
   /* --------------------------------------------------------------
    * Validation for imported settings (Settings → Backup). Anything
@@ -107,6 +127,8 @@
   if (!globalThis.FFS_DEFAULTS) {
     Object.defineProperty(globalThis, 'FFS_DEFAULTS', { value: deepFreeze(DEFAULTS) });
     Object.defineProperty(globalThis, 'FFS_FIT_MODES', { value: deepFreeze(FIT_MODES) });
+    Object.defineProperty(globalThis, 'FFS_domainMatches', { value: domainMatches });
+    Object.defineProperty(globalThis, 'FFS_bestRule', { value: bestRule });
     Object.defineProperty(globalThis, 'FFS_sanitizeSettings', { value: sanitizeSettings });
   }
 })();

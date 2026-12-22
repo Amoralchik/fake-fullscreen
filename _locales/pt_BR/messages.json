@@ -303,7 +303,7 @@
     "message": "Redirecionar a tela cheia nativa para o modo cinema"
   },
   "optRedirectDesc": {
-    "message": "Quando um player entra em tela cheia (botão ou tecla), abre o modo cinema em vez da tela cheia do sistema."
+    "message": "Quando um player entra em tela cheia (botão ou tecla), abre o modo cinema em vez da tela cheia do sistema. Shift+clique no botão de tela cheia do player abre a tela cheia real só dessa vez."
   },
   "optCanvasTitle": {
     "message": "Redirecionar também players em canvas"

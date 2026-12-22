@@ -303,7 +303,7 @@
     "message": "Redirect native fullscreen to theater mode"
   },
   "optRedirectDesc": {
-    "message": "When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen."
+    "message": "When a player goes fullscreen (button or key), open theater mode instead of OS fullscreen. Shift+click the player's fullscreen button to get real fullscreen that once."
   },
   "optCanvasTitle": {
     "message": "Redirect canvas players too"
